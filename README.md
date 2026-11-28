@@ -60,3 +60,6 @@ All sixteen service detail routes retain their gallery, specifications, advice a
 
 ### V3.3 gallery refresh
 All sixteen galleries retain original references and images. Facets and similar designs use explicit existing Arabic captions; missing attributes are not guessed. Named collections are browser-local and shareable as copied reference text (not cloud-synchronized collections). The original selected-design quote workflow is retained.
+
+### V3.4 editorial development
+The existing 188 editorial routes and 64 article URLs are retained. All article templates gain in-page navigation and service-specific next steps; 12 material pages, 8 comparisons and 6 style guides gain structured editorial facts. The build scans titles and exact article body duplication. This is not a full human line-by-line proofreading audit. Real case studies must have documented client consent, project scope, site conditions, approved materials, actual photographs and verified outcome; do not publish invented projects.
