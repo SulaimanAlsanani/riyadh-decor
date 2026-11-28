@@ -119,6 +119,9 @@ for (const form of document.querySelectorAll('[data-request]')) {
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const data = new FormData(form);
+        const allowedServices=new Set([...form.elements.service.options].map(o=>o.value).filter(Boolean));
+        if(!allowedServices.has(data.get('service'))||data.getAll('extra_service').some(x=>!allowedServices.has(x)))return;
+        if(data.get('request_type')==='visit'&&data.get('visit_date')&&data.get('visit_date')<new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)){form.elements.visit_date.setCustomValidity('اختر تاريخًا غير سابق.');form.elements.visit_date.reportValidity();return;}
         for (const key of ['customer', 'area', 'details']) {
             if (!data.get(key).trim()) {
                 form.elements[key].setCustomValidity('اكتب التفاصيل المطلوبة.');
@@ -128,10 +131,14 @@ for (const form of document.querySelectorAll('[data-request]')) {
         }
 
         const lines = [
-            'السلام عليكم، أود طلب عرض سعر من ديكورات الرياض.',
+            data.get('request_type')==='visit'?'السلام عليكم، أود طلب موعد معاينة من ديكورات الرياض (بانتظار التأكيد).':'السلام عليكم، أود طلب عرض سعر من ديكورات الرياض.',
             'الاسم: ' + data.get('customer').trim(),
             'الحي أو المنطقة: ' + data.get('area').trim(),
             'الخدمة: ' + data.get('service'),
+            ...(data.get('property_type')?['نوع العقار: '+data.get('property_type')]:[]),
+            ...(data.get('budget')?['نطاق الميزانية: '+data.get('budget')]:[]),
+            ...(data.get('contact_time')?['وقت التواصل المفضل: '+data.get('contact_time')]:[]),
+            ...(data.get('request_type')==='visit'&&data.get('visit_date')?['تاريخ المعاينة المقترح: '+data.get('visit_date')]:[]),
             ...([...new Set(data.getAll('extra_service'))].filter(x=>x!==data.get('service')).length?['خدمات إضافية: '+[...new Set(data.getAll('extra_service'))].filter(x=>x!==data.get('service')).join('، ')]:[]),
             ...(data.getAll('selected_design').length?['مراجع التصاميم: '+data.getAll('selected_design').join('، ')]:[]),
             ...(data.get('site_state') ? ['حالة الموقع: '+data.get('site_state')] : []),
@@ -145,11 +152,14 @@ for (const form of document.querySelectorAll('[data-request]')) {
         form.querySelector('[data-request-message]').textContent = message;
         send.href = whatsapp.href;
         review.hidden = false;
+        form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="3"]').setAttribute('aria-current','step');
+        rdConversionCountV37('review');
         send.focus();
     });
     form.querySelector('[data-request-edit]').addEventListener('click', () => {
         review.hidden = true;
         send.removeAttribute('href');
+        form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="1"]').setAttribute('aria-current','step');
         form.elements.customer.focus();
     });
     fields.disabled = false;
@@ -429,3 +439,15 @@ for(const workspace of document.querySelectorAll('[data-project-workspace]')){
  renderDesigns();render();
 }
 if(new URLSearchParams(location.search).get('project')==='1'){try{const raw=JSON.parse(sessionStorage.getItem('rd-project-quote-v1')||'null');if(raw&&Array.isArray(raw.services)&&typeof raw.details==='string'){for(const form of document.querySelectorAll('[data-request]')){const opts=[...form.elements.service.options];const first=opts.find(o=>o.dataset.serviceKey===raw.services[0]);if(first)form.elements.service.value=first.value;for(const input of form.querySelectorAll('[name=extra_service]')){const option=opts.find(o=>o.value===input.value);if(option&&raw.services.includes(option.dataset.serviceKey)&&input.value!==form.elements.service.value)input.checked=true;}form.elements.details.value=raw.details.slice(0,1000);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}sessionStorage.removeItem('rd-project-quote-v1');}}catch{}}
+
+/* V3.7: consent-based, scope-only draft; aggregate local interaction counters. */
+function rdConversionCountV37(event){if(!['review','whatsapp_open'].includes(event))return;try{const key='rd-conversion-counts-v1',raw=JSON.parse(sessionStorage.getItem(key)||'{}');const counts={review:Math.max(0,Math.min(10000,Number(raw?.review)||0)),whatsapp_open:Math.max(0,Math.min(10000,Number(raw?.whatsapp_open)||0))};counts[event]=Math.min(10000,counts[event]+1);sessionStorage.setItem(key,JSON.stringify(counts));}catch{}}
+for(const form of document.querySelectorAll('.rd-quote-v37')){
+ const key='rd-quote-scope-v1',consent=form.querySelector('[data-quote-consent]'),status=form.querySelector('[data-quote-status]'),names=['request_type','property_type','service','budget','contact_time','site_state','stage'];
+ const setStatus=text=>{status.textContent=text;};
+ form.querySelector('[data-quote-save]').addEventListener('click',()=>{if(!consent.checked){setStatus('وافق على الحفظ المحلي أولًا.');return;}try{const data={};for(const name of names)data[name]=form.elements[name].value;data.extra=[...form.querySelectorAll('[name=extra_service]:checked')].map(x=>x.value);localStorage.setItem(key,JSON.stringify(data));setStatus('تم حفظ نطاق المشروع دون البيانات الشخصية.');}catch{setStatus('تعذر حفظ المسودة.');}});
+ form.querySelector('[data-quote-restore]').addEventListener('click',()=>{try{const raw=JSON.parse(localStorage.getItem(key)||'null');if(!raw||typeof raw!=='object'){setStatus('لا توجد مسودة صالحة.');return;}for(const name of names){const select=form.elements[name];if([...select.options].some(o=>o.value===raw[name]))select.value=raw[name];}for(const item of form.querySelectorAll('[name=extra_service]'))item.checked=Array.isArray(raw.extra)&&raw.extra.includes(item.value)&&item.value!==form.elements.service.value;form.dispatchEvent(new Event('input',{bubbles:true}));setStatus('تمت استعادة نطاق المشروع.');}catch{setStatus('تعذر قراءة المسودة.');}});
+ form.querySelector('[data-quote-clear]').addEventListener('click',()=>{try{localStorage.removeItem(key);consent.checked=false;setStatus('تم حذف المسودة.');}catch{setStatus('تعذر حذف المسودة.');}});
+ form.querySelector('[data-request-send]').addEventListener('click',e=>{if(e.currentTarget.hasAttribute('href'))rdConversionCountV37('whatsapp_open');});
+ form.addEventListener('focusin',e=>{const step=e.target.closest('[data-quote-step]');if(step){form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="'+step.dataset.quoteStep+'"]').setAttribute('aria-current','step');}});
+}
