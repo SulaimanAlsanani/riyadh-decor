@@ -27,7 +27,7 @@ $services = rd_services();
     </div></div>
 
     <section class="rd-shell rd-home-intro" aria-label="مجالات الديكور والتشطيب">
-        <div><span class="rd-gallery-kicker">رؤيتك تبدأ من هنا</span><h2>كل مساحة تستحق طابعها الخاص</h2><p>أربع مجالات تجمع حلول الديكور والتشطيب والأعمال الخارجية لتجد ما يحتاجه مشروعك.</p></div>
+        <div><span class="rd-gallery-kicker">رؤيتك تبدأ من هنا</span><h2>كل مساحة تستحق طابعها الخاص</h2><p>أربعة مجالات تجمع حلول الديكور والتشطيب والأعمال الخارجية لتجد ما يحتاجه مشروعك.</p></div>
         <div class="rd-home-intro-links rd-visual-categories">
             <?php foreach (rd_service_groups() as $group => [$label, $slugs]): ?>
                 <?php $cover = ['decor'=>'bedrooms','wood-glass'=>'wood-partitions','finishing'=>'flooring','outdoor'=>'shades-and-screens'][$group] ?? $slugs[0]; ?>

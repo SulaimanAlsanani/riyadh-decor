@@ -102,3 +102,6 @@ RC5 run 46201553619 passed 35 viewport samples without measured horizontal text 
 
 ### RC7 homepage editorial flow
 Reorders gallery discovery before the TV feature, establishes shared chapter spacing (32–76px), separates banners from adjacent sections, improves heading hierarchy and rewrites homepage marketing copy without unsupported claims. Preserves existing routes, images, quick quote and contact actions. Adds five viewport gap checks and full-page captures. Production remains locked. RC6 and RC7 tests must be reviewed before approval.
+
+### RC8 homepage visual corrections
+RC7 run 46202826740 passed spacing checks. Full-page review identified narrow service action labels and unbalanced service rows. RC8 stacks actions on narrow cards, uses one column below 360px, balances six services in three desktop columns, and strengthens the contact intro panel. Full-page captures eagerly decode images and assert image completeness and action geometry. Missing images in earlier captures do not establish broken assets. Production remains locked; RC8 requires visual confirmation.

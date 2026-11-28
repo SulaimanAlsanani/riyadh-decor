@@ -989,3 +989,17 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 .rd-home-v32-flow .rd-hero-copy h1{max-inline-size:19ch;text-wrap:balance}
 }
 @media screen and (max-width:780px){.rd-home-v32-flow{--rd-home-gap:32px;--rd-home-inner-gap:16px}.rd-home-v32-flow .rd-section-head{align-items:flex-start;flex-wrap:wrap}.rd-home-v32-flow .rd-section-head>a{max-inline-size:100%;white-space:normal}.rd-home-v32-flow>.rd-ideas{padding-block:28px}.rd-home-v32-flow>.rd-home-banner .rd-home-banner-content,.rd-home-v32-flow>.rd-room-banner .rd-room-copy{padding:20px}.rd-home-v32-flow .rd-hero-copy h1{max-inline-size:100%}}
+
+/* RC8: resolve narrow card actions and balance the six featured services. */
+@media screen{
+.rd-home-v32-flow #services .rd-service-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+.rd-home-v32-flow #services .rd-card-body{display:flex;flex-direction:column;min-width:0;flex:1}
+.rd-home-v32-flow #services .rd-card{display:flex;flex-direction:column;min-width:0}
+.rd-home-v32-flow #services .rd-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-block-start:auto;gap:8px;align-items:stretch}
+.rd-home-v32-flow #services .rd-card-actions>a{justify-content:center;text-align:center;word-break:normal;overflow-wrap:normal;white-space:normal;min-width:0;padding:8px 6px;line-height:1.5}
+.rd-home-v32-flow .rd-home-request{align-items:start}
+.rd-home-v32-flow .rd-home-request>div:first-child{background:#eef3ee;border-radius:14px;padding:clamp(18px,2.5vw,32px);min-width:0}
+}
+@media screen and (min-width:781px) and (max-width:1024px){.rd-home-v32-flow #services .rd-card-actions{grid-template-columns:1fr}}
+@media screen and (max-width:780px){.rd-home-v32-flow #services .rd-service-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rd-home-v32-flow #services .rd-card-actions{grid-template-columns:1fr;gap:6px}.rd-home-v32-flow #services .rd-card-actions>a{width:100%;min-height:44px;font-size:.8125rem}.rd-home-v32-flow #services .rd-card-body{gap:6px;padding:10px}.rd-home-v32-flow .rd-home-request>div:first-child{padding:16px}}
+@media screen and (max-width:359px){.rd-home-v32-flow #services .rd-service-card-grid{grid-template-columns:1fr!important}.rd-home-v32-flow #services .rd-card-media img{aspect-ratio:16/10}.rd-home-v32-flow #services .rd-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
