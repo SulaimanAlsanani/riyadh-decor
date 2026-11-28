@@ -22,8 +22,8 @@ async function validate(filename) {
     const $ = load(document);
     const location = mount + '/' + filename.slice(output.length + 1, -'index.html'.length);
     if ($('html').attr('dir') !== 'rtl' || $('h1').length !== 1) errors.push(`Invalid layout: ${filename}`);
-    for (const element of $('[href],[src],[poster],[action],[srcset]').toArray()) {
-        const urls = ['href', 'src', 'poster', 'action'].map((attribute) => $(element).attr(attribute));
+    for (const element of $('[href],[src],[poster],[action],[srcset],[data-contact]').toArray()) {
+        const urls = ['href', 'src', 'poster', 'action','data-contact'].map((attribute) => $(element).attr(attribute));
         const srcset = $(element).attr('srcset');
         if (srcset) urls.push(...srcset.split(',').map((value) => value.trim().split(/\s+/)[0]));
         for (const value of urls.filter(Boolean)) {
@@ -79,6 +79,7 @@ for(const slug of ['favorites','material-compare']){const html=load(await readFi
 const audit=JSON.parse(await readFile(join(output,'content-audit.json'),'utf8'));if(audit.editorialPages<178||audit.articleCount!==64||new Set(audit.editorialPaths).size!==audit.editorialPages)errors.push('Editorial release target incomplete');
 const topicCounts=new Map();for(const entry of indexedArticles){const html=load(await readFile(join(output,entry.path.replace(/^\//,''),'index.html'),'utf8'));const topics=html('.rd-article-topics a').toArray();if(topics.length!==1)errors.push('Article topic missing or ambiguous: '+entry.path);for(const el of topics){const name=html(el).text().trim();topicCounts.set(name,(topicCounts.get(name)||0)+1);}}if(topicCounts.size!==8||[...topicCounts.values()].some(n=>n!==8))errors.push('Expected eight topics with eight articles each');
 console.log('EDITORIAL_RELEASE '+JSON.stringify({pages:audit.editorialPages,articles:audit.articleCount,topics:Object.fromEntries(topicCounts),technicalRoutes:audit.technicalRoutes}));
+const favorites=load(await readFile(join(output,'favorites','index.html'),'utf8'));const contactTarget=favorites('[data-favorites-list]').attr('data-contact');if(!contactTarget||new URL(contactTarget,origin+mount+'/favorites/').pathname!==mount+'/contact/'||new URL(contactTarget,origin+mount+'/favorites/').origin!==origin)errors.push('Favorites quote target escaped static site');
 const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');

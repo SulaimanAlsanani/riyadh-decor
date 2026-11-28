@@ -33,8 +33,8 @@ async function visit(directory) {
         if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
         const page = relative(root, resolve(filename)).split(sep).join('/');
         const $ = load(await readFile(filename, 'utf8'));
-        for (const element of $('[href],[action],[src],[poster],[srcset]').toArray()) {
-            for (const key of ['href', 'action', 'src', 'poster']) {
+        for (const element of $('[href],[action],[src],[poster],[srcset],[data-contact]').toArray()) {
+            for (const key of ['href', 'action', 'src', 'poster','data-contact']) {
                 const value = $(element).attr(key);
                 if (value) $(element).attr(key, await rewrite(value, page));
             }

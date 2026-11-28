@@ -135,8 +135,8 @@ for (const [path, source] of routes) {
         $('head').append($('<link rel="canonical">').attr('href', absolute(path)));
     }
 
-    $('[href],[src],[action],[poster]').each((_, element) => {
-        for (const attr of ['href','src','action','poster']) {
+    $('[href],[src],[action],[poster],[data-contact]').each((_, element) => {
+        for (const attr of ['href','src','action','poster','data-contact']) {
             const value = $(element).attr(attr);
             if (!value) continue;
             const mustBeAbsolute = element.name === 'link' && $(element).attr('rel') === 'canonical';

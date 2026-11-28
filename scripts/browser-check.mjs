@@ -87,7 +87,8 @@ try {
  await page.locator('[data-compare=b]').selectOption({index:2});assert.equal(await page.locator('[data-compare-output] article').count(),2);
  await page.goto(base+'gallery/mirrors/');await page.locator('[data-favorite]').first().click();assert.equal(await page.locator('[data-favorite]').first().getAttribute('aria-pressed'),'true');
  await page.goto(base+'favorites/');assert.equal(await page.locator('[data-favorites-items] input:checked').count(),1);
- await page.locator('[data-favorites-quote]').click();await page.waitForURL('**/contact/?**');assert.equal(await page.locator('[name=selected_design]:checked').count(),1);
+ assert.equal(await page.locator('[data-favorites-list]').evaluate(el=>new URL(el.dataset.contact,location.href).href),base+'contact/');
+ await Promise.all([page.waitForURL(url=>url.pathname===new URL(base+'contact/').pathname&&url.searchParams.has('designs')),page.locator('[data-favorites-quote]').click()]);assert.equal(await page.locator('[name=selected_design]:checked').count(),1);
  await page.evaluate(()=>localStorage.removeItem('rd-favorites-v1'));
  report.interactions.push('material compare, local favorites and design quote transfer');
  for(const slug of ["knowledge-majlis-focal-wall","knowledge-quiet-modern","knowledge-wood-edge","knowledge-paint-test-patch","knowledge-renovation-inventory","knowledge-quantity-sheet","knowledge-mirror-cleaning","knowledge-shade-orientation"]){await verify(slug+'/',390,900,true);await verify(slug+'/',1440,900);assert.equal(await page.locator('.rd-article-guide').count(),1);}
