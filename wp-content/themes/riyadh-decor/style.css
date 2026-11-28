@@ -1,7 +1,7 @@
 /*
 Theme Name: Riyadh Decor
 Description: موقع عربي لخدمات الدهانات والديكورات في الرياض.
-Version: 3.4.0
+Version: 3.5.0
 Requires at least: 6.8
 Requires PHP: 8.2
 Text Domain: riyadh-decor
@@ -860,3 +860,44 @@ h3 { font-weight:var(--rd-weight-bold); }
 
 /* V3.4 accessible editorial reading and comparison system */
 .rd-editorial-v34{margin-block:32px}.rd-editorial-facts-v34{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:16px}.rd-editorial-facts-v34>div{border:1px solid #dedbd3;border-radius:12px;background:#faf8f3;padding:20px;min-width:0}.rd-editorial-facts-v34 dt{font-weight:800;color:#103e38;margin-block-end:8px}.rd-editorial-facts-v34 dd{margin:0}.rd-table-scroll-v34{overflow-x:auto;border:1px solid #dce5dc;border-radius:12px}.rd-comparison-v34{width:100%;border-collapse:collapse;min-width:480px;text-align:start}.rd-comparison-v34 caption{padding:12px;font-weight:700;color:#103e38}.rd-comparison-v34 th,.rd-comparison-v34 td{padding:14px;border-block-start:1px solid #dce5dc;text-align:start;vertical-align:top}.rd-comparison-v34 thead{background:#103e38;color:#fff}.rd-comparison-v34 tbody th{background:#eef3ee}.rd-editorial-check-v34{padding-inline-start:24px}.rd-article-v34 .rd-prose{max-width:960px}.rd-article-body-v34{line-height:2;max-width:76ch;margin-inline:auto}.rd-article-toc-v34,.rd-article-next-v34{background:#eef3ee;border:1px solid #dce5dc;border-radius:12px;padding:20px;margin-block:20px}.rd-article-toc-v34 ol{margin-block:8px;padding-inline-start:24px}.rd-article-body-v34 h2{scroll-margin-top:120px}.rd-article-next-v34{border-inline-start:4px solid #086e64}.rd-article-v34 .rd-blog-feature{display:block;padding:20px}.rd-article-v34 .rd-blog-feature>div{padding:0}@media(max-width:780px){.rd-editorial-facts-v34{grid-template-columns:1fr;gap:8px}.rd-editorial-facts-v34>div,.rd-article-toc-v34,.rd-article-next-v34{padding:14px}.rd-editorial-v34{margin-block:24px}.rd-comparison-v34{min-width:420px}.rd-comparison-v34 td,.rd-comparison-v34 th{padding:10px}}
+
+/* V3.5: mobile-first navigation, safe-area geometry and touch-friendly controls. */
+.rd-mobile-nav-v35{display:none}
+@media(max-width:780px){
+:root{--rd-mobile-dock:calc(66px + env(safe-area-inset-bottom,0px))}
+.rd-header-v35 .rd-topbar{display:none}
+.rd-header-v35 .rd-header-inner{min-height:64px;gap:10px;padding-block:7px}
+.rd-header-v35 .rd-brand{min-width:0;gap:8px}.rd-header-v35 .rd-brand img{width:44px;height:44px;object-fit:contain}
+.rd-header-v35 .rd-brand span{font-size:1rem}.rd-header-v35 .rd-brand small{font-size:.7rem}
+.rd-header-v35 .rd-menu-toggle{min-height:44px;min-width:44px;padding:8px 12px}
+.rd-header-v35 .rd-navigation:not([hidden]){max-height:calc(100dvh - 76px - var(--rd-mobile-dock));overflow-y:auto;overscroll-behavior:contain}
+.rd-header-v35 .rd-navigation a,.rd-header-v35 .rd-navigation summary{min-height:44px;display:flex;align-items:center}
+.rd-header-v35 .rd-nav-search-v23 input{min-height:44px;font-size:16px}
+.rd-mobile-nav-v35:not([hidden]){position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid #dce5dc;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left));min-height:var(--rd-mobile-dock);box-shadow:0 -4px 18px #102b2815}
+.rd-mobile-nav-v35 a{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#52625d;font-size:11px;font-weight:700;position:relative;border-radius:8px}
+.rd-mobile-nav-v35 a[aria-current=page]{background:#eef3ee;color:#103e38}
+.rd-mobile-nav-v35 svg{width:22px;height:22px;flex-shrink:0}
+.rd-mobile-count-v35:not([hidden]){position:absolute;top:2px;inset-inline-end:8px;font-size:10px;background:#103e38;color:#fff;border-radius:12px;min-width:18px;text-align:center;padding:1px 3px}
+body:has(.rd-mobile-nav-v35:not([hidden])){padding-block-end:var(--rd-mobile-dock)}
+body:has(.rd-mobile-nav-v35:not([hidden])) .rd-float{bottom:calc(var(--rd-mobile-dock) + 8px)}
+body:has(.rd-mobile-nav-v35:not([hidden])) .rd-mobile-quote:not([hidden]){bottom:calc(var(--rd-mobile-dock) + 8px)}
+body:has(dialog[open]) .rd-mobile-nav-v35,body:has(.rd-menu-toggle[aria-expanded=true]) .rd-mobile-nav-v35{visibility:hidden}
+body:has(.rd-mobile-nav-v35:not([hidden])) .rd-footer{padding-block-end:24px}
+.rd-service-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+.rd-service-card-grid.rd-service-card-single{grid-template-columns:1fr!important}
+.rd-service-card-grid .rd-card-body{padding:10px;min-width:0}
+.rd-service-card-grid .rd-card-body h3{font-size:.94rem;overflow-wrap:anywhere}
+.rd-service-card-grid .rd-card-actions{flex-wrap:wrap;gap:4px;align-items:stretch}
+.rd-service-card-grid .rd-card-actions a{min-height:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+.rd-service-card-grid .rd-card-body p{font-size:.82rem;line-height:1.6}
+.rd-gallery-tools-v33 select,.rd-gallery-tools-v33 input,[data-request] input:not([type=checkbox]),[data-request] select,[data-request] textarea{font-size:16px;min-height:44px;max-width:100%;min-width:0}
+.rd-gallery-tools-v33 button,.rd-search-filters button,.rd-collection-tools-v33 button{min-height:44px}
+.rd-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rd-photo-v33 figcaption{min-width:0;overflow-wrap:anywhere}
+.rd-photo-actions>*{min-height:44px}.rd-dialog-controls button{min-height:44px}
+.rd-dialog-thumbs{overscroll-behavior-x:contain;scroll-snap-type:x proximity}.rd-dialog-thumbs button{scroll-snap-align:center;min-height:44px}
+.rd-article-body-v34{font-size:1rem;line-height:1.9}.rd-table-scroll-v34{max-width:100%;overscroll-behavior-x:contain}
+.rd-section{padding-block:clamp(24px,6vw,40px)}.rd-page-top{padding-block:18px 24px}
+.rd-home-v31 .rd-hero-copy h1{line-height:1.3}.rd-service-hero-grid-v32 h1{overflow-wrap:anywhere}
+}
+@media(min-width:781px) and (max-width:1024px){.rd-service-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-gallery-tools-v33{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-service-hero-grid-v32{gap:20px}.rd-header-v35 .rd-header-inner{gap:8px}}
+.rd-mobile-nav-v35 a:focus-visible,.rd-gallery-tools-v33 select:focus-visible,.rd-table-scroll-v34:focus-visible{outline:3px solid #086e64;outline-offset:-3px}
