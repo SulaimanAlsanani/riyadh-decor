@@ -99,3 +99,6 @@ Component-width type scales for cards, viewport-responsive hero and section head
 
 ### RC6 typography review
 RC5 run 46201553619 passed 35 viewport samples without measured horizontal text clipping. Review of the five contact sheets found compressed navigation at 1024px, narrow-screen actions and weak green-on-green kicker contrast (global !important rule). Refine spacing, weights, text line height, and banner contrast. Give previously aria-hidden redundant card image links descriptive accessible names and keyboard access; enforce the existing visible-control name heuristic and element clipping checks. These are targeted refinements, not complete WCAG certification. RC6 requires its own tests and visual verification. Production lock unchanged.
+
+### RC7 homepage editorial flow
+Reorders gallery discovery before the TV feature, establishes shared chapter spacing (32–76px), separates banners from adjacent sections, improves heading hierarchy and rewrites homepage marketing copy without unsupported claims. Preserves existing routes, images, quick quote and contact actions. Adds five viewport gap checks and full-page captures. Production remains locked. RC6 and RC7 tests must be reviewed before approval.
