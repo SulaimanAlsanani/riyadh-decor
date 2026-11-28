@@ -919,3 +919,36 @@ body:has(.rd-mobile-nav-v35:not([hidden])) .rd-footer{padding-block-end:24px}
 
 /* RC4: visible keyboard focus, including skip link and interactive controls. */
 :where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #086e64;outline-offset:3px}.rd-hero :where(a,button):focus-visible,.rd-footer :where(a,button):focus-visible{outline-color:#f89922}
+
+/* RC5 — responsive type scale by component width, preserving readable controls. */
+:root{--rd-type-body:clamp(.9375rem,.9rem + .22vw,1.0625rem);--rd-type-section:clamp(1.35rem,1.05rem + 1.25vw,2.15rem);--rd-type-card:clamp(.9375rem,.85rem + .35vw,1.2rem);--rd-type-caption:clamp(.75rem,.72rem + .16vw,.875rem)}
+@media screen{
+body{font-size:var(--rd-type-body);line-height:1.75}
+#content h2{font-size:var(--rd-type-section);line-height:1.4;text-wrap:balance}
+#content h3{font-size:var(--rd-type-card);line-height:1.5}
+#content h1,#content h2,#content h3,#content h4{overflow-wrap:anywhere;min-inline-size:0}
+.rd-home-v31 .rd-hero-copy h1,.rd-luxury-home .rd-hero-copy h1{font-size:clamp(1.9rem,4.7vw,4.5rem);line-height:1.28;max-inline-size:100%;text-wrap:balance}
+.rd-service-hero-grid-v32 h1{font-size:clamp(1.65rem,3.6vw,3.1rem);line-height:1.35;text-wrap:balance}
+.rd-page-top h1{font-size:clamp(1.65rem,3.5vw,3rem);line-height:1.35}
+.rd-card-body,.rd-category-copy,.rd-space-card>div,.rd-photo-v33 figcaption,.rd-knowledge-grid>a,.rd-style-grid-v31>a>div,.rd-tool-grid-v31>a{container-type:inline-size;min-inline-size:0;overflow-wrap:anywhere}
+#content .rd-card-body h3,#content .rd-space-card h3,#content .rd-style-grid-v31 h3,#content .rd-tool-grid-v31 h3,.rd-category-copy strong{font-size:clamp(.875rem,calc(.65rem + 1.7cqi),1.2rem);line-height:1.5}
+.rd-card-body p,.rd-space-card p,.rd-service-card-grid .rd-card-body p{font-size:clamp(.8125rem,calc(.65rem + 1.15cqi),1rem);line-height:1.7}
+.rd-photo-v33 .rd-photo-caption,.rd-knowledge-grid>a strong{font-size:clamp(.875rem,calc(.65rem + 1.5cqi),1.1rem);line-height:1.55}
+.rd-category-copy small,.rd-design-reference,.rd-card-options-v32,.rd-design-tags-v33 span,.rd-knowledge-grid>a span{font-size:var(--rd-type-caption);line-height:1.55;overflow-wrap:anywhere}
+.rd-header-v35 .rd-brand span{font-size:clamp(.875rem,1.1vw,1.125rem);line-height:1.4}
+.rd-header-v35 .rd-brand small{font-size:.75rem;line-height:1.5}
+.rd-button,.rd-card-quote,.rd-share-design,.rd-detail-jump a{font-size:clamp(.8125rem,.76rem + .3vw,.975rem);line-height:1.45;white-space:normal;overflow-wrap:anywhere;min-inline-size:0;max-inline-size:100%;min-block-size:44px;text-align:center}
+.rd-card-actions,.rd-detail-jump,.rd-project-actions-v36{flex-wrap:wrap;min-inline-size:0}
+.rd-mobile-nav-v35 a{font-size:clamp(.6875rem,2.9vw,.8125rem);line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.rd-quote-progress-v37 span{font-size:clamp(.75rem,2.5vw,.875rem);line-height:1.5;overflow-wrap:anywhere}
+.rd-project-workspace-v36 label,.rd-quote-v37 label{font-size:clamp(.875rem,.83rem + .22vw,1rem);line-height:1.6}
+.rd-project-workspace-v36 input:not([type=checkbox]),.rd-project-workspace-v36 select,.rd-project-workspace-v36 textarea,[data-request] input:not([type=checkbox]),[data-request] select,[data-request] textarea,.rd-gallery-tools-v33 input,.rd-gallery-tools-v33 select{font-size:1rem;min-inline-size:0;max-inline-size:100%}
+.rd-article-body-v34{font-size:clamp(1rem,.94rem + .28vw,1.125rem);line-height:1.9}
+.rd-article-body-v34 p{max-inline-size:76ch}
+}
+@media screen and (max-width:780px){
+.rd-home-v31 .rd-hero-copy h1,.rd-luxury-home .rd-hero-copy h1{font-size:clamp(1.7rem,7vw,2.6rem)}
+.rd-service-hero-grid-v32 h1{font-size:clamp(1.55rem,6vw,2.3rem)}
+#content .rd-service-brief-v32 h2,#content .rd-quick-quote h2{font-size:clamp(1.25rem,4.7vw,1.65rem)}
+.rd-card-actions>*{max-inline-size:100%;min-inline-size:0}
+}

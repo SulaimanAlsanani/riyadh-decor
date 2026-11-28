@@ -93,3 +93,6 @@ RC2 run 46197694734 passed browser, static, SEO and security gates; npm audit re
 
 ### RC4 release evidence
 Adds representative keyboard and accessible-name heuristic audit (not WCAG certification), long 40-line project PDF and draft restoration, Poppler page-by-page text verification, and static export tar backup/restore SHA-256 comparison. Retain RC3 until all gates pass. Actual domain and production approval, full visual inspection and independent accessibility review remain separate requirements.
+
+### RC5 responsive typography
+Component-width type scales for cards, viewport-responsive hero and section headings, captions, controls and editorial text. Text can wrap naturally; form inputs retain 1rem and touch buttons retain 44px minimum. Screen-only styling preserves PDF formatting. Added 35 layout samples across 320, 390, 768, 1024 and 1440px with horizontal overflow assertions and recorded element clipping diagnostics. Visual review remains required. Production lock unchanged.
