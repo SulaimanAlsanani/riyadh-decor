@@ -10,6 +10,7 @@ const output = resolve('dist');
 const allowedAssets = new Set(['.css', '.js', '.svg', '.gif', '.png', '.webp', '.jpg', '.jpeg', '.woff', '.woff2', '.mp4']);
 const assets = new Set();
 const articles = [];
+const seoPages=[];
 
 function absolute(path) {
     return new URL(base + path, target.origin).href;
@@ -165,6 +166,16 @@ for (const [path, source] of routes) {
     if (path === '/search/') {
         $('body').append($('<script defer></script>').attr('src', relative(path, '/site-search.js')));
     }
+    if(editorialPaths.has(path)){
+        const title=$('title').text().trim(),h1=$('#content h1').text().trim();
+        let description=$('meta[name=description]').first().attr('content')?.trim()||$('#content p').first().text().trim()||h1+' — دليل ديكورات الرياض للخدمات والتصاميم.';
+        $('meta[name=description],link[rel=canonical]').remove();
+        $('head').append($('<meta name="description">').attr('content',description),$('<link rel="canonical">').attr('href',absolute(path)));
+        for(const [property,value] of Object.entries({'og:title':title,'og:description':description,'og:url':absolute(path)})){ $('meta[property="'+property+'"]').remove();$('head').append($('<meta>').attr('property',property).attr('content',value)); }
+        const images=$('#content img').toArray(),missingAlt=images.filter(e=>$(e).attr('alt')===undefined).length;
+        const types=[];for(const e of $('script[type="application/ld+json"]').toArray()){const data=JSON.parse($(e).text());for(const item of data['@graph']||[data])if(item['@type'])types.push(item['@type']);}
+        seoPages.push({path,title,description,canonical:absolute(path),h1,images:images.length,missingAlt,decorativeAlt:images.filter(e=>$(e).attr('alt')==='').length,types});
+    }
     await save(filePath(path), $.html());
 }
 
@@ -184,7 +195,7 @@ const searchScript = await readFile('scripts/search.js');
 await save('/site-search.js', searchScript);
 await save('/search-index.json', JSON.stringify(articles));
 await save('/.nojekyll', '');
-await save('/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${absolute('/sitemap.xml')}\n`);
+await save('/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${absolute('/sitemap-index.xml')}\n`);
 function xml(value) { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 await save('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
@@ -198,6 +209,11 @@ missing('head').append('<meta name="robots" content="noindex,follow">');
 missing('head').html(`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>الصفحة غير موجودة | ديكورات الرياض</title><link rel="stylesheet" href="${absolute('/wp-content/themes/riyadh-decor/style.css')}">`);
 missing('body').html(`<main class="rd-shell rd-section"><h1>الصفحة غير موجودة</h1><p><a href="${absolute('/')}">العودة إلى الرئيسية</a></p></main>`);
 await save('/404.html', missing.html());
+const sitemapGroups={pages:[...editorialPaths].filter(p=>!articlePaths.has(p)),articles:[...articlePaths]};
+for(const [name,paths] of Object.entries(sitemapGroups))await save('/sitemap-'+name+'.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<url><loc>'+xml(absolute(p))+'</loc></url>').join('')+'</urlset>');
+await save('/sitemap-index.xml','<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(sitemapGroups).map(name=>'<sitemap><loc>'+xml(absolute('/sitemap-'+name+'.xml'))+'</loc></sitemap>').join('')+'</sitemapindex>');
+const duplicate=(field)=>{const map=new Map();for(const p of seoPages){const value=p[field];if(!map.has(value))map.set(value,[]);map.get(value).push(p.path);}return [...map].filter(([,paths])=>paths.length>1).map(([value,paths])=>({value,paths}));};
+await save('/seo-audit.json',JSON.stringify({target:target.href,pages:seoPages.length,articles:articlePaths.size,duplicateTitles:duplicate('title'),duplicateDescriptions:duplicate('description'),missingAlt:seoPages.reduce((n,p)=>n+p.missingAlt,0),entries:seoPages},null,2));
 await save('/content-audit.json',JSON.stringify({editorialPages:editorialPaths.size,articleCount:articlePaths.size,target:178,technicalRoutes:routes.size-editorialPaths.size,exportedRoutes:routes.size,editorialPaths:[...editorialPaths]},null,2));
 console.log(`Editorial content audit: ${editorialPaths.size} published page/post routes, ${articlePaths.size} articles, target 178 (technical routes excluded).`);
 console.log(`Exported ${routes.size} routes, ${articles.length} searchable entries and ${assets.size} referenced assets.`);

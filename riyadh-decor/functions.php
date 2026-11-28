@@ -121,7 +121,7 @@ function rd_description() {
         if (isset($services[$specialty])) {
             $spec = rd_service_specs()[$specialty] ?? null;
             if(get_post_meta($current->ID,'_rd_kind',true)==='gallery-item') return 'معرض '.$services[$specialty]['short'].' في الرياض: صور توضيحية ومراجع تصميم مرتبطة بطلب السعر.';
-            return $services[$specialty]['short'].' في الرياض: '.($spec ? $spec['types'].'؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.' : 'تصفح التصاميم وجهّز طلب عرض السعر.');
+            return (rd_seo_service_names_v38()[$specialty]??$services[$specialty]['short']).' في الرياض: '.($spec ? $spec['types'].'؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.' : 'تصفح التصاميم وجهّز طلب عرض السعر.');
         }
         $space = rd_space_content()[$current->post_name] ?? rd_library_content()[$current->post_name] ?? null;
         if ($current->post_name === 'solutions') return 'حلول الديكور والتشطيبات في الرياض: الخصوصية والتخزين وتنسيق الألوان والأحواش ومقارنة عروض الأسعار.';
@@ -170,7 +170,7 @@ add_action('wp_head', function () {
         $image = $service ? rd_asset(rd_media_filename($service['image'])) : ($editorial_page ? rd_asset(rd_media_filename($editorial_page['image'])) : rd_asset('majlis.webp'));
         $canonical = is_front_page() ? home_url('/') : ($current instanceof WP_Post ? get_permalink($current) : '');
         printf("<meta property=\"og:image\" content=\"%s\">\n", esc_url($image));
-        printf("<meta property=\"og:image:alt\" content=\"%s\">\n", esc_attr($service['alt'] ?? 'ديكورات الرياض'));
+        printf("<meta property=\"og:image:alt\" content=\"%s\">\n", esc_attr($service['alt'] ?? ($editorial_page['title'] ?? 'ديكورات الرياض')));
         echo '<meta property="og:site_name" content="ديكورات الرياض">' . "\n";
         if ($canonical) printf("<meta property=\"og:url\" content=\"%s\">\n", esc_url($canonical));
         echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
@@ -183,7 +183,7 @@ add_action('wp_head', function () {
             '@context' => 'https://schema.org', '@type' => 'HomeAndConstructionBusiness',
             '@id' => home_url('/#business'), 'name' => 'ديكورات الرياض', 'url' => home_url('/'),
             'image' => rd_asset('majlis.webp'), 'logo' => rd_logo_url(),
-            'telephone' => substr(rd_tel(), 4), 'areaServed' => ['@type' => 'City', 'name' => 'الرياض'],
+            'telephone' => substr(rd_tel(), 4), 'description'=>'خدمات الديكور والتشطيبات الداخلية والخارجية في الرياض', 'areaServed' => ['@type' => 'City', 'name' => 'الرياض'],
         ];
         echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) . "</script>\n";
     }
@@ -200,3 +200,8 @@ function rd_editorial_links($slug) {
 add_action('wp_head', function(){ if(!is_page()) return; $id=get_queried_object_id(); if(get_post_meta($id,'_rd_kind',true)!=='service') return; $key=get_post_meta($id,'_rd_specialty',true); $s=rd_services()[$key]??null; if(!$s)return; $data=['@context'=>'https://schema.org','@type'=>'Service','name'=>$s['name'],'description'=>$s['intro'],'url'=>get_permalink($id),'areaServed'=>['@type'=>'City','name'=>'الرياض'],'provider'=>['@id'=>home_url('/#business')]]; echo '<script type="application/ld+json">'.wp_json_encode($data,JSON_HEX_TAG|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE).'</script>'; });
 
 function rd_space_cards($items){ ?> <div class="rd-space-grid"><?php foreach($items as $key=>$item): ?><a class="rd-space-card" href="<?php echo esc_url(rd_url($key)); ?>"><?php rd_image($item['image'],['alt'=>'']); ?><div><h3><?php echo esc_html($item['title']); ?></h3><p><?php echo esc_html($item['intro']); ?></p><span class="rd-text-link">استكشف الأفكار ←</span></div></a><?php endforeach; ?></div><?php }
+
+/* V3.8: descriptive local search terms, not measured search-volume claims. */
+function rd_seo_service_names_v38(){return ['mirrors'=>'تفصيل وتركيب المرايا العادية والمعتّقة','bedrooms'=>'ديكورات خلفيات السرير','tv-walls'=>'ديكورات خلفيات التلفزيون','foam-trim'=>'تركيب إطارات الفوم ونعلات الفايبر','wood-partitions'=>'تركيب بارتشن وفواصل خشبية','suspended-ceilings'=>'تركيب جبس بورد وسمنت بورد وأسقف مستعارة','building-finishing'=>'تشطيبات المباني والترميمات الداخلية','carved-wood'=>'توريد وتركيب الخشب المحفور','tempered-glass'=>'توريد وتركيب الزجاج السكريت','flooring'=>'تركيب باركيه وأرضيات فينيل','chipboard-decor'=>'تركيب بديل الشيبورد والكسوات','rooftop-annexes'=>'ساندوتش بنل وملاحق الأسطح','shades-and-screens'=>'توريد وتركيب السواتر والمظلات','wallpaper'=>'تركيب وطباعة ورق الجدران','wardrobes'=>'تفصيل الخزائن ووحدات التخزين','painting'=>'دهانات داخلية وخارجية'];}
+add_filter('document_title_parts',function($parts){if(is_page()){$id=get_queried_object_id();$key=get_post_meta($id,'_rd_specialty',true);$name=rd_seo_service_names_v38()[$key]??null;if($name){$kind=get_post_meta($id,'_rd_kind',true);$parts['title']=($kind==='gallery-item'?'صور ':'').$name.' في الرياض';}}return $parts;});
+add_action('wp_head',function(){if(!is_singular()||is_front_page()||is_search()||is_404())return;$id=get_queried_object_id();$key=get_post_meta($id,'_rd_specialty',true);$kind=get_post_meta($id,'_rd_kind',true);$trail=[['@type'=>'ListItem','position'=>1,'name'=>'الرئيسية','item'=>home_url('/')]];if(is_singular('post'))$parent='guides';elseif($kind==='service')$parent='services';elseif($kind==='gallery-item')$parent='gallery';else $parent='';if($parent)$trail[]=['@type'=>'ListItem','position'=>count($trail)+1,'name'=>rd_sections()[$parent]??($parent==='guides'?'الأدلة والمقالات':($parent==='services'?'الخدمات':'المعرض')),'item'=>rd_url($parent)];$trail[]=['@type'=>'ListItem','position'=>count($trail)+1,'name'=>get_the_title($id),'item'=>get_permalink($id)];$graph=[['@type'=>'BreadcrumbList','itemListElement'=>$trail]];if(is_singular('post')){$service=rd_services()[rd_service_for_post($id)]??null;$graph[]=['@type'=>'Article','headline'=>get_the_title($id),'description'=>rd_description(),'mainEntityOfPage'=>get_permalink($id),'inLanguage'=>'ar-SA','image'=>$service?rd_asset(rd_media_filename($service['image'])):rd_asset('majlis.webp'),'publisher'=>['@type'=>'Organization','name'=>'ديكورات الرياض','url'=>home_url('/')],'datePublished'=>get_the_date(DATE_W3C,$id),'dateModified'=>get_the_modified_date(DATE_W3C,$id)];}echo '<script type="application/ld+json">'.wp_json_encode(['@context'=>'https://schema.org','@graph'=>$graph],JSON_HEX_TAG|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE).'</script>';},8);

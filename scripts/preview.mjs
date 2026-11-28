@@ -54,5 +54,6 @@ async function visit(directory) {
     }
 }
 await visit(output);
+await writeFile(join(output,'robots.txt'),'User-agent: *\nAllow: /\n'); // noindex is supplied in every preview HTML; allow crawlers to read it.
 if (verified < 200) throw new Error('Insufficient preview targets checked: ' + verified);
 console.log('Verified and rewrote ' + verified + ' preview URLs.');

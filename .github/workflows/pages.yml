@@ -37,6 +37,15 @@ jobs:
           node scripts/preview.mjs
           printf '%s\n' "$GITHUB_SHA" > web-preview/revision.txt
           printf '%s\n' "$GITHUB_SHA" > dist/revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seo-content-audit
+          path: |
+            dist/seo-audit.json
+            dist/content-audit.json
+            dist/sitemap-index.xml
+            dist/sitemap-pages.xml
+            dist/sitemap-articles.xml
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1

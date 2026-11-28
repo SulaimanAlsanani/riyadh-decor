@@ -93,6 +93,11 @@ console.log('V34_EDITORIAL_REVIEW '+JSON.stringify({pages:editorialAudit.editori
 if(home('.rd-mobile-nav-v35 a').length!==5||home('meta[name=viewport]').attr('content')?.includes('viewport-fit=cover')!==true)errors.push('V3.5 mobile navigation missing');
 const planner=load(await readFile(join(output,'project-planning','index.html'),'utf8'));if(planner('[data-project-workspace]').length!==1||planner('[name=services]').length!==16||planner('[data-project-quantity-service] option').length!==16||planner('[data-project-form] fieldset').length!==6)errors.push('V3.6 project workspace incomplete');
 const contactV37=load(await readFile(join(output,'contact','index.html'),'utf8'));if(contactV37('[data-quote-step]').length!==2||contactV37('[data-quote-progress]').length!==3||contactV37('[name=request_type] option').length!==2||contactV37('[data-quote-consent]').length!==1)errors.push('V3.7 commercial request form incomplete');
+const seo=JSON.parse(await readFile(join(output,'seo-audit.json'),'utf8'));if(seo.pages!==audit.editorialPages||seo.articles!==64||seo.duplicateTitles.length||seo.missingAlt)errors.push('V3.8 SEO completeness failure');
+for(const entry of seo.entries){if(!entry.title||!entry.description||!entry.h1||!entry.canonical.startsWith('https://'))errors.push('Missing SEO fields: '+entry.path);if(entry.path!=='/'&&!entry.types.includes('BreadcrumbList'))errors.push('Missing breadcrumb schema: '+entry.path);if(entry.path.startsWith('/services/')&&entry.path!=='/services/'&&!entry.types.includes('Service'))errors.push('Missing service schema: '+entry.path);}
+if(seo.entries.filter(x=>x.types.includes('Article')).length!==64)errors.push('Article structured data incomplete');
+const seoIndex=load(await readFile(join(output,'sitemap-index.xml'),'utf8'),{xml:true});if(seoIndex('sitemap loc').length!==2)errors.push('SEO sitemap index incomplete');
+console.log('V38_SEO_AUDIT '+JSON.stringify({pages:seo.pages,articles:seo.articles,duplicateTitles:seo.duplicateTitles.length,duplicateDescriptions:seo.duplicateDescriptions.length,missingAlt:seo.missingAlt}));
 const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');

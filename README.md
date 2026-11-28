@@ -72,3 +72,6 @@ The existing project-planning route hosts a six-section local planner: property/
 
 ### V3.7 commercial conversion
 Shared quote form includes a structured two-section entry and review, optional property, budget and contact preference, and a visit request that is explicitly unconfirmed. Consent-based local drafts retain only predefined scope choices, not name, neighborhood, free-text or date. Session counters record review and WhatsApp-link opens only; no external analytics or proof of message delivery. No booking backend or invented testimonials.
+
+### V3.8 SEO readiness
+Descriptive local service titles, canonical and Open Graph consistency, Article and BreadcrumbList JSON-LD, categorized XML sitemaps and a 188-route SEO report. The audit records duplicate descriptions as warnings, and distinguishes decorative empty alt text from absent alt attributes. Search intent terms are editorial choices, not search-volume research. Before launch set PAGES_URL to the verified final HTTPS domain; verify ownership in Google Search Console, submit sitemap-index.xml, inspect canonical/indexing reports, and separately claim/verify the real business profile using accurate business details. Preview HTML stays noindex. Do not invent reviews, address, opening hours, or FAQ rich-result eligibility. No Google accounts were connected or changed.
