@@ -11,11 +11,11 @@ while (have_posts()) :
 ?>
 <main id="content"<?php if($service && $kind!=='gallery-item'): ?> class="rd-service-v32"<?php elseif($section==='services'): ?> class="rd-services-v32"<?php endif; ?>>
 <?php if ($service && $kind === 'gallery-item'): ?>
-    <?php rd_page_top(get_the_title(), 'أفكار تصميمية توضيحية تساعدك على مقارنة الخامات والإضاءة والتفاصيل.', 'gallery', 'المعرض'); ?>
+    <section class="rd-gallery-hero-v33"><div class="rd-shell rd-service-hero-grid-v32"><div><?php rd_breadcrumb(get_the_title(),'gallery','المعرض'); ?><span class="rd-kicker">معرض ديكورات الرياض</span><h1><?php echo esc_html(get_the_title()); ?></h1><p>استكشف النماذج حسب وصف الخامة والمساحة والنمط، واحفظ أفكارك قبل تجهيز الطلب.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#gallery-designs">تصفح التصاميم</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('favorites')); ?>">المفضلة والمجموعات</a></div></div><div class="rd-service-hero-photo-v32"><?php rd_image($service['image'],['loading'=>'eager']); ?><span>صورة توضيحية من المعرض</span></div></div></section>
     <div class="rd-shell rd-section">
         <?php rd_service_actions($slug, true); ?>
         <?php if($spec): ?><aside class="rd-gallery-context"><h2><?php echo esc_html($spec['headline']); ?></h2><p><?php echo esc_html($spec['types']); ?>. الصور نماذج توضيحية وليست إثباتًا لتنفيذ مشروع بعينه.</p><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('services/'.$slug)); ?>">راجع الخامات ومراحل التجهيز</a></aside><?php endif; ?>
-        <?php rd_image_gallery($service['portfolio'], $slug); ?>
+        <section id="gallery-designs" class="rd-gallery-designs-v33"><?php rd_image_gallery($service['portfolio'], $slug); ?></section>
         <?php if (strlen(trim(get_the_content()))): ?><div class="rd-prose"><?php the_content(); ?></div><?php endif; ?>
         <?php rd_editorial_links($slug); ?>
         <?php rd_related_services($slug, 'gallery'); ?>
@@ -115,7 +115,8 @@ while (have_posts()) :
 <?php elseif ($section === 'gallery'): ?>
     <?php rd_page_top('معرض التصاميم', 'اختر الخدمة لتصفح صورها ومعاينة تفاصيلها.'); ?>
     <div class="rd-shell rd-section">
-        <?php rd_service_cards($services, 'gallery'); ?>
+        <section class="rd-services-intro-v32"><div><span class="rd-gallery-kicker">معرض الأفكار</span><h2>اكتشف التفاصيل التي تناسب مساحتك</h2><p>ستة عشر معرضًا متخصصًا، مع فلاتر مبنية على أوصاف الصور ومراجع ثابتة للتصاميم.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#gallery-catalog">تصفح المعارض</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('favorites')); ?>">مجموعات تصاميمي</a></div></div><?php rd_image('majlis',['alt'=>'','loading'=>'eager']); ?></section>
+        <section id="gallery-catalog"><?php rd_heading('المعارض المتخصصة');rd_service_cards($services, 'gallery'); ?></section>
         <?php rd_end_cta(); ?>
     </div>
 <?php elseif ($section === 'guides'): ?>
@@ -146,7 +147,7 @@ while (have_posts()) :
 <?php elseif ($section === 'material-compare' || $section === 'favorites'): ?>
     <?php rd_page_top(get_the_title(),$section==='favorites'?'احفظ التصاميم في هذا المتصفح واختر ما تريد إرساله مع طلبك.':'قارن الخامات بحسب الاستخدام والتجهيز والعناية؛ لا تغني المقارنة عن مواصفات المنتج الفعلي.'); ?>
     <div class="rd-shell rd-section rd-tool-panel">
-    <?php if($section==='favorites'): ?><div data-favorites-list data-contact="<?php echo esc_url(rd_url('contact')); ?>"><p role="status" data-favorites-status>التصاميم المحفوظة تظهر هنا عند تفعيل JavaScript.</p><div data-favorites-items></div><button type="button" class="rd-button rd-button-solid" data-favorites-quote hidden>اطلب سعر التصاميم المختارة</button></div><a href="<?php echo esc_url(rd_url('gallery')); ?>">تصفح المعرض</a>
+    <?php if($section==='favorites'): ?><div data-favorites-list data-contact="<?php echo esc_url(rd_url('contact')); ?>"><p role="status" data-favorites-status>التصاميم المحفوظة تظهر هنا عند تفعيل JavaScript.</p><div class="rd-collection-tools-v33"><label>اسم المجموعة<input maxlength="60" data-collection-name placeholder="مثلاً: تجديد المجلس"></label><button type="button" data-collection-save>حفظ التصاميم المحددة كمجموعة</button><label>المجموعات<select data-collection-select><option value="">كل المفضلة</option></select></label><button type="button" data-collection-share>نسخ مراجع المجموعة</button><button type="button" data-collection-delete>حذف المجموعة</button></div><div data-favorites-items></div><button type="button" class="rd-button rd-button-solid" data-favorites-quote hidden>اطلب سعر التصاميم المختارة</button></div><a href="<?php echo esc_url(rd_url('gallery')); ?>">تصفح المعرض</a>
     <?php else: ?><div data-compare-tool><div class="rd-form-row"><?php foreach(['a'=>'الخامة الأولى','b'=>'الخامة الثانية'] as $side=>$label): ?><label><?php echo esc_html($label); ?><select data-compare="<?php echo esc_attr($side); ?>"><?php foreach(rd_material_catalog() as $key=>$item): ?><option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['title']); ?></option><?php endforeach; ?></select></label><?php endforeach; ?></div><div class="rd-compare-grid" data-compare-output aria-live="polite"></div><div hidden><?php foreach(rd_material_catalog() as $key=>$item): ?><template data-material="<?php echo esc_attr($key); ?>"><article><h2><?php echo esc_html($item['title']); ?></h2><p><?php echo esc_html($item['intro']); ?></p><ul><?php foreach($item['points'] as $point): ?><li><?php echo esc_html($point); ?></li><?php endforeach; ?></ul><a href="<?php echo esc_url(rd_url($key)); ?>">الدليل الكامل</a></article></template><?php endforeach; ?></div></div><a href="<?php echo esc_url(rd_url('material-library')); ?>#material-comparisons">المقارنات التفصيلية</a><?php endif; ?>
     </div>
 <?php elseif ($section === 'service-finder' || $section === 'estimate'): ?>

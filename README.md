@@ -57,3 +57,6 @@ Homepage and navigation are redesigned in the existing green/orange identity usi
 
 ### V3.2 service editorial refresh
 All sixteen service detail routes retain their gallery, specifications, advice and FAQ, with distinct commercial preparation/handover guidance and a preselected embedded quote form. No new editorial URLs or image replacements. The service listing includes a needs-first introduction and original asset cards. Production remains subject to Pages setup and security review.
+
+### V3.3 gallery refresh
+All sixteen galleries retain original references and images. Facets and similar designs use explicit existing Arabic captions; missing attributes are not guessed. Named collections are browser-local and shareable as copied reference text (not cloud-synchronized collections). The original selected-design quote workflow is retained.

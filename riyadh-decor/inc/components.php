@@ -135,18 +135,23 @@ function rd_service_cards($services, $section = 'services') {
     <?php
 }
 
+/* Tags are derived only from explicit existing captions, not inferred image attributes. */
+function rd_design_tags_v33($caption){
+    $groups=['space'=>['مجلس'=>['مجلس','مجالس'],'غرفة نوم'=>['سرير','نوم'],'مدخل'=>['مدخل','ممر'],'صالة'=>['صالة','معيشة'],'خارجي'=>['خارجي','حوش','سطح','حديقة']], 'material'=>['خشب'=>['خشب','بلوط'],'زجاج'=>['زجاج','مرآة','مرايا'],'حجر'=>['حجر','رخام'],'قماش'=>['قماش','تنجيد','منجد'],'معدن'=>['معدن','حديد','ألمنيوم'],'جبس'=>['جبس'],'فينيل'=>['فينيل']], 'style'=>['مودرن'=>['مودرن','حديث','معاصر'],'كلاسيك'=>['كلاسيك'],'هندسي'=>['هندسي'],'عضوي'=>['عضوي']], 'color'=>['أبيض'=>['أبيض','بيضاء'],'بيج'=>['بيج','رملي'],'بني'=>['بني','بنية'],'أسود'=>['أسود','سوداء'],'ذهبي'=>['ذهبي','ذهبية'],'رمادي'=>['رمادي','رمادية'],'أخضر'=>['أخضر','خضراء'],'برونزي'=>['برونزي','برونزية']]];
+    $tags=[];foreach($groups as $group=>$values){$tags[$group]=[];foreach($values as $label=>$words){foreach($words as $word){if(mb_strpos($caption,$word)!==false){$tags[$group][]=$label;break;}}}}return $tags;
+}
 function rd_image_gallery($keys, $specialty = '') {
     $service = rd_services()[$specialty] ?? null;
     $media = rd_media() + array_map(static fn($photo) => $photo[0], rd_gallery_media());
     ?>
-    <div class="rd-gallery-tools" data-gallery-tools hidden><label>ابحث في تفاصيل الصور<input type="search" data-gallery-search placeholder="مثل إضاءة أو خشب"></label><button type="button" class="rd-button rd-button-line" data-gallery-clear>عرض الكل</button><p role="status" data-gallery-results></p></div>
+    <div class="rd-gallery-tools rd-gallery-tools-v33" data-gallery-tools hidden><label>ابحث في تفاصيل الصور أو المرجع<input type="search" data-gallery-search placeholder="مثل إضاءة أو خشب"></label><?php $options=[];foreach($keys as $key){foreach(rd_design_tags_v33($media[$key]) as $group=>$tags){foreach($tags as $tag)$options[$group][$tag]=true;}}foreach(['space'=>'المساحة','material'=>'الخامة','style'=>'النمط','color'=>'اللون'] as $group=>$label): ?><label><?php echo esc_html($label); ?><select data-gallery-filter="<?php echo esc_attr($group); ?>"><option value="">الكل</option><?php foreach(array_keys($options[$group]??[]) as $tag): ?><option><?php echo esc_html($tag); ?></option><?php endforeach; ?></select></label><?php endforeach; ?><button type="button" class="rd-button rd-button-line" data-gallery-clear>عرض الكل</button><p role="status" data-gallery-results></p></div>
     <p class="rd-gallery-count"><?php echo esc_html(number_format_i18n(count($keys))); ?> صورة · اضغط على أي صورة لتكبيرها</p><p class="rd-gallery-empty" data-gallery-empty hidden role="status">لا توجد صور مطابقة. غيّر عبارة البحث أو اختر عرض الكل.</p>
     <div class="rd-photo-grid" data-gallery>
         <?php foreach ($keys as $key): ?>
-            <figure class="rd-photo" id="<?php echo esc_attr('design-' . sanitize_title($key)); ?>">
+            <figure class="rd-photo rd-photo-v33" id="<?php echo esc_attr('design-' . sanitize_title($key)); ?>" data-design-tags="<?php echo esc_attr(wp_json_encode(rd_design_tags_v33($media[$key]),JSON_UNESCAPED_UNICODE)); ?>">
                 <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image data-caption="<?php echo esc_attr($media[$key]); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true"><?php rd_icon('zoom'); ?></span></a>
                 <figcaption>
-                    <div class="rd-photo-caption"><?php echo esc_html($media[$key]); ?></div><small class="rd-design-reference">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
+                    <div class="rd-photo-caption"><?php echo esc_html($media[$key]); ?></div><div class="rd-design-tags-v33"><?php foreach(array_unique(array_merge(...array_values(rd_design_tags_v33($media[$key])))) as $tag): ?><span><?php echo esc_html($tag); ?></span><?php endforeach; ?></div><small class="rd-design-reference">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
                     <div class="rd-photo-actions">
                     <?php if($service): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg(['service'=>$specialty,'design'=>$key],rd_url('contact'))); ?>">اطلب سعر هذا التصميم</a><?php endif; ?><a class="rd-text-link" href="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ($service ? ' — ' . $service['name'] : '') . ' (' . $key . ')')); ?>" rel="noopener" target="_blank">استفسر عن الفكرة <span aria-hidden="true">←</span></a>
                     <?php if($service): ?><button type="button" class="rd-favorite-button" data-favorite hidden aria-pressed="false" data-service="<?php echo esc_attr($specialty); ?>" data-design="<?php echo esc_attr($key); ?>">حفظ التصميم</button><?php endif; ?><button type="button" class="rd-share-design" data-share-design hidden aria-label="<?php echo esc_attr('مشاركة ' . $media[$key]); ?>"><?php rd_icon('share'); ?><span>مشاركة</span></button>
