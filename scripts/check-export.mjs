@@ -90,6 +90,7 @@ for(const slug of ["material-wood","material-glass","material-flooring","materia
 for(const slug of ["compare-flooring","compare-walls","compare-partitions","compare-ceilings","compare-wall-panels","compare-mirrors","compare-paint-sheen","compare-shades"]){const html=load(await readFile(join(output,slug,'index.html'),'utf8'));if(html('.rd-comparison-v34 tbody tr').length!==2)errors.push('Comparison table missing '+slug);}
 for(const slug of ["style-modern","style-classic","style-neoclassic","style-contemporary","style-minimalist","style-modern-arabic"]){const html=load(await readFile(join(output,slug,'index.html'),'utf8'));if(html('.rd-editorial-facts-v34>div').length!==3)errors.push('Style guide missing '+slug);}
 console.log('V34_EDITORIAL_REVIEW '+JSON.stringify({pages:editorialAudit.editorialPaths.length,distinctArticleBodies:bodyMap.size,duplicateTitleWarnings:editorialWarnings}));
+if(home('.rd-mobile-nav-v35 a').length!==5||home('meta[name=viewport]').attr('content')?.includes('viewport-fit=cover')!==true)errors.push('V3.5 mobile navigation missing');
 const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');

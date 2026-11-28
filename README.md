@@ -63,3 +63,6 @@ All sixteen galleries retain original references and images. Facets and similar 
 
 ### V3.4 editorial development
 The existing 188 editorial routes and 64 article URLs are retained. All article templates gain in-page navigation and service-specific next steps; 12 material pages, 8 comparisons and 6 style guides gain structured editorial facts. The build scans titles and exact article body duplication. This is not a full human line-by-line proofreading audit. Real case studies must have documented client consent, project scope, site conditions, approved materials, actual photographs and verified outcome; do not publish invented projects.
+
+### V3.5 mobile experience
+Five-destination mobile navigation uses existing routes and local favorite counts; safe-area padding, compact header, two-column service/gallery cards and touch navigation preserve desktop behavior. Existing editorial page checks remain; 32 additional representative viewport checks cover 320/360/430/1024 widths. No production deployment or independent accessibility certification is implied.

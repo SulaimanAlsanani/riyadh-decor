@@ -384,3 +384,17 @@ for(const tool of document.querySelectorAll('[data-compare-tool]')){const select
 /* V3.1: keep floating contacts clear of the active form and footer. */
 const rdContactDock=document.querySelector('.rd-float');
 if(rdContactDock&&'IntersectionObserver' in window){const targets=[...document.querySelectorAll('[data-request],.rd-footer-bottom')];const visible=new Map();const mobile=matchMedia('(max-width:780px)');const sync=()=>{rdContactDock.hidden=mobile.matches&&[...visible.values()].some(Boolean);};const observer=new IntersectionObserver(entries=>{for(const e of entries)visible.set(e.target,e.isIntersecting);sync();},{threshold:0});targets.forEach(t=>observer.observe(t));mobile.addEventListener('change',sync);}
+
+/* V3.5 mobile dock uses existing exported links and local favorites. */
+const rdMobileNav=document.querySelector('.rd-mobile-nav-v35');
+if(rdMobileNav){
+ const current=location.pathname.replace(/index\.html$/,'').replace(/\/$/,'');
+ const links=[...rdMobileNav.querySelectorAll('a')];
+ for(const link of links){const target=new URL(link.href).pathname.replace(/index\.html$/,'').replace(/\/$/,'');if(current===target||(link.dataset.mobileRoute&&current.startsWith(target+'/')))link.setAttribute('aria-current','page');}
+ const count=rdMobileNav.querySelector('[data-mobile-favorite-count]');
+ const updateCount=()=>{const n=rdReadFavorites().length;count.textContent=String(n);count.hidden=!n;};
+ updateCount();window.addEventListener('storage',updateCount);document.addEventListener('click',()=>queueMicrotask(updateCount));
+ const sync=()=>{rdMobileNav.hidden=!smallScreen.matches;};sync();smallScreen.addEventListener('change',sync);
+}
+const rdTouchDialog=document.querySelector('.rd-dialog');
+if(rdTouchDialog){let start=null;const figure=rdTouchDialog.querySelector('figure');figure.addEventListener('touchstart',e=>{if(e.touches.length===1&&!rdTouchDialog.classList.contains('rd-dialog-zoomed'))start={x:e.touches[0].clientX,y:e.touches[0].clientY};else start=null;},{passive:true});figure.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;start=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)rdTouchDialog.querySelector(dx>0?'[data-next]':'[data-prev]').click();},{passive:true});figure.addEventListener('touchcancel',()=>start=null,{passive:true});}
