@@ -1,7 +1,7 @@
 /*
 Theme Name: Riyadh Decor
 Description: موقع عربي لخدمات الدهانات والديكورات في الرياض.
-Version: 3.8.0
+Version: 3.9.0
 Requires at least: 6.8
 Requires PHP: 8.2
 Text Domain: riyadh-decor
@@ -907,3 +907,7 @@ body:has(.rd-mobile-nav-v35:not([hidden])) .rd-footer{padding-block-end:24px}
 
 /* V3.7 commercial request experience */
 .rd-quote-progress-v37{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:14px}.rd-quote-progress-v37 span{background:#eef3ee;border-radius:8px;padding:9px 6px;font-size:.8rem;text-align:center;color:#103e38}.rd-quote-progress-v37 [aria-current=step]{background:#103e38;color:white}.rd-quote-step-v37{border:1px solid #dce5dc;border-radius:12px;padding:16px;margin-block:12px}.rd-quote-step-v37 h4{color:#103e38;font-size:1.05rem;margin-block:0 12px}.rd-quote-note-v37,.rd-quote-draft-v37 p{font-size:.8rem;color:#52625d}.rd-quote-draft-v37{background:#faf8f3;padding:12px;border-radius:10px;margin-block:12px}.rd-quote-draft-v37 label{display:flex;flex-direction:row;align-items:center;gap:8px}.rd-quote-draft-v37 input{width:auto;min-height:0}.rd-quote-draft-v37 button{background:white;color:#103e38;border:1px solid #b8c9c0;border-radius:8px;min-height:44px;padding:8px;margin:3px;cursor:pointer}.rd-contact-trust-v37{background:#eef3ee;padding:18px;border-radius:12px;display:grid;gap:10px}.rd-contact-trust-v37 a{color:#103e38}.rd-quote-v37 .rd-message{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:780px){.rd-quote-step-v37{padding:10px}.rd-quote-progress-v37 span{font-size:.72rem}.rd-quote-draft-v37 button{max-width:100%}}
+
+/* V3.9 RC: reserve mobile dock geometry before JS; do not move contacts on hydration. */
+@media(max-width:780px){body{padding-block-end:var(--rd-mobile-dock)}body .rd-float,body:has(.rd-mobile-quote:not([hidden])) .rd-float{bottom:calc(var(--rd-mobile-dock) + 8px)}body .rd-mobile-quote:not([hidden]){bottom:calc(var(--rd-mobile-dock) + 8px)}body:has(.rd-mobile-quote:not([hidden])) .rd-float{bottom:calc(var(--rd-mobile-dock) + 64px)}.rd-mobile-nav-v35 a:focus-visible{outline:3px solid #086e64;outline-offset:-3px}}
+@media print{body.rd-print-project-v36{padding:0!important}body.rd-print-project-v36 .rd-mobile-nav-v35,body.rd-print-project-v36 .rd-float{display:none!important}}

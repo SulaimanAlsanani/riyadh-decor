@@ -4,7 +4,7 @@ const results = document.querySelector('#rd-search-results');
 const input = document.querySelector('#rd-search-field');
 const scriptBase = new URL('.', document.currentScript.src);
 const searchIndex = new URL('search-index.json', scriptBase);
-const query = new URLSearchParams(window.location.search).get('s')?.trim() || '';
+const query = (new URLSearchParams(window.location.search).get('s') || '').trim().slice(0,200);
 input.value = query;
 
 function normalize(value) {
@@ -34,6 +34,7 @@ async function search() {
             const item = document.createElement('li');
             const link = document.createElement('a');
             const result = new URL(entry.path.replace(/^\//, ''), scriptBase);
+            if(result.origin!==scriptBase.origin||!result.pathname.startsWith(scriptBase.pathname)||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/i.test(entry.path))continue;
             if (location.pathname.endsWith('/index.html')) result.pathname += 'index.html';
             link.href = result.href;
             link.textContent = entry.title;
