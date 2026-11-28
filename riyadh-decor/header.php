@@ -12,7 +12,7 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="rd-skip" href="#content">انتقل إلى المحتوى</a>
-<header class="rd-header rd-polished-header rd-header-v13 rd-header-v17">
+<header class="rd-header rd-polished-header rd-header-v13 rd-header-v17 rd-header-v31">
     <div class="rd-topbar"><div class="rd-shell"><span>الديكور والتشطيبات الداخلية والخارجية · الرياض</span><div><a href="<?php echo esc_url(rd_tel()); ?>"><bdi><?php echo esc_html(rd_phone()); ?></bdi></a><a href="<?php echo esc_url(rd_wa()); ?>" target="_blank" rel="noopener">واتساب</a></div></div></div>
     <div class="rd-shell rd-header-inner">
         <?php if (has_custom_logo()): ?>
@@ -20,7 +20,7 @@
         <?php else: ?>
             <a class="rd-brand" href="<?php echo esc_url(rd_url()); ?>">
                 <img src="<?php echo esc_url(rd_asset('logo.png')); ?>" width="70" height="70" alt="شعار ديكورات الرياض">
-                <span>ديكورات الرياض<small>تصميم وتشطيب داخلي</small></span>
+                <span>ديكورات الرياض<small>ديكور وتشطيبات</small></span>
             </a>
         <?php endif; ?>
         <button class="rd-menu-toggle" type="button" aria-expanded="false" aria-controls="rd-navigation"><?php rd_icon('menu'); ?> القائمة</button>
@@ -42,7 +42,7 @@
                     <div class="rd-mega-bottom"><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات ←</a><a href="<?php echo esc_url(rd_url('gallery')); ?>">معرض التصاميم ←</a><a href="<?php echo esc_url(rd_url('service-finder')); ?>">اختيار الخدمة ←</a></div>
                 </div>
             </details>
-            <a href="<?php echo esc_url(rd_url('gallery')); ?>">المعرض</a>
+            <a href="<?php echo esc_url(rd_url('gallery')); ?>">التصاميم</a>
             <details class="rd-explore-nav" data-nav-disclosure><summary>استكشف الديكور</summary><div class="rd-nav-tray rd-explore-tray">
                 <?php foreach(['spaces'=>'حسب المساحة','property-types'=>'حسب العقار','design-styles'=>'أنماط التصميم','material-library'=>'مكتبة الخامات','solutions'=>'حلول الديكور','home-renovation'=>'تجديد المنازل'] as $key=>$label): ?><a href="<?php echo esc_url(rd_url($key)); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?>
             </div></details>

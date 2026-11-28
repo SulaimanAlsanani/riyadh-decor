@@ -1,7 +1,7 @@
 /*
 Theme Name: Riyadh Decor
 Description: موقع عربي لخدمات الدهانات والديكورات في الرياض.
-Version: 3.0.0
+Version: 3.1.0
 Requires at least: 6.8
 Requires PHP: 8.2
 Text Domain: riyadh-decor
@@ -813,3 +813,34 @@ h3 { font-weight:var(--rd-weight-bold); }
 
 /* V3.0 release candidate: preserve existing palette and typography; prevent narrow control overflow. */
 .rd-favorite-row label,.rd-extra-options label,.rd-compare-grid article{min-width:0;overflow-wrap:anywhere}.rd-nav-search-v23 button:focus-visible,.rd-favorite-button:focus-visible,.rd-search-filters button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* V3.1 — architectural editorial system, scoped to the redesigned homepage/header. */
+.rd-home-v31{--rd-stone:#e8dfd2;--section-space:clamp(34px,4.4vw,64px)}
+.rd-header-v31 .rd-topbar{background:#092b27;color:#faf8f3}.rd-header-v31 .rd-header-inner{gap:clamp(8px,1.4vw,24px)}
+.rd-header-v31 .rd-navigation>details>summary,.rd-header-v31 .rd-navigation>a{font-weight:700}
+.rd-home-v31 .rd-hero{background:#092b27;isolation:isolate}
+.rd-home-v31 .rd-hero-copy{max-width:680px}
+.rd-home-v31 .rd-hero-copy h1{max-width:16ch;line-height:1.28}
+.rd-home-v31 .rd-hero .rd-kicker{color:#f5d3a5;letter-spacing:0}
+.rd-home-v31 .rd-home-intro{padding-block:clamp(24px,3vw,44px);gap:24px}
+.rd-home-v31 .rd-visual-categories>a{border-radius:12px;overflow:hidden}
+.rd-home-v31 #services [data-service-card]{border-radius:12px;overflow:hidden;border:1px solid #dedbd3;box-shadow:none}
+.rd-home-v31 #services [data-service-card] img{aspect-ratio:4/3;object-fit:cover;width:100%}
+.rd-home-v31 #services .rd-section-head h2,.rd-home-v31 .rd-section-head h2{color:#103e38}
+.rd-home-v31 .rd-quick-quote{background:#e8dfd2;border:0;margin-block:0 28px}
+.rd-home-v31 .rd-home-banner{border-radius:16px;background:#103e38}
+.rd-home-v31 .rd-ideas{background:#eef3ee}
+.rd-home-v31 .rd-room-banner{background:#e8dfd2;border-radius:16px;overflow:hidden}
+.rd-home-v31 .rd-material-story{border-radius:12px;overflow:hidden}
+.rd-style-grid-v31{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rd-style-grid-v31>a{position:relative;overflow:hidden;border-radius:12px;background:#103e38;color:#fff;text-decoration:none;min-width:0}
+.rd-style-grid-v31 img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.rd-style-grid-v31>a>div{padding:18px;display:grid;gap:6px}
+.rd-style-grid-v31 span{color:#f5d3a5;font-size:.85rem}
+.rd-home-tools-v31{background:#103e38;color:#fff;border-radius:16px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:1fr 1.7fr;gap:24px;align-items:center}
+.rd-home-tools-v31 h2{color:#fff}.rd-home-tools-v31 p{color:#e8dfd2;margin-block-start:12px}
+.rd-tool-grid-v31{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rd-tool-grid-v31>a{display:grid;gap:6px;padding:16px;border:1px solid #ffffff45;border-radius:10px;color:white;text-decoration:none;min-width:0}
+.rd-tool-grid-v31>a>span{color:#f89922;font-weight:800}.rd-tool-grid-v31 small{color:#e8dfd2}
+.rd-home-v31 .rd-home-request{border-block-start:1px solid #dce5dc}
+@media(max-width:780px){.rd-home-v31{--section-space:30px}.rd-home-v31 .rd-hero-copy h1{max-width:20ch;font-size:clamp(1.8rem,7vw,2.6rem)}.rd-home-v31 .rd-home-intro{gap:16px}.rd-home-v31 #services [data-service-card] img{aspect-ratio:1/1}.rd-style-grid-v31{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rd-style-grid-v31>a>div{padding:12px}.rd-home-tools-v31{grid-template-columns:1fr;gap:16px;padding:20px}.rd-tool-grid-v31>a{padding:12px}.rd-page-top{padding-block:20px 26px}.rd-page-top+.rd-shell.rd-section{padding-block-start:28px}.rd-float a{min-height:44px}.rd-footer{padding-block-end:calc(76px + env(safe-area-inset-bottom,0px))}.rd-float[hidden]{display:none!important}body:has(dialog[open]) .rd-float,body:has(dialog[open]) .rd-mobile-quote{display:none!important}}

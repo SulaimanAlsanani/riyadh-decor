@@ -55,6 +55,7 @@ const home = load(await readFile(join(output, 'index.html'), 'utf8'));
 for (const selector of ['.rd-home-intro', '.rd-home-banner img', '#design-gallery', '#request', '.rd-mega']) {
     if (!home(selector).length) errors.push('Homepage missing ' + selector);
 }
+if(home('.rd-home-v31').length!==1||home('.rd-style-grid-v31>a').length!==3||home('.rd-tool-grid-v31>a').length!==4)errors.push('V3.1 homepage editorial modules missing');
 if(home('#services [data-service-card]').length!==6) errors.push('Homepage must contain six featured services');
 const serviceCatalog=load(await readFile(join(output,'services','index.html'),'utf8'));
 if(serviceCatalog('[data-service-card]').length!==16) errors.push('Full service catalog must contain all sixteen services');

@@ -137,6 +137,9 @@ try {
  assert.equal(await page.locator('#services [data-service-card]').count(),6);
  assert.equal(await page.locator('#quick-quote').count(),1);
  assert.equal(await page.locator('.rd-home-v20').count(),1);
+ assert.equal(await page.locator('.rd-home-v31').count(),1);
+ assert.equal(await page.locator('.rd-style-grid-v31>a').count(),3);
+ assert.equal(await page.locator('.rd-tool-grid-v31>a').count(),4);
  assert.equal(await page.locator('.rd-discovery-grid>a').count(),3);
  assert.equal(await page.locator('.rd-home-knowledge .rd-article-card').count(),3);
  await page.locator('.rd-explore-nav summary').click();
@@ -266,6 +269,9 @@ try {
  const visited=new Set(report.pages.map(p=>p.path+'@'+p.width));
  for(const path of audit.editorialPaths){const relative=path.replace(/^\//,'');for(const width of [390,1440])if(!visited.has(relative+'@'+width))await verify(relative,width,900,false);}
  report.interactions.push('all editorial pages checked on mobile and desktop');
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'contact/');await page.locator('[data-request]').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.rd-float').hidden);
+ await page.goto(base+'gallery/mirrors/');await page.locator('[data-gallery-image]').first().click();await page.locator('dialog[open]').waitFor();assert.equal(await page.locator('.rd-float').isVisible(),false);await page.locator('dialog [data-close]').click();
+ report.interactions.push('V3.1 editorial homepage and mobile contact obstruction');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

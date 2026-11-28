@@ -2,13 +2,13 @@
 get_header();
 $services = rd_services();
 ?>
-<main id="content" class="rd-luxury-home rd-home-v13 rd-home-v14 rd-home-v17 rd-home-v20 rd-home-v23">
+<main id="content" class="rd-luxury-home rd-home-v13 rd-home-v14 rd-home-v17 rd-home-v20 rd-home-v23 rd-home-v31">
     <section class="rd-hero" aria-labelledby="rd-hero-title">
         <?php rd_image('majlis', ['alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'class' => 'rd-hero-image']); ?>
         <div class="rd-shell rd-hero-content"><div class="rd-hero-copy">
-            <p class="rd-kicker">ديكورات الرياض · تفاصيل حسب المقاس</p>
-            <h1 id="rd-hero-title"><?php echo esc_html(get_theme_mod('rd_hero_title', 'تشطيبات تليق بتفاصيل بيتك')); ?></h1>
-            <p><?php echo esc_html(get_theme_mod('rd_hero_text', 'ديكورات حسب المقاس، وأعمال تشطيب وترميم للمنازل والفلل في الرياض.')); ?></p>
+            <p class="rd-kicker">ديكورات الرياض · تصميم وتشطيب</p>
+            <h1 id="rd-hero-title"><?php echo esc_html(get_theme_mod('rd_hero_title', 'نحوّل مساحتك إلى تفاصيل تستحقها')); ?></h1>
+            <p><?php echo esc_html(get_theme_mod('rd_hero_text', 'حلول متكاملة للديكور والتشطيبات الداخلية والخارجية، بتفاصيل تتناسب مع مساحتك في الرياض.')); ?></p>
             <div class="rd-actions">
                 <a class="rd-button rd-button-solid" href="#quick-quote">اطلب عرض سعر</a>
                 <a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery')); ?>">استكشف التصاميم</a>
@@ -38,15 +38,16 @@ $services = rd_services();
             <?php endforeach; ?>
         </div>
     </section>
+    <section class="rd-shell rd-section" id="services">
+        <?php rd_heading('خدماتنا المتخصصة', 'من المرايا والخلفيات إلى الأرضيات والدهانات؛ اكتشف الخيارات المناسبة لمشروعك.', rd_url('services'), 'جميع الخدمات'); ?>
+        <?php rd_service_cards(array_intersect_key($services,array_flip(['mirrors','bedrooms','tv-walls','wood-partitions','flooring','painting']))); ?>
+    </section>
+
     <section id="quick-quote" class="rd-shell rd-quick-quote" aria-labelledby="rd-quick-title">
 <div><span class="rd-gallery-kicker">ابدأ من هنا</span><h2 id="rd-quick-title">ما الخدمة التي تحتاجها؟</h2><p>اختر الخدمة وانتقل مباشرة إلى طلب عرض السعر.</p></div>
 <form action="<?php echo esc_url(rd_url('contact')); ?>" method="get" class="rd-quick-form" data-quick-quote>
 <label for="rd-quick-service">نوع الخدمة</label><select id="rd-quick-service" name="service" required><option value="">اختر من الخدمات</option><?php foreach ($services as $slug => $service): ?><option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($service['short']); ?></option><?php endforeach; ?></select><button type="submit" class="rd-button rd-button-solid">متابعة طلب السعر</button>
 </form></section>
-    <section class="rd-shell rd-section" id="services">
-        <?php rd_heading('خدمات مختارة للديكور والتشطيبات', 'ست خدمات مختارة للبدء؛ جميع الخدمات متاحة في الدليل الكامل.', rd_url('services'), 'جميع الخدمات'); ?>
-        <?php rd_service_cards(array_intersect_key($services,array_flip(['mirrors','bedrooms','tv-walls','wood-partitions','flooring','painting']))); ?>
-    </section>
 
     <section class="rd-shell rd-home-banner rd-split-banner" aria-labelledby="rd-home-banner-title">
         <?php rd_image($services['tv-walls']['image'], ['alt' => '']); ?>
@@ -96,10 +97,18 @@ $services = rd_services();
         <?php endforeach; ?>
         </div>
     </section>
+    <section class="rd-shell rd-section rd-home-styles-v31" id="design-styles-home">
+        <?php rd_heading('أنماط تصميم تعكس ذوقك','اختر لغة التصميم التي تتناسب مع أثاثك ومساحتك.',rd_url('design-styles'),'جميع الأنماط'); ?>
+        <div class="rd-style-grid-v31"><?php foreach(['style-contemporary','style-minimalist','style-modern-arabic'] as $key): $item=rd_library_content()[$key]; ?><a href="<?php echo esc_url(rd_url($key)); ?>"><?php rd_image($item['image'],['alt'=>'']); ?><div><h3><?php echo esc_html($item['title']); ?></h3><span>استكشف النمط ←</span></div></a><?php endforeach; ?></div>
+    </section>
     <section class="rd-shell rd-section rd-home-discovery" id="discover">
         <?php rd_heading('اختر طريقك إلى التصميم المناسب','أدلة وخيارات تساعدك على تحديد احتياجك قبل طلب السعر.',rd_url('solutions'),'جميع الحلول'); ?>
         <div class="rd-discovery-grid"><?php foreach(['design-styles','material-library','project-combinations'] as $key): $item=rd_space_content()[$key]; ?><a href="<?php echo esc_url(rd_url($key)); ?>"><?php rd_image($item['image'],['alt'=>'']); ?><div><h3><?php echo esc_html($item['title']); ?></h3><p><?php echo esc_html($item['intro']); ?></p></div></a><?php endforeach; ?></div>
         <div class="rd-discovery-links"><a href="<?php echo esc_url(rd_url('home-renovation')); ?>">تجديد المنازل ←</a><a href="<?php echo esc_url(rd_url('outdoor-decor')); ?>">الأعمال الخارجية ←</a><a href="<?php echo esc_url(rd_url('project-guides')); ?>">أدلة تجهيز المشاريع ←</a></div>
+    </section>
+    <section class="rd-shell rd-home-tools-v31" aria-labelledby="rd-tools-title">
+        <div><span class="rd-kicker">أدوات تخطيط المشروع</span><h2 id="rd-tools-title">من الإلهام إلى قرار واضح</h2><p>حدد المساحة والخامة والخدمة، ثم جهّز طلبك وفق احتياجك.</p></div>
+        <div class="rd-tool-grid-v31"><?php foreach(['estimate'=>['01','حاسبة المقاسات','احسب المساحة والكمية التقريبية'],'material-compare'=>['02','مقارنة الخامات','راجع الخيارات قبل الاعتماد'],'service-finder'=>['03','اختيار الخدمة','اكتشف ما يلائم مساحتك'],'favorites'=>['04','تصاميمك المفضلة','اجمع أفكارك في قائمة واحدة']] as $key=>$tool): ?><a href="<?php echo esc_url(rd_url($key)); ?>"><span aria-hidden="true"><?php echo esc_html($tool[0]); ?></span><strong><?php echo esc_html($tool[1]); ?></strong><small><?php echo esc_html($tool[2]); ?> ←</small></a><?php endforeach; ?></div>
     </section>
     <section class="rd-shell rd-section rd-home-steps" id="steps">
         <?php rd_heading('من فكرة إلى مشروع جاهز', 'المقاسات وحالة السطح والخامات توضح المطلوب قبل الاتفاق.', rd_url('project-planning'), 'دليل تجهيز المشروع'); ?>
@@ -114,8 +123,8 @@ $services = rd_services();
     <section class="rd-shell rd-section rd-home-knowledge" aria-labelledby="rd-home-knowledge-title"><div class="rd-section-head"><div><span class="rd-gallery-kicker">مركز المعرفة</span><h2 id="rd-home-knowledge-title">اقرأ قبل اعتماد التشطيب</h2><p>أدلة متخصصة لاختيار الخامات وتجهيز مشروعك.</p></div><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('guides')); ?>">جميع المقالات</a></div><div class="rd-cards"><?php rd_guide_cards(rd_guides(3)); ?></div></section>
     <section class="rd-shell rd-section rd-request-section rd-home-request" id="request">
         <div>
-            <span class="rd-gallery-kicker">خطوتك الأولى</span><h2>خلّنا نراجع تفاصيل مشروعك</h2>
-            <p>اذكر المقاسات وحالة السطح والخامة اللي تفضّلها. تقدر ترفق صور المكان في واتساب بعد فتح المحادثة.</p>
+            <span class="rd-gallery-kicker">خطوتك الأولى</span><h2>ابدأ مشروعك معنا</h2>
+            <p>شارك المقاسات وحالة الموقع والخامات التي تفضلها، ثم أرفق صور المساحة في واتساب عند فتح المحادثة.</p>
             <?php rd_faq([
                 'كيف يتحدد عرض السعر؟' => 'يُراجع المقاس الفعلي وحالة الموقع والخامات ونطاق التجهيز والتوريد والتركيب لكل طلب.',
                 'متى أقدر أعتمد التشطيب؟' => 'بعد مقارنة عينات الخامات والتشطيبات في الإضاءة الفعلية للمكان.',
