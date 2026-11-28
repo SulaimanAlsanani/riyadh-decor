@@ -7,6 +7,7 @@
     <link rel="preload" as="image" href="<?php echo esc_url(rd_asset('majlis-sm.webp')); ?>" media="(max-width: 768px)" fetchpriority="high">
     <link rel="preload" as="image" href="<?php echo esc_url(rd_asset(rd_hero_desktop_file())); ?>" media="(min-width: 769px)" fetchpriority="high">
     <?php endif; ?>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo esc_url(rd_asset('almarai-1.woff2')); ?>">
     <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>

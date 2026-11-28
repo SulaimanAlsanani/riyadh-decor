@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
@@ -8,6 +8,7 @@ const origin = 'https://test.invalid';
 const mount = '/project';
 const errors = [];
 let checked = 0;
+const security={pages:0,activeResources:0,unsafe:[]};
 
 async function visit(path) {
     for (const entry of await readdir(path, { withFileTypes: true })) {
@@ -20,6 +21,10 @@ async function visit(path) {
 async function validate(filename) {
     const document = await readFile(filename, 'utf8');
     const $ = load(document);
+    security.pages++;
+    for(const el of $('script[src],iframe[src],object[data],embed[src],form[action]').toArray()){const tag=el.name;const raw=$(el).attr(tag==='form'?'action':tag==='object'?'data':'src');if(!raw)continue;security.activeResources++;const dest=new URL(raw,origin+mount+'/');if(['iframe','object','embed'].includes(tag)||dest.origin!==origin||!['http:','https:'].includes(dest.protocol))security.unsafe.push(filename+' active resource '+raw);}
+    for(const el of $('[href],[src],[action],[data-contact]').toArray())for(const attr of ['href','src','action','data-contact'])if(/^\s*javascript:/i.test($(el).attr(attr)||''))security.unsafe.push(filename+' javascript URL');
+    for(const el of $('a[target="_blank"]').toArray())if(!/\b(noopener|noreferrer)\b/.test($(el).attr('rel')||''))security.unsafe.push(filename+' unsafe external tab');
     const location = mount + '/' + filename.slice(output.length + 1, -'index.html'.length);
     if ($('html').attr('dir') !== 'rtl' || $('h1').length !== 1) errors.push(`Invalid layout: ${filename}`);
     for (const element of $('[href],[src],[poster],[action],[srcset],[data-contact]').toArray()) {
@@ -121,6 +126,7 @@ for (const name of await readdir(originals)) {
     } catch { errors.push('Original image changed or missing: ' + name); }
 }
 console.log('Byte-identical original images: ' + preserved);
+await mkdir('qa-report',{recursive:true});await writeFile('qa-report/static-security.json',JSON.stringify(security,null,2));errors.push(...security.unsafe);
 if (checked < 200 || errors.length) {
     console.error([...new Set(errors)].slice(0, 35).join('\n'));
     process.exit(1);

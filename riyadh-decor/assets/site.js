@@ -366,7 +366,7 @@ for(const form of document.querySelectorAll('[data-request]')){const design=new 
 
 /* V2.9: local design shortlist, explicit quote selection; no personal data stored. */
 const rdFavoriteKey='rd-favorites-v1';
-function rdReadFavorites(){try{const value=JSON.parse(localStorage.getItem(rdFavoriteKey)||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x.service==='string'&&/^[a-z0-9-]+$/.test(x.service)&&typeof x.design==='string'&&/^[a-z0-9-]+\.(jpg|webp)$/i.test(x.design)&&typeof x.caption==='string'&&x.caption.length<=300&&x.service.length<=64&&x.design.length<=160).filter((x,i,a)=>a.findIndex(y=>y.service===x.service&&y.design===x.design)===i).slice(0,50):[];}catch{return [];}}
+function rdReadFavorites(){try{const source=localStorage.getItem(rdFavoriteKey)||'[]';if(source.length>100000)return [];const value=JSON.parse(source);return Array.isArray(value)?value.filter(x=>x&&typeof x.service==='string'&&/^[a-z0-9-]+$/.test(x.service)&&typeof x.design==='string'&&/^[a-z0-9-]+\.(jpg|webp)$/i.test(x.design)&&typeof x.caption==='string'&&x.caption.length<=300&&x.service.length<=64&&x.design.length<=160).filter((x,i,a)=>a.findIndex(y=>y.service===x.service&&y.design===x.design)===i).slice(0,50):[];}catch{return [];}}
 function rdWriteFavorites(items){try{localStorage.setItem(rdFavoriteKey,JSON.stringify(items));return true;}catch{return false;}}
 const rdFavoriteId=x=>x.service+':'+x.design;
 for(const button of document.querySelectorAll('[data-favorite]')){
@@ -377,7 +377,7 @@ for(const button of document.querySelectorAll('[data-favorite]')){
 for(const panel of document.querySelectorAll('[data-favorites-list]')){
  const items=panel.querySelector('[data-favorites-items]'),status=panel.querySelector('[data-favorites-status]'),quote=panel.querySelector('[data-favorites-quote]');
  const collectionKey='rd-design-collections-v1',collectionSelect=panel.querySelector('[data-collection-select]');
- function readCollections(){try{const raw=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(raw)?raw.filter(x=>x&&typeof x.name==='string'&&x.name.length<=60&&Array.isArray(x.ids)).slice(0,20):[];}catch{return [];}}
+ function readCollections(){try{const source=localStorage.getItem(collectionKey)||'[]';if(source.length>100000)return [];const raw=JSON.parse(source);return Array.isArray(raw)?raw.filter(x=>x&&typeof x.name==='string'&&x.name.length<=60&&Array.isArray(x.ids)).slice(0,20).map(x=>({name:x.name,ids:x.ids.filter(id=>typeof id==='string'&&/^[a-z0-9-]+:[a-z0-9-]+\.(jpg|webp)$/i.test(id)&&id.length<=225).slice(0,50)})):[];}catch{return [];}}
  function writeCollections(value){try{localStorage.setItem(collectionKey,JSON.stringify(value));return true;}catch{return false;}}
  function refreshCollections(){const previous=collectionSelect.value;collectionSelect.replaceChildren(new Option('كل المفضلة',''));for(const c of readCollections())collectionSelect.add(new Option(c.name,c.name));if([...collectionSelect.options].some(x=>x.value===previous))collectionSelect.value=previous;}
  const checkedIds=()=>[...items.querySelectorAll('input:checked')].map(x=>x.value);
