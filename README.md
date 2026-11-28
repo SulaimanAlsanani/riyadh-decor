@@ -96,3 +96,6 @@ Adds representative keyboard and accessible-name heuristic audit (not WCAG certi
 
 ### RC5 responsive typography
 Component-width type scales for cards, viewport-responsive hero and section headings, captions, controls and editorial text. Text can wrap naturally; form inputs retain 1rem and touch buttons retain 44px minimum. Screen-only styling preserves PDF formatting. Added 35 layout samples across 320, 390, 768, 1024 and 1440px with horizontal overflow assertions and recorded element clipping diagnostics. Visual review remains required. Production lock unchanged.
+
+### RC6 typography review
+RC5 run 46201553619 passed 35 viewport samples without measured horizontal text clipping. Review of the five contact sheets found compressed navigation at 1024px, narrow-screen actions and weak green-on-green kicker contrast (global !important rule). Refine spacing, weights, text line height, and banner contrast. Give previously aria-hidden redundant card image links descriptive accessible names and keyboard access; enforce the existing visible-control name heuristic and element clipping checks. These are targeted refinements, not complete WCAG certification. RC6 requires its own tests and visual verification. Production lock unchanged.

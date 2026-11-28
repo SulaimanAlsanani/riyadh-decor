@@ -109,7 +109,7 @@ function rd_service_cards($services, $section = 'services') {
         <?php foreach ($services as $slug => $service): ?>
             <?php $url = rd_url($section . '/' . $slug); ?>
             <article class="rd-card" data-service-card="<?php echo esc_attr($service_groups[$slug] ?? ''); ?>" data-service-name="<?php echo esc_attr($service['name'] . ' ' . $service['short']); ?>">
-                <a class="rd-card-media" tabindex="-1" aria-hidden="true" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], ['alt' => '']); ?></a>
+                <a class="rd-card-media" aria-label="<?php echo esc_attr($service['short']); ?>" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], ['alt' => '']); ?></a>
                 <div class="rd-card-body">
                     <?php if (isset($service_groups[$slug], $group_labels[$service_groups[$slug]])): ?>
                         <span class="rd-category"><?php echo esc_html($group_labels[$service_groups[$slug]]); ?></span>
@@ -169,7 +169,7 @@ function rd_guide_cards($query) {
         $service = rd_services()[rd_service_for_post(get_the_ID())] ?? null;
         ?>
         <article class="rd-card rd-article-card">
-            <a class="rd-card-media" tabindex="-1" aria-hidden="true" href="<?php the_permalink(); ?>">
+            <a class="rd-card-media" aria-label="<?php echo esc_attr(get_the_title()); ?>" href="<?php the_permalink(); ?>">
                 <?php if (has_post_thumbnail()) { the_post_thumbnail('medium_large', ['loading' => 'lazy', 'alt' => '']); } else { rd_image($service['image'] ?? 'majlis', ['alt' => '']); } ?>
             </a>
             <div class="rd-card-body">
