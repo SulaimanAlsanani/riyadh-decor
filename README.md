@@ -69,3 +69,6 @@ Five-destination mobile navigation uses existing routes and local favorite count
 
 ### V3.6 project planning workspace
 The existing project-planning route hosts a six-section local planner: property/rooms, style/materials/colors, service suggestions, 16 service quantity lines, favorite design moodboard and requirements/checklist. Drafts use localStorage; the quote handoff uses sessionStorage with a bounded summary, without identity/contact fields. PDF is browser print-to-PDF, not a server-generated document. Quantities are preliminary and never prices. Named cloud projects and independent security validation remain outside this stage.
+
+### V3.7 commercial conversion
+Shared quote form includes a structured two-section entry and review, optional property, budget and contact preference, and a visit request that is explicitly unconfirmed. Consent-based local drafts retain only predefined scope choices, not name, neighborhood, free-text or date. Session counters record review and WhatsApp-link opens only; no external analytics or proof of message delivery. No booking backend or invented testimonials.

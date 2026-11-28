@@ -92,6 +92,7 @@ for(const slug of ["style-modern","style-classic","style-neoclassic","style-cont
 console.log('V34_EDITORIAL_REVIEW '+JSON.stringify({pages:editorialAudit.editorialPaths.length,distinctArticleBodies:bodyMap.size,duplicateTitleWarnings:editorialWarnings}));
 if(home('.rd-mobile-nav-v35 a').length!==5||home('meta[name=viewport]').attr('content')?.includes('viewport-fit=cover')!==true)errors.push('V3.5 mobile navigation missing');
 const planner=load(await readFile(join(output,'project-planning','index.html'),'utf8'));if(planner('[data-project-workspace]').length!==1||planner('[name=services]').length!==16||planner('[data-project-quantity-service] option').length!==16||planner('[data-project-form] fieldset').length!==6)errors.push('V3.6 project workspace incomplete');
+const contactV37=load(await readFile(join(output,'contact','index.html'),'utf8'));if(contactV37('[data-quote-step]').length!==2||contactV37('[data-quote-progress]').length!==3||contactV37('[name=request_type] option').length!==2||contactV37('[data-quote-consent]').length!==1)errors.push('V3.7 commercial request form incomplete');
 const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');

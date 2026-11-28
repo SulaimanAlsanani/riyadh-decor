@@ -187,12 +187,12 @@ while (have_posts()) :
     </div>
 <?php elseif ($section === 'contact'): ?>
     <?php rd_page_top('تواصل مع ديكورات الرياض', 'صف لنا موقع المشروع والمساحة والخامات المطلوبة لتبدأ من طلب واضح.'); ?>
-    <section class="rd-shell rd-section rd-request-section rd-contact-layout">
+    <section class="rd-shell rd-section rd-request-section rd-contact-layout rd-contact-v37">
         <div class="rd-contact-info"><h2>اختر طريقة التواصل</h2><p>نطاق الخدمة: <?php echo esc_html(get_theme_mod('rd_location', 'الرياض، السعودية')); ?></p>
             <a class="rd-contact-method" href="<?php echo esc_url(rd_tel()); ?>"><strong>اتصال مباشر</strong><bdi><?php echo esc_html(rd_phone()); ?></bdi></a>
             <a class="rd-contact-method" href="<?php echo esc_url(rd_wa()); ?>" target="_blank" rel="noopener"><strong>محادثة واتساب</strong><span>أرسل صور المساحة والمقاسات ←</span></a>
             <div class="rd-contact-checklist"><h3>جهّز هذه المعلومات قبل الطلب</h3><ul><li>نوع الخدمة والحي.</li><li>المقاسات التقريبية وصور الموقع.</li><li>الخامات أو التصميم المطلوب.</li></ul></div>
-            <p>النموذج يجهّز رسالة واتساب؛ راجعها قبل إرسالها.</p>
+            <div class="rd-contact-trust-v37"><h3>طلب واضح قبل الاتفاق</h3><p>راجع نطاق التوريد والتركيب والعينات والمقاسات قبل اعتماد العرض. الصور توضيحية، والموعد والسعر يخضعان للتأكيد.</p><a href="<?php echo esc_url(rd_url('quotation-review')); ?>">دليل مراجعة عرض السعر ←</a><a href="<?php echo esc_url(rd_url('project-planning')); ?>#project-workspace">جهّز ملف المشروع ←</a><a href="<?php echo esc_url(rd_url('privacy-policy')); ?>">سياسة الخصوصية ←</a></div><?php rd_faq(['هل طلب المعاينة حجز مؤكد؟'=>'لا، يتم الاتفاق على الموعد بالتواصل المباشر.','متى يعتمد السعر؟'=>'بعد مراجعة النطاق والمقاسات والعينات وبنود العرض.','هل يُرسل النموذج تلقائيًا؟'=>'لا، يعرض الرسالة أولًا، ثم يفتح واتساب باختيارك.']); ?>
         </div>
         <?php rd_request_form(sanitize_key(wp_unslash($_GET['service'] ?? ''))); ?>
     </section>
