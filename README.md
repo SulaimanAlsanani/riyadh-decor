@@ -90,3 +90,6 @@ RC1 run 46197260897 failed npm audit with 1 high and 6 moderate affected package
 
 ### RC3 reproducible build and print regression
 RC2 run 46197694734 passed browser, static, SEO and security gates; npm audit reported zero findings. Adopt the exact generated lockfile from artifact 15284054646 (Git blob 8c6bfa3213f13276885e6ad620907c2f1c644549), restore direct npm ci and require zero audit findings at low threshold. RC2 short project PDF had five pages, four blank; print CSS now removes irrelevant elements from flow, with an explicit one-page regression assertion. Mobile screenshots showed competing floating contacts and quote actions; hide floating contacts while the quote shortcut is visible (contact route remains available). Production remains hard-disabled. RC3 tests and visual review are required before release.
+
+### RC4 release evidence
+Adds representative keyboard and accessible-name heuristic audit (not WCAG certification), long 40-line project PDF and draft restoration, Poppler page-by-page text verification, and static export tar backup/restore SHA-256 comparison. Retain RC3 until all gates pass. Actual domain and production approval, full visual inspection and independent accessibility review remain separate requirements.

@@ -57,6 +57,10 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
       - name: Browser quality gate
         run: node scripts/browser-check.mjs
+      - name: Validate PDF content and backup restore
+        run: |
+          sudo apt-get install -y poppler-utils
+          python3 scripts/release-evidence.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
