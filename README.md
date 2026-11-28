@@ -54,3 +54,6 @@ Approval requires successful export and browser quality gates, content-audit.jso
 
 ## V4.0 development roadmap — V3.1
 Homepage and navigation are redesigned in the existing green/orange identity using original assets. Existing editorial URLs and the 64-article gate remain intact. V3.1 adds style discovery and direct planning tools, preserves all quote and gallery interactions, and reduces mobile contact obstruction. Production GitHub Pages still requires repository setup; preview publication is not production approval.
+
+### V3.2 service editorial refresh
+All sixteen service detail routes retain their gallery, specifications, advice and FAQ, with distinct commercial preparation/handover guidance and a preselected embedded quote form. No new editorial URLs or image replacements. The service listing includes a needs-first introduction and original asset cards. Production remains subject to Pages setup and security review.

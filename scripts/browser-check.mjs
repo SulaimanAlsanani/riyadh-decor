@@ -64,6 +64,7 @@ try {
    report.pages.push({path,width,...result});
    if (result.broken.length || result.overflow || result.h1 !== 1) await page.screenshot({path:'qa-report/failure-'+width+'-'+(path.replace(/[^a-z0-9]/gi,'-')||'home')+'.png',fullPage:true});
    assert.equal(result.h1,1,path);
+   if(/^services\/[^/]+\/$/.test(path)){assert.equal(await page.locator('.rd-service-hero-v32 h1').count(),1,path+' service hero');assert.equal(await page.locator('#service-request [data-request]').count(),1,path+' contextual quote');assert.equal(await page.locator('.rd-service-brief-v32').count(),1,path+' service handover');}
    if(/^services\/[^/]+\/$/.test(path)) assert.equal(await page.locator('[data-related-service]').count(),3,path+' complementary services');
    if(/^services\/[^/]+\/$/.test(path)) assert.equal(await page.locator('.rd-service-advice article').count(),4,path+' content guide');
    if(/^services\/[^/]+\/$/.test(path)){assert.equal(await page.locator('.rd-spec-grid article').count(),2,path+' specifications');assert.equal(await page.locator('.rd-spec-steps li').count(),3,path+' implementation stages');}
@@ -272,6 +273,7 @@ try {
  await page.setViewportSize({width:390,height:844});await page.goto(base+'contact/');await page.locator('[data-request]').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.rd-float').hidden);
  await page.goto(base+'gallery/mirrors/');await page.locator('[data-gallery-image]').first().click();await page.locator('dialog[open]').waitFor();assert.equal(await page.locator('.rd-float').isVisible(),false);await page.locator('dialog [data-close]').click();
  report.interactions.push('V3.1 editorial homepage and mobile contact obstruction');
+ await page.goto(base+'services/mirrors/');const inline=page.locator('#service-request [data-request]');assert.equal(await inline.locator('select[name=service] option:checked').getAttribute('data-service-key'),'mirrors');await inline.locator('[name=customer]').fill('اختبار');await inline.locator('[name=area]').fill('الرياض');await inline.locator('[name=details]').fill('مرآة حسب المقاس');await inline.locator('button[type=submit]').click();assert.ok(new URL(await inline.locator('[data-request-send]').getAttribute('href')).searchParams.get('text').includes('مرآة حسب المقاس'));report.interactions.push('V3.2 contextual service quote and editorial layout');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
