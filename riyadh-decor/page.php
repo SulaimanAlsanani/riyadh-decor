@@ -170,7 +170,7 @@ while (have_posts()) :
         </section>
         <?php else: ?>
         <form class="rd-form rd-tool-panel" data-estimate action="<?php echo esc_url(rd_url('contact')); ?>" method="get">
-            <h2>بيانات المشروع الأولية</h2><label>الخدمة<select name="service" required><option value="">اختر الخدمة</option><?php foreach ($services as $key=>$item): ?><option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['short']); ?></option><?php endforeach; ?></select></label>
+            <h2>بيانات المشروع الأولية</h2><p><a href="<?php echo esc_url(rd_url('project-planning')); ?>#project-workspace">تجهيز كشف كميات متعدد الخدمات ولوحة الأفكار ←</a></p><label>الخدمة<select name="service" required><option value="">اختر الخدمة</option><?php foreach ($services as $key=>$item): ?><option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['short']); ?></option><?php endforeach; ?></select></label>
             <div class="rd-form-row"><label>الطول بالمتر<input name="length" type="number" min=".1" max="1000" step=".1" required></label><label>العرض أو الارتفاع بالمتر<input name="width" type="number" min=".1" max="1000" step=".1" required></label></div>
             <label>عدد المساحات المتماثلة<input name="quantity" type="number" min="1" max="100" step="1" value="1" required></label>
             <label>هدر تقديري اختياري (%)<input name="waste" type="number" min="0" max="50" step="1" value="0"></label><div class="rd-estimate-result" role="status" data-estimate-result>أدخل المقاسات لمعرفة المساحة التقريبية.</div>
@@ -205,6 +205,7 @@ while (have_posts()) :
             <h2>ابدأ من وصف المساحة</h2><p>اذكر مكان المشروع وما الذي تريد تغييره. صور الموقع والمقاسات تساعد في تحديد نطاق العمل ومناقشة الخامات والموعد.</p>
             <h2>مجالات العمل</h2><p>تجمع خدماتنا بين الديكور الداخلي والأخشاب والزجاج والتشطيبات والأعمال الخارجية. يمكنك استكشاف كل تخصص ومراجعة نماذج الخامات قبل تحديد الطلب.</p><h2>كيف تبدأ معنا؟</h2><p>حدد نوع العمل والحي والمقاسات، ثم شارك صور المساحة. تُراجع تفاصيل النطاق والخامات والموعد وفق طبيعة الطلب قبل الاتفاق.</p><div class="rd-related"><a href="<?php echo esc_url(rd_url('services')); ?>">استكشف الخدمات</a><a href="<?php echo esc_url(rd_url('gallery')); ?>">معرض التصاميم</a></div><h2>عن صور المعرض</h2><p>يحتوي الموقع على صور توضيحية للأفكار والتشطيبات. تطبّق الخامات والتصاميم حسب قياس المكان والعينات المعتمدة.</p>
         <?php elseif ($section === 'project-planning'): ?>
+            <?php rd_project_workspace_v36(); ?>
             <h2>قبل المعاينة</h2><p>صوّر الأسطح في إضاءة واضحة، وقس عرض الجدران وارتفاعها، وحدد فتحات الكهرباء والمكيفات والأثاث القائم.</p>
             <h2>قبل اعتماد العرض</h2><p>اطلب تحديد المساحات وطريقة التجهيز والخامات الداخلة في العرض والمدة المتوقعة وطريقة مراجعة التنفيذ.</p>
             <h2>تنسيق مراحل العمل</h2><p>حدّد الأعمال التي تسبق غيرها، ومواعيد إتاحة الموقع، ومسارات الخدمات، ومسؤولية إزالة المخلفات. راجع أي تغيير في النطاق قبل تنفيذه.</p><h2>اختيار العينات</h2><p>قارن العينات في المكان نفسه ووثّق الخامة واللون والمقاس الذي تم اعتماده.</p><div class="rd-related"><a href="<?php echo esc_url(rd_url('materials-colors')); ?>">اقرأ دليل اختيار الخامات والألوان</a></div><h2>قبل الاستلام</h2><p>راجع العينات المتفق عليها والمظهر في الإضاءة الفعلية. اختبر المفاتيح والأبواب عندما يكون العمل متصلًا بها، وسجّل ملاحظاتك.</p>

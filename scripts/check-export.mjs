@@ -91,6 +91,7 @@ for(const slug of ["compare-flooring","compare-walls","compare-partitions","comp
 for(const slug of ["style-modern","style-classic","style-neoclassic","style-contemporary","style-minimalist","style-modern-arabic"]){const html=load(await readFile(join(output,slug,'index.html'),'utf8'));if(html('.rd-editorial-facts-v34>div').length!==3)errors.push('Style guide missing '+slug);}
 console.log('V34_EDITORIAL_REVIEW '+JSON.stringify({pages:editorialAudit.editorialPaths.length,distinctArticleBodies:bodyMap.size,duplicateTitleWarnings:editorialWarnings}));
 if(home('.rd-mobile-nav-v35 a').length!==5||home('meta[name=viewport]').attr('content')?.includes('viewport-fit=cover')!==true)errors.push('V3.5 mobile navigation missing');
+const planner=load(await readFile(join(output,'project-planning','index.html'),'utf8'));if(planner('[data-project-workspace]').length!==1||planner('[name=services]').length!==16||planner('[data-project-quantity-service] option').length!==16||planner('[data-project-form] fieldset').length!==6)errors.push('V3.6 project workspace incomplete');
 const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');

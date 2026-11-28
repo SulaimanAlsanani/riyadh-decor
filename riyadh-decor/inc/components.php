@@ -290,3 +290,36 @@ function rd_icon($name) {
     if (!isset($paths[$name])) return;
     echo '<svg class="rd-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">' . $paths[$name] . '</svg>';
 }
+
+/* V3.6: existing editorial route, bounded local project workspace. */
+function rd_project_workspace_v36(){
+    $services=rd_services();
+    $units=['mirrors'=>'area','bedrooms'=>'area','tv-walls'=>'area','foam-trim'=>'linear','wood-partitions'=>'area','suspended-ceilings'=>'area','building-finishing'=>'area','carved-wood'=>'area','tempered-glass'=>'area','flooring'=>'area','chipboard-decor'=>'area','rooftop-annexes'=>'area','shades-and-screens'=>'area','wallpaper'=>'area','wardrobes'=>'linear','painting'=>'area'];
+    ?>
+    <section id="project-workspace" class="rd-project-workspace-v36" data-project-workspace>
+    <div class="rd-project-hero-v36"><span class="rd-kicker">أدوات ديكورات الرياض</span><h2>جهّز ملف مشروعك</h2><p>حدد احتياجات المساحة والخامات والتصاميم والكميات التقريبية قبل طلب العرض. لا يُرسل شيء تلقائيًا.</p></div>
+    <form data-project-form>
+    <fieldset><legend>01 · العقار والمساحات</legend>
+    <label>اسم المشروع (دون بيانات شخصية)<input name="project_title" maxlength="80" placeholder="مثلاً: تطوير المجلس"></label>
+    <label>نوع العقار<select name="property"><option value="">اختر العقار</option><?php foreach(rd_library_content() as $key=>$item):if($item['parent']!=='property-types')continue;?><option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['title']); ?></option><?php endforeach;?></select></label>
+    <div class="rd-project-choices-v36"><?php foreach(rd_room_catalog() as $key=>$item):?><label><input type="checkbox" name="rooms" value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['title']); ?></label><?php endforeach;?></div></fieldset>
+    <fieldset><legend>02 · النمط والخامات والألوان</legend>
+    <label>نمط التصميم<select name="style"><option value="">غير محدد</option><?php foreach(rd_library_content() as $key=>$item):if($item['parent']!=='design-styles')continue;?><option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['title']); ?></option><?php endforeach;?></select></label>
+    <div class="rd-project-choices-v36"><?php foreach(rd_material_catalog() as $key=>$item):?><label><input type="checkbox" name="materials" value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['title']); ?></label><?php endforeach;?></div>
+    <div class="rd-project-colors-v36"><?php foreach(['#103E38','#E8DFD2','#FAF8F3'] as $i=>$color):?><label>اللون <?php echo esc_html($i+1); ?><input type="color" name="color<?php echo esc_attr($i); ?>" value="<?php echo esc_attr($color); ?>"></label><?php endforeach;?></div>
+    <p>الألوان الرقمية للتنسيق الأولي فقط؛ اعتمد العينات الفعلية في إضاءة الموقع.</p></fieldset>
+    <fieldset><legend>03 · مساعد اختيار الخدمات</legend><p data-project-recommendations role="status">اختر المساحات لتظهر اقتراحات الخدمات.</p><div class="rd-project-choices-v36"><?php foreach($services as $key=>$item):?><label><input type="checkbox" name="services" value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['short']); ?></label><?php endforeach;?></div></fieldset>
+    <fieldset><legend>04 · كشف الكميات الأولي</legend><div class="rd-project-quantity-v36">
+    <label>الخدمة<select data-project-quantity-service><?php foreach($services as $key=>$item):?><option value="<?php echo esc_attr($key); ?>" data-unit="<?php echo esc_attr($units[$key]); ?>"><?php echo esc_html($item['short']); ?></option><?php endforeach;?></select></label>
+    <label>وحدة القياس<select data-project-unit><option value="area">متر مربع</option><option value="linear">متر طولي</option><option value="count">عدد وحدات</option></select></label>
+    <label>الطول (م)<input type="number" min=".1" max="1000" step=".1" value="1" data-project-length></label><label>العرض أو الارتفاع (م)<input type="number" min=".1" max="1000" step=".1" value="1" data-project-width></label>
+    <label>العدد<input type="number" min="1" max="100" step="1" value="1" data-project-count></label><label>الهدر (%)<input type="number" min="0" max="50" step="1" value="0" data-project-waste></label>
+    <button type="button" class="rd-button rd-button-solid" data-project-add>إضافة بند</button></div><div data-project-quantities></div><p>الكميات هندسية تقريبية، لا تتضمن سعرًا أو مواصفة توريد نهائية. يمكن تعديل وحدة القياس وفق طريقة التعاقد.</p></fieldset>
+    <fieldset><legend>05 · لوحة الأفكار والمقارنة</legend><p>أضف ما يصل إلى عشرة تصاميم محفوظة. <a href="<?php echo esc_url(rd_url('gallery')); ?>">تصفح المعارض</a></p><div class="rd-project-designs-v36" data-project-designs></div>
+    <div hidden data-project-catalog><?php foreach($services as $key=>$item):foreach($item['portfolio'] as $photo):?><template data-project-photo="<?php echo esc_attr($key.':'.$photo); ?>"><?php rd_image($photo,['alt'=>'']); ?></template><?php endforeach;endforeach;?></div></fieldset>
+    <fieldset><legend>06 · متطلبات المشروع وقائمة المراجعة</legend><label>ملاحظات عامة (دون أسماء أو أرقام اتصال)<textarea name="requirements" maxlength="600" rows="3"></textarea></label><div class="rd-project-choices-v36"><?php foreach(['measure'=>'رفع المقاسات','surface'=>'فحص السطح','samples'=>'اعتماد العينات','scope'=>'تحديد نطاق العرض','handover'=>'مراجعة الاستلام'] as $key=>$label):?><label><input type="checkbox" name="checks" value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label><?php endforeach;?></div></fieldset>
+    <div class="rd-project-actions-v36"><button type="button" data-project-save>حفظ المسودة</button><button type="button" data-project-restore>استعادة المسودة</button><button type="button" data-project-clear>حذف المسودة</button><button type="button" data-project-share>نسخ الملخص</button><button type="button" data-project-print>طباعة / حفظ PDF</button><a class="rd-button rd-button-solid" href="<?php echo esc_url(rd_url('contact')); ?>" data-project-quote>متابعة طلب السعر</a></div>
+    <p role="status" data-project-status>المسودة محفوظة على هذا الجهاز فقط عند اختيار الحفظ.</p></form><section class="rd-project-summary-v36" aria-label="ملخص المشروع"><h2>ملف المشروع الأولي</h2><pre data-project-summary></pre><div class="rd-project-print-designs-v36" data-project-print-designs></div></section>
+    </section>
+    <?php
+}

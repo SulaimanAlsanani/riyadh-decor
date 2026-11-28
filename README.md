@@ -66,3 +66,6 @@ The existing 188 editorial routes and 64 article URLs are retained. All article 
 
 ### V3.5 mobile experience
 Five-destination mobile navigation uses existing routes and local favorite counts; safe-area padding, compact header, two-column service/gallery cards and touch navigation preserve desktop behavior. Existing editorial page checks remain; 32 additional representative viewport checks cover 320/360/430/1024 widths. No production deployment or independent accessibility certification is implied.
+
+### V3.6 project planning workspace
+The existing project-planning route hosts a six-section local planner: property/rooms, style/materials/colors, service suggestions, 16 service quantity lines, favorite design moodboard and requirements/checklist. Drafts use localStorage; the quote handoff uses sessionStorage with a bounded summary, without identity/contact fields. PDF is browser print-to-PDF, not a server-generated document. Quantities are preliminary and never prices. Named cloud projects and independent security validation remain outside this stage.
