@@ -1,7 +1,7 @@
 /*
 Theme Name: Riyadh Decor
 Description: موقع عربي لخدمات الدهانات والديكورات في الرياض.
-Version: 3.1.0
+Version: 3.2.0
 Requires at least: 6.8
 Requires PHP: 8.2
 Text Domain: riyadh-decor
@@ -844,3 +844,13 @@ h3 { font-weight:var(--rd-weight-bold); }
 .rd-tool-grid-v31>a>span{color:#f89922;font-weight:800}.rd-tool-grid-v31 small{color:#e8dfd2}
 .rd-home-v31 .rd-home-request{border-block-start:1px solid #dce5dc}
 @media(max-width:780px){.rd-home-v31{--section-space:30px}.rd-home-v31 .rd-hero-copy h1{max-width:20ch;font-size:clamp(1.8rem,7vw,2.6rem)}.rd-home-v31 .rd-home-intro{gap:16px}.rd-home-v31 #services [data-service-card] img{aspect-ratio:1/1}.rd-style-grid-v31{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rd-style-grid-v31>a>div{padding:12px}.rd-home-tools-v31{grid-template-columns:1fr;gap:16px;padding:20px}.rd-tool-grid-v31>a{padding:12px}.rd-page-top{padding-block:20px 26px}.rd-page-top+.rd-shell.rd-section{padding-block-start:28px}.rd-float a{min-height:44px}.rd-footer{padding-block-end:calc(76px + env(safe-area-inset-bottom,0px))}.rd-float[hidden]{display:none!important}body:has(dialog[open]) .rd-float,body:has(dialog[open]) .rd-mobile-quote{display:none!important}}
+
+/* V3.2 service catalogue and detail editorial system */
+.rd-service-hero-v32{background:#103e38;color:#fff;padding-block:clamp(22px,4vw,52px)}
+.rd-service-hero-grid-v32{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+.rd-service-hero-grid-v32>div{min-width:0}.rd-service-hero-grid-v32 h1{font-size:clamp(2rem,4vw,3.4rem);color:#fff;margin-block:12px}.rd-service-hero-grid-v32 p{color:#f2e9df;margin-block:12px 20px}.rd-service-hero-grid-v32 .rd-kicker{color:#f5d3a5}.rd-service-hero-grid-v32 .rd-crumb{color:#e8dfd2;margin-block-end:14px}.rd-service-hero-grid-v32 small{display:block;color:#e8dfd2;margin-block-start:16px}
+.rd-service-hero-photo-v32{position:relative;border-radius:12px;overflow:hidden}.rd-service-hero-photo-v32 img{width:100%;aspect-ratio:4/3;object-fit:cover}.rd-service-hero-photo-v32 span{display:block;background:#092b27;color:#fff;padding:8px 12px;font-size:.78rem}
+.rd-services-intro-v32{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:24px;background:#103e38;color:white;border-radius:14px;overflow:hidden;margin-block-end:32px}.rd-services-intro-v32>div{padding:clamp(20px,4vw,40px)}.rd-services-intro-v32 h2{color:white}.rd-services-intro-v32 .rd-gallery-kicker{color:#f5d3a5}.rd-services-intro-v32 p{margin-block:12px}.rd-services-intro-v32 img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover}
+.rd-services-v32 .rd-card,.rd-service-v32 .rd-card{border:1px solid #dedbd3;border-radius:12px;box-shadow:none}.rd-services-v32 .rd-card-media{margin:0;border-radius:0}.rd-card-options-v32{display:block;color:#52625d;font-size:.78rem;line-height:1.65;margin-block:4px 10px}.rd-services-v32 .rd-card-body{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.rd-services-v32 .rd-card-actions{margin-block-start:auto}
+.rd-service-brief-v32{background:#e8dfd2;border-radius:14px;padding:clamp(20px,3vw,32px);align-self:start}.rd-service-brief-v32 h2{font-size:1.5rem}.rd-service-brief-v32 h3{margin-block-start:20px}.rd-service-brief-v32 p{margin-block:10px}.rd-service-v32 .rd-detail-jump{margin-block:20px 28px}.rd-service-v32 .rd-spec-grid article{background:white;border-color:#dedbd3}.rd-service-v32 .rd-spec-steps li{background:#eef3ee}.rd-service-request-v32{display:grid;grid-template-columns:1fr 1.4fr;gap:24px;background:#eef3ee;border-radius:14px;padding:clamp(20px,3vw,36px);margin-block:36px}.rd-service-request-v32>div{min-width:0}.rd-service-request-v32 p{margin-block:12px}.rd-service-v32 .rd-service-advice,.rd-service-v32 .rd-service-specifications{margin-block:36px}
+@media(max-width:780px){.rd-service-hero-grid-v32,.rd-services-intro-v32,.rd-service-request-v32{grid-template-columns:1fr;gap:16px}.rd-service-hero-grid-v32 h1{font-size:clamp(1.8rem,7vw,2.4rem)}.rd-service-hero-photo-v32 img,.rd-services-intro-v32 img{aspect-ratio:16/10}.rd-service-brief-v32{padding:18px}.rd-service-request-v32{padding:14px}.rd-services-v32 .rd-card-body{padding:12px}.rd-service-v32 .rd-service-layout{gap:16px}.rd-service-v32 .rd-service-advice,.rd-service-v32 .rd-service-specifications{margin-block:24px}}
