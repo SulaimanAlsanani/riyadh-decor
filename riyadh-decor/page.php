@@ -114,6 +114,13 @@ while (have_posts()) :
     <?php rd_page_top('الخدمات', 'ست عشرة خدمة متخصصة للديكور والتشطيبات الداخلية والخارجية في الرياض.'); ?>
     <div class="rd-shell rd-section">
         <section class="rd-services-intro-v32"><div><span class="rd-gallery-kicker">اختر حسب احتياجك</span><h2>من تفاصيل الجدار إلى تجهيز المساحة</h2><p>استكشف الخدمات حسب نوع العمل، أو استخدم مساعد اختيار الخدمة لتحديد الخيارات المرتبطة بمساحتك.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#all-services">استكشف الخدمات</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('service-finder')); ?>">ساعدني في الاختيار</a></div></div><?php rd_image('majlis',['alt'=>'','loading'=>'eager']); ?></section>
+        <section class="rd-prose" id="service-contexts"><details><summary>اختر الخدمة حسب المساحة أو نوع المشروع</summary>
+        <?php $contexts = rd_space_content() + rd_library_content(); foreach (rd_legacy_routes() as $old => $destination): $key=trim($old,'/'); if ($destination !== '/services/' || !isset($contexts[$key])) continue; $context=$contexts[$key]; ?>
+        <details class="rd-merged-context" data-merged-context="<?php echo esc_attr($key); ?>"><summary><?php echo esc_html($context['title']); ?></summary>
+            <?php rd_image($context['image'], ['alt'=>'','loading'=>'lazy']); ?>
+            <p><?php echo esc_html($context['intro']); ?></p><ul><?php foreach($context['points'] as $point): ?><li><?php echo esc_html($point); ?></li><?php endforeach; ?></ul>
+            <div class="rd-related"><?php foreach($context['services'] as $slug): if(!isset($services[$slug])) continue; ?><a href="<?php echo esc_url(rd_url('services/'.$slug)); ?>"><?php echo esc_html($services[$slug]['short']); ?></a><?php endforeach; ?></div>
+        </details><?php endforeach; ?></details></section>
         <section id="all-services"><?php rd_heading('دليل الخدمات المتكامل','قارن الخيارات وافتح تفاصيل الخدمة أو جهّز طلب السعر مباشرة.'); rd_service_cards($services); ?></section>
     </div>
     <section class="rd-shell rd-section rd-prose"><details><summary>دليل اختيار الخامات والألوان</summary>            <h2>ابدأ من وظيفة المساحة</h2><p>حدّد الاستخدام اليومي والرطوبة والإضاءة ومتطلبات التنظيف قبل مقارنة المواد. لا تعتمد على الشكل وحده.</p>
