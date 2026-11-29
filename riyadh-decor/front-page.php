@@ -95,7 +95,7 @@ $services = rd_services();
                 'متى أقدر أعتمد التشطيب؟' => 'بعد مقارنة عينات الخامات والتشطيبات في الإضاءة الفعلية للمكان.',
             ]); ?>
         </div>
-        <?php rd_request_form(); ?>
+        <?php rd_request_form('', true); ?>
     </section>
 <a class="rd-mobile-quote rd-button rd-button-solid" data-mobile-quote href="#quick-quote" hidden>اطلب عرض سعر <span aria-hidden="true">←</span></a>
 </main>
