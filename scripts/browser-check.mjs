@@ -373,6 +373,22 @@ try {
    }
  }
  report.interactions.push('RC10.8 grouped banner and footer actions, semantic navigation and responsive geometry');
+ report.rc109=[];
+ for(const width of [320,390,768,1024,1440]){
+   await page.setViewportSize({width,height:900});await page.goto(base);await page.evaluate(()=>document.fonts.ready);
+   const layout=await page.evaluate(()=>{const lead=document.querySelector('.rd-footer-lead'),copy=lead.querySelector('.rd-footer-copy'),actions=lead.querySelector('.rd-footer-actions'),steps=document.querySelector('#steps .rd-steps');const rect=e=>e.getBoundingClientRect();const a=rect(actions),c=rect(copy),l=rect(lead);return {footerGap:Math.round(a.top-c.bottom),footerHeight:l.height,copyHeight:c.height,actionsHeight:a.height,columns:getComputedStyle(steps).gridTemplateColumns.split(' ').length,overflow:document.documentElement.scrollWidth>innerWidth+2,steps:[...steps.children].map(e=>({height:rect(e).height,overflow:e.scrollWidth>e.clientWidth+2})),buttons:[...actions.querySelectorAll('a')].map(e=>({height:rect(e).height,overflow:e.scrollWidth>e.clientWidth+2}))};});
+   assert.equal(layout.overflow,false,'RC10.9 viewport '+width);
+   assert.equal(layout.columns,width<=420?1:width<=780?2:4,'RC10.9 steps columns '+width);
+   assert.ok(layout.steps.every(e=>!e.overflow&&e.height>0),'RC10.9 step overflow '+width);
+   assert.ok(layout.buttons.every(e=>!e.overflow&&e.height>=44),'RC10.9 footer targets '+width);
+   if(width<=780){assert.ok(layout.footerGap>=0&&layout.footerGap<=18,'RC10.9 footer gap '+width+' '+JSON.stringify(layout));assert.ok(layout.footerHeight<=layout.copyHeight+layout.actionsHeight+80,'RC10.9 footer height '+width);}
+   assert.equal(await page.locator('#steps ol[role=list][aria-label]').count(),1);
+   await page.locator('.rd-footer-actions a').first().focus();assert.equal(await page.locator('.rd-footer-actions a').first().evaluate(e=>document.activeElement===e),true);
+   report.rc109.push({width,...layout});
+ }
+ await page.setViewportSize({width:1024,height:900});await page.goto(base);await page.locator('.rd-navigation>a').first().focus();await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>document.activeElement===document.querySelector('.rd-menu-toggle'));
+ report.interactions.push('RC10.9 compact footer, responsive steps, focus and navigation resize');
+
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
