@@ -301,6 +301,47 @@ try {
  for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);const compact=page.locator('.rd-quote-compact-rc107');assert.equal(await compact.count(),1);assert.equal(await compact.locator('.rd-quote-optional-rc107[open]').count(),0);assert.equal(await compact.locator('[name=customer]').isVisible(),true);assert.equal(await compact.locator('[name=details]').isVisible(),true);const dimensions=await page.evaluate(()=>({height:document.documentElement.scrollHeight,columns:getComputedStyle(document.querySelector('#services .rd-service-card-grid')).gridTemplateColumns.split(' ').length}));assert.ok(dimensions.columns>=2,'compact service grid '+width);assert.ok(dimensions.height<({320:10134,390:8578,768:8510,1024:6748,1440:7141})[width],'homepage must be shorter '+width+' '+dimensions.height);report.homeFlow.push({width,compactHeight:dimensions.height,columns:dimensions.columns});await compact.locator('.rd-quote-optional-rc107>summary').first().click();assert.equal(await compact.locator('[name=contact_time]').isVisible(),true);await compact.locator('.rd-quote-optional-rc107>summary').last().click();assert.equal(await compact.locator('[data-quote-save]').isVisible(),true);}
  report.interactions.push('RC7 homepage section spacing and editorial flow');
  report.interactions.push('RC10.7 compact homepage layout and expandable optional quote fields');
+ // RC10.7.1 diagnostic reproduction, preserving baseline behavior until evidence is collected.
+ report.mobileVisual=[];
+ for(const width of [320,390,768]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(base,{waitUntil:'load'});
+   await page.evaluate(()=>document.fonts.ready);
+   const hero=await page.locator('.rd-hero-image').evaluate(async img=>{await img.decode();const r=img.getBoundingClientRect();const owner=img.closest('.rd-hero');const h=owner.getBoundingClientRect();const style=getComputedStyle(img);return {src:img.currentSrc,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,complete:img.complete,visibility:style.visibility,opacity:style.opacity,display:style.display,objectFit:style.objectFit,width:r.width,height:r.height,heroWidth:h.width,heroHeight:h.height};});
+   await page.screenshot({path:'qa-report/rc1071-hero-'+width+'.png'});
+   const groups=page.locator('#services .rd-service-groups');
+   await groups.scrollIntoViewIfNeeded();
+   const filters=await groups.evaluate(el=>{const r=el.getBoundingClientRect();return {width:el.clientWidth,scrollWidth:el.scrollWidth,overflow:getComputedStyle(el).overflowX,buttons:[...el.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect();return {label:b.textContent.trim(),width:q.width,height:q.height,fullyVisible:q.left>=r.left-1&&q.right<=r.right+1};})};});
+   await page.screenshot({path:'qa-report/rc1071-filters-'+width+'.png'});
+   const checks=[];
+   for(const selector of ['.rd-hero','#services','#quick-quote','#design-gallery','#steps','#request','.rd-footer-bottom']){
+     const target=page.locator(selector).first();
+     await target.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     const geometry=await page.evaluate(()=>{
+       const rect=el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();if(el.hidden||s.display==='none'||s.visibility==='hidden'||!r.width||!r.height)return null;return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+       const nodes=['.rd-float','.rd-mobile-quote','.rd-mobile-nav-v35'].map(selector=>({selector,rect:document.querySelector(selector)?rect(document.querySelector(selector)):null})).filter(x=>x.rect);
+       const overlaps=[];for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];if(Math.min(a.rect.right,b.rect.right)-Math.max(a.rect.left,b.rect.left)>1&&Math.min(a.rect.bottom,b.rect.bottom)-Math.max(a.rect.top,b.rect.top)>1)overlaps.push([a.selector,b.selector]);}
+       return {nodes,overlaps,overflow:document.documentElement.scrollWidth>innerWidth+2};
+     });
+     checks.push({selector,...geometry});
+   }
+   const form=page.locator('#request [data-request]');
+   await form.locator('[name=customer]').focus();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const focused=await form.locator('[name=customer]').evaluate(el=>{const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return {visible:y>=0&&y<innerHeight,unobstructed:hit===el||el.contains(hit),hit:hit?.className||hit?.tagName||null};});
+   await page.screenshot({path:'qa-report/rc1071-form-'+width+'.png'});
+   report.mobileVisual.push({width,hero,filters,checks,focused});
+ }
+ console.log('RC1071_MOBILE_DIAGNOSTICS '+JSON.stringify(report.mobileVisual));
+ for(const result of report.mobileVisual){
+   assert.ok(result.hero.complete&&result.hero.naturalWidth>0&&result.hero.width>0&&result.hero.height>0&&result.hero.visibility==='visible'&&result.hero.display!=='none'&&Number(result.hero.opacity)>0,'Hero not rendered '+result.width);
+   assert.ok(result.filters.buttons.length>0&&result.filters.buttons.every(b=>b.height>=44),'Filter targets below minimum '+result.width);
+   assert.ok(result.filters.buttons.every(b=>b.fullyVisible),'Filter options clipped on mobile '+result.width);
+   assert.ok(result.checks.every(x=>!x.overflow&&!x.overlaps.length),'Fixed contact controls overlap '+result.width);
+   assert.ok(result.focused.visible&&result.focused.unobstructed,'Focused quote input obscured '+result.width);
+ }
+ report.interactions.push('RC10.7.1 hero decode, mobile filter exposure and fixed control geometry');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
