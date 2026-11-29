@@ -9,6 +9,7 @@ const mount = '/project';
 const errors = [];
 let checked = 0;
 const security={pages:0,activeResources:0,unsafe:[]};
+const imageAudit={pages:0,images:0,lazy:0,eager:0,missingDimensions:[],missingAlt:[],highPriorityLazy:[]};
 
 async function visit(path) {
     for (const entry of await readdir(path, { withFileTypes: true })) {
@@ -22,6 +23,16 @@ async function validate(filename) {
     const document = await readFile(filename, 'utf8');
     const $ = load(document);
     security.pages++;
+    imageAudit.pages++;
+    for(const el of $('img').toArray()){
+        const img=$(el);imageAudit.images++;
+        if(img.attr('loading')==='lazy')imageAudit.lazy++;
+        if(img.attr('loading')==='eager')imageAudit.eager++;
+        const label=filename+' '+(img.attr('src')||'');
+        if(!(Number(img.attr('width'))>0&&Number(img.attr('height'))>0))imageAudit.missingDimensions.push(label);
+        if(img.attr('alt')===undefined)imageAudit.missingAlt.push(label);
+        if(img.attr('loading')==='lazy'&&img.attr('fetchpriority')==='high')imageAudit.highPriorityLazy.push(label);
+    }
     for(const el of $('script[src],iframe[src],object[data],embed[src],form[action]').toArray()){const tag=el.name;const raw=$(el).attr(tag==='form'?'action':tag==='object'?'data':'src');if(!raw)continue;security.activeResources++;const dest=new URL(raw,origin+mount+'/');if(['iframe','object','embed'].includes(tag)||dest.origin!==origin||!['http:','https:'].includes(dest.protocol))security.unsafe.push(filename+' active resource '+raw);}
     for(const el of $('[href],[src],[action],[data-contact]').toArray())for(const attr of ['href','src','action','data-contact'])if(/^\s*javascript:/i.test($(el).attr(attr)||''))security.unsafe.push(filename+' javascript URL');
     for(const el of $('a[target="_blank"]').toArray())if(!/\b(noopener|noreferrer)\b/.test($(el).attr('rel')||''))security.unsafe.push(filename+' unsafe external tab');
@@ -113,6 +124,12 @@ for(const slug of ["lighting-planning","wall-preparation","budget-planning","han
 const contactV37=load(await readFile(join(output,'contact','index.html'),'utf8'));if(contactV37('[data-quote-step]').length!==2||contactV37('[data-quote-progress]').length!==3||contactV37('[name=request_type] option').length!==2||contactV37('[data-quote-consent]').length!==1)errors.push('V3.7 commercial request form incomplete');
 const seo=JSON.parse(await readFile(join(output,'seo-audit.json'),'utf8'));if(seo.pages!==audit.editorialPages||seo.articles!==64||seo.duplicateTitles.length||seo.missingAlt)errors.push('V3.8 SEO completeness failure');
 for(const entry of seo.entries){if(!entry.title||!entry.description||!entry.h1||!entry.canonical.startsWith('https://'))errors.push('Missing SEO fields: '+entry.path);if(entry.path!=='/'&&!entry.types.includes('BreadcrumbList'))errors.push('Missing breadcrumb schema: '+entry.path);if(entry.path.startsWith('/services/')&&entry.path!=='/services/'&&!entry.types.includes('Service'))errors.push('Missing service schema: '+entry.path);}
+if(seo.duplicateDescriptions.length)errors.push('Duplicate SEO descriptions');
+const canonicalSet=new Set();
+for(const entry of seo.entries){
+    if(canonicalSet.has(entry.canonical))errors.push('Duplicate canonical '+entry.path);
+    canonicalSet.add(entry.canonical);
+}
 if(seo.entries.filter(x=>x.types.includes('Article')).length!==64)errors.push('Article structured data incomplete');
 const seoIndex=load(await readFile(join(output,'sitemap-index.xml'),'utf8'),{xml:true});if(seoIndex('sitemap loc').length!==2)errors.push('SEO sitemap index incomplete');
 console.log('V38_SEO_AUDIT '+JSON.stringify({pages:seo.pages,articles:seo.articles,duplicateTitles:seo.duplicateTitles.length,duplicateDescriptions:seo.duplicateDescriptions.length,missingAlt:seo.missingAlt}));
@@ -139,7 +156,11 @@ for (const name of await readdir(originals)) {
     } catch { errors.push('Original image changed or missing: ' + name); }
 }
 console.log('Byte-identical original images: ' + preserved);
-await mkdir('qa-report',{recursive:true});await writeFile('qa-report/static-security.json',JSON.stringify(security,null,2));errors.push(...security.unsafe);
+await mkdir('qa-report',{recursive:true});
+await writeFile('qa-report/image-delivery-audit.json',JSON.stringify(imageAudit,null,2));
+await writeFile('qa-report/static-security.json',JSON.stringify(security,null,2));errors.push(...security.unsafe);
+errors.push(...imageAudit.highPriorityLazy.map(x=>'Conflicting image priorities '+x));
+console.log('RC108_IMAGE_AUDIT '+JSON.stringify({pages:imageAudit.pages,images:imageAudit.images,lazy:imageAudit.lazy,eager:imageAudit.eager,missingDimensions:imageAudit.missingDimensions.length,missingAlt:imageAudit.missingAlt.length}));
 if (checked < 200 || errors.length) {
     console.error([...new Set(errors)].slice(0, 35).join('\n'));
     process.exit(1);
