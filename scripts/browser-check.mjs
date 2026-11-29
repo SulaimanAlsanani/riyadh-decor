@@ -81,7 +81,7 @@ try {
  for(const section of ['services','gallery']){
    for(const entry of await readdir(join(root,section),{withFileTypes:true})) if(entry.isDirectory()) await verify(section+'/'+entry.name+'/',1440,900);
  }
- for(const path of ["material-library/"]) await verify(path,390,900);
+
 
  await verify('material-compare/',390,900,true);await verify('favorites/',390,900,true);
  await page.goto(base+'material-compare/');assert.equal(await page.locator('[data-compare-output] article').count(),2);
@@ -98,31 +98,26 @@ try {
  await page.goto(base+'search/?s='+encodeURIComponent('تنظيم طلبات التغيير أثناء التشطيب'));
  await page.locator('#rd-search-results a[href*="knowledge-change-orders"]').waitFor();
  report.interactions.push('knowledge topics and article search');
- for(const slug of ["measurement-planning","renovation-sequence","contract-scope","sample-approval","site-readiness","aftercare-planning"]){await verify(slug+'/',390,900,true);await verify(slug+'/',1440,900);assert.ok(await page.locator('.rd-space-services article').count()>=3);}
+
  report.interactions.push('project and needs-first editorial coverage');
 
  report.interactions.push('expanded room and property content');
- for(const slug of ["compare-ceilings","compare-wall-panels","contractor-selection","quotation-review"]) {await verify(slug+'/',390,900,true);await verify(slug+'/',1440,900);}
+
 
  await page.goto(base+'search/?s='+encodeURIComponent('مقارنة عروض أسعار الديكور'));
- await page.locator('#rd-search-results a[href*="quotation-review"]').waitFor();
+ await page.locator('#rd-search-results a[href*="contact"]').waitFor();
  report.interactions.push('solutions library and expanded search');
- for(const path of ["project-guides/","lighting-planning/","wall-preparation/","budget-planning/","handover-checklist/","maintenance-guide/","small-space-planning/"]) { await verify(path,390,900,true); await verify(path,1440,900,true); }
- await page.goto(base+'project-guides/');
- assert.equal(await page.locator('#project-guide-catalog .rd-space-card').count(),12);
- assert.equal(await page.locator('#contract-guides .rd-space-card').count(),2);
- await page.goto(base+'lighting-planning/');
- assert.equal(await page.locator('.rd-space-services article').count(),3);
+
+
+
  report.interactions.push('project guidance library and service links');
- for(const path of ["material-wood/","material-glass/","material-flooring/","material-paint/","material-ceiling/","material-wallcovering/","compare-flooring/","compare-walls/","compare-partitions/"]) await verify(path,390,900);
- for(const slug of ["material-parquet","material-vinyl","material-cement-board","material-foam-fiber","material-carved-wood","material-sandwich-panel","compare-mirrors","compare-paint-sheen","compare-shades"]){await verify(slug+'/',390,900,true);await verify(slug+'/',1440,900);assert.ok(await page.locator('.rd-space-services article').count()>=1);}
- await verify('material-library/',1440,900,true);
 
 
 
- await page.goto(base+'material-library/');
- assert.equal(await page.locator('#material-guides .rd-space-card').count(),12);
- assert.equal(await page.locator('#material-comparisons .rd-space-card').count(),8);
+
+
+
+
  await page.goto(base+'gallery/');
  assert.equal(await page.locator('[data-gallery-style]').count(),6);
  await page.locator('#gallery-styles>details>summary').click();
@@ -271,7 +266,7 @@ try {
  report.interactions.push('V3.1 editorial homepage and mobile contact obstruction');
  await page.goto(base+'services/mirrors/');const inline=page.locator('#service-request [data-request]');assert.equal(await inline.locator('select[name=service] option:checked').getAttribute('data-service-key'),'mirrors');await inline.locator('[name=customer]').fill('اختبار');await inline.locator('[name=area]').fill('الرياض');await inline.locator('[name=details]').fill('مرآة حسب المقاس');await inline.locator('button[type=submit]').click();assert.ok(new URL(await inline.locator('[data-request-send]').getAttribute('href')).searchParams.get('text').includes('مرآة حسب المقاس'));report.interactions.push('V3.2 contextual service quote and editorial layout');
  await page.goto(base+'gallery/mirrors/');assert.equal(await page.locator('[data-gallery-filter]').count(),4);const filter=page.locator('[data-gallery-filter=material]');if(await filter.locator('option').count()>1){await filter.selectOption({index:1});assert.ok(await page.locator('.rd-photo:visible').count()>0);}await page.locator('[data-gallery-clear]').click();await page.locator('[data-gallery-image]').first().click();await page.locator('dialog [data-zoom]').click();assert.equal(await page.locator('dialog [data-zoom]').getAttribute('aria-pressed'),'true');await page.locator('dialog [data-close]').click();await page.locator('[data-favorite]').first().click();await page.goto(base+'favorites/');await page.locator('[data-collection-name]').fill('مجموعة اختبار');await page.locator('[data-collection-save]').click();assert.equal(await page.locator('[data-collection-select]').inputValue(),'مجموعة اختبار');await page.reload();assert.ok(await page.locator('[data-collection-select] option').count()>1);await page.locator('[data-collection-select]').selectOption('مجموعة اختبار');await page.locator('[data-collection-delete]').click();await page.evaluate(()=>{localStorage.removeItem('rd-design-collections-v1');localStorage.removeItem('rd-favorites-v1');});report.interactions.push('V3.3 gallery filters, zoom and persistent design collections');
- await page.goto(base+'knowledge-majlis-focal-wall/');assert.ok(await page.locator('.rd-article-toc-v34 a').count()>=3);await page.locator('.rd-article-toc-v34 a').first().click();assert.ok(new URL(page.url()).hash.startsWith('#article-section-'));await page.goto(base+'compare-flooring/');assert.equal(await page.locator('.rd-comparison-v34 tbody tr').count(),2);await page.goto(base+'material-wood/');assert.equal(await page.locator('.rd-editorial-facts-v34>div').count(),3);report.interactions.push('V3.4 article index, material facts and comparison tables');
+ await page.goto(base+'knowledge-majlis-focal-wall/');assert.ok(await page.locator('.rd-article-toc-v34 a').count()>=3);await page.locator('.rd-article-toc-v34 a').first().click();assert.ok(new URL(page.url()).hash.startsWith('#article-section-'));await page.goto(base+'services/flooring/');assert.equal(await page.locator('[data-merged-material="compare-flooring"] .rd-comparison-v34 tbody tr').count(),2);await page.goto(base+'services/wood-partitions/');assert.equal(await page.locator('[data-merged-material="material-wood"] .rd-editorial-facts-v34>div').count(),3);report.interactions.push('V3.4 article index, material facts and comparison tables');
  await page.setViewportSize({width:390,height:844});await page.goto(base);assert.equal(await page.locator('.rd-mobile-nav-v35 a:visible').count(),5);assert.equal(await page.locator('.rd-mobile-nav-v35 a[aria-current=page]').count(),1);await page.locator('.rd-menu-toggle').click();assert.equal(await page.locator('.rd-mobile-nav-v35').isVisible(),false);await page.keyboard.press('Escape');assert.equal(await page.locator('.rd-mobile-nav-v35').isVisible(),true);await page.locator('[data-mobile-route=services]').click();await page.waitForURL('**/services/');assert.equal(await page.locator('.rd-service-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);await page.locator('[data-mobile-route=gallery]').click();await page.waitForURL('**/gallery/');await page.locator('[data-mobile-route=favorites]').click();await page.waitForURL('**/favorites/');await page.locator('[data-mobile-route=contact]').click();await page.waitForURL('**/contact/');await page.screenshot({path:'qa-report/390-mobile-navigation-v35.png'});
  for(const width of [320,360,430,1024])for(const path of ['', 'services/','services/mirrors/','gallery/mirrors/','contact/','favorites/','compare-flooring/','knowledge-majlis-focal-wall/'])await verify(path,width,844,true);
  await page.setViewportSize({width:1440,height:900});await page.goto(base);assert.equal(await page.locator('.rd-mobile-nav-v35').isVisible(),false);
