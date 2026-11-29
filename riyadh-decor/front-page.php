@@ -19,12 +19,12 @@ $services = rd_services();
         <div class="rd-hero-caption">صورة توضيحية لتصميم مجلس بلمسات خشبية</div>
     </section>
 
-    <div class="rd-jump"><div class="rd-shell">
+    <nav class="rd-jump" aria-label="أقسام الصفحة الرئيسية"><div class="rd-shell">
         <a href="#services">الخدمات</a>
         <a href="#design-gallery">معرض التصاميم</a>
         <a href="#steps">خطوات المشروع</a>
         <a href="#request">طلب عرض سعر</a>
-    </div></div>
+    </div></nav>
 
     <section class="rd-shell rd-home-intro" aria-label="مجالات الديكور والتشطيب">
         <div><span class="rd-gallery-kicker">رؤيتك تبدأ من هنا</span><h2>كل مساحة تستحق طابعها الخاص</h2><p>أربعة مجالات تجمع حلول الديكور والتشطيب والأعمال الخارجية لتجد ما يحتاجه مشروعك.</p></div>
@@ -72,8 +72,8 @@ $services = rd_services();
     </section>
 
     <section class="rd-shell rd-home-banner rd-split-banner" aria-labelledby="rd-home-banner-title">
-        <?php rd_image($services['tv-walls']['image'], ['alt' => '']); ?>
-        <div class="rd-home-banner-content"><span class="rd-kicker">جمال يجمع العائلة</span><h2 id="rd-home-banner-title">جدار تلفزيون يمنح صالتك حضورًا مميزًا</h2><p>تناغم الخامات والألوان والتفاصيل يحوّل جدار التلفزيون إلى نقطة محورية في المكان.</p><a class="rd-button rd-button-solid" href="<?php echo esc_url(add_query_arg('service','tv-walls',rd_url('contact'))); ?>">ابدأ بطلب عرض سعر</a> <a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery/tv-walls')); ?>">استكشف الخلفيات</a></div>
+        <?php rd_image($services['tv-walls']['image']); ?>
+        <div class="rd-home-banner-content"><span class="rd-kicker">جمال يجمع العائلة</span><h2 id="rd-home-banner-title">جدار تلفزيون يمنح صالتك حضورًا مميزًا</h2><p>تناغم الخامات والألوان والتفاصيل يحوّل جدار التلفزيون إلى نقطة محورية في المكان.</p><div class="rd-actions rd-banner-actions"><a class="rd-button rd-button-solid" href="<?php echo esc_url(add_query_arg('service','tv-walls',rd_url('contact'))); ?>">ابدأ بطلب عرض سعر</a> <a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery/tv-walls')); ?>">استكشف الخلفيات</a></div></div>
     </section>
 
     <section class="rd-shell rd-section rd-home-steps" id="steps">

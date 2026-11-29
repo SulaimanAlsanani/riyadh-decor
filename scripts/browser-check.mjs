@@ -358,6 +358,21 @@ try {
    assert.ok(result.focused.visible&&result.focused.unobstructed,'Focused quote input obscured '+result.width);
  }
  report.interactions.push('RC10.7.1 hero decode, mobile filter exposure and fixed control geometry');
+ for(const width of [320,390,768,1024,1440]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(base); await page.evaluate(()=>document.fonts.ready);
+   assert.equal(await page.locator('nav.rd-jump[aria-label]').count(),1);
+   assert.equal(await page.locator('.rd-navigation a[aria-current=page]').count(),1);
+   assert.equal(await page.locator('.rd-banner-actions>a').count(),2);
+   assert.equal(await page.locator('.rd-footer-actions>a').count(),2);
+   assert.ok((await page.locator('.rd-home-banner>img').getAttribute('alt'))?.trim());
+   assert.equal(await page.locator('#steps .rd-steps li').count(),4);
+   for(const selector of ['.rd-banner-actions','.rd-footer-actions','.rd-visual-categories']){
+     const box=await page.locator(selector).evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
+     assert.ok(box.scroll<=box.client+2,selector+' overflow '+width);
+   }
+ }
+ report.interactions.push('RC10.8 grouped banner and footer actions, semantic navigation and responsive geometry');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

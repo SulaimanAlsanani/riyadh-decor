@@ -26,7 +26,7 @@
         <?php endif; ?>
         <button class="rd-menu-toggle" type="button" aria-expanded="false" aria-controls="rd-navigation"><?php rd_icon('menu'); ?> القائمة</button>
         <nav class="rd-navigation" id="rd-navigation" data-initial-menu aria-label="القائمة الرئيسية">
-            <a href="<?php echo esc_url(rd_url()); ?>">الرئيسية</a>
+            <a href="<?php echo esc_url(rd_url()); ?>"<?php if (is_front_page()) echo ' aria-current="page"'; ?>>الرئيسية</a>
             <details class="rd-service-nav" data-nav-disclosure>
                 <summary>الخدمات</summary>
                 <div class="rd-nav-tray rd-mega">
