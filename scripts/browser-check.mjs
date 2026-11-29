@@ -76,7 +76,7 @@ try {
    if(capture) await page.screenshot({path:'qa-report/'+width+'-'+(path.replace(/[^a-z0-9]/gi,'-')||'home')+'.png',fullPage:false});
  }
  for(const width of [390,768,1440]){
-   for(const path of ['', 'services/', 'gallery/', 'services/mirrors/', 'gallery/mirrors/', 'contact/', 'guides/', 'materials-colors/', 'mirrors-guide-1/', 'about/', 'faq/', 'service-finder/', 'estimate/']) await verify(path,width,900,true);
+   for(const path of ['', 'services/', 'gallery/', 'services/mirrors/', 'gallery/mirrors/', 'contact/', 'guides/',  'mirrors-guide-1/', 'about/',  'service-finder/', 'estimate/']) await verify(path,width,900,true);
  }
  for(const section of ['services','gallery']){
    for(const entry of await readdir(join(root,section),{withFileTypes:true})) if(entry.isDirectory()) await verify(section+'/'+entry.name+'/',1440,900);
@@ -142,6 +142,9 @@ try {
  assert.equal(await page.locator('.rd-explore-nav,.rd-knowledge-nav,.rd-discovery-grid,.rd-home-knowledge,.rd-home-tools-v31').count(),0);
  assert.equal(await page.locator('.rd-navigation>a').count(),4);
  report.interactions.push('RC10 simplified navigation and homepage');
+ for(const [from,to] of Object.entries(JSON.parse(await (await import('node:fs/promises')).readFile('riyadh-decor/inc/redirects.json','utf8')))){await page.goto(base+from.slice(1));await page.waitForURL(url=>url.pathname.endsWith(to));assert.equal(await page.locator('h1').count(),1);}
+ await page.goto(base);
+ report.interactions.push('RC10.1 legacy routes resolve to canonical destinations');
  assert.equal(await page.locator('.rd-visual-categories a').count(),4);
  assert.equal(await page.locator('.rd-visual-categories img').count(),4);
 

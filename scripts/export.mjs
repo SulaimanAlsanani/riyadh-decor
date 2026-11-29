@@ -11,6 +11,7 @@ const allowedAssets = new Set(['.css', '.js', '.svg', '.gif', '.png', '.webp', '
 const assets = new Set();
 const articles = [];
 const seoPages=[];
+const redirects=JSON.parse(await readFile('riyadh-decor/inc/redirects.json','utf8'));
 
 function absolute(path) {
     return new URL(base + path, target.origin).href;
@@ -69,7 +70,7 @@ function destination(url) {
         }
         return '';
     }
-    return url.pathname;
+    return redirects[url.pathname] ?? url.pathname;
 }
 
 function rewrite(raw, current, forMetadata = false) {
@@ -107,6 +108,13 @@ for (const required of ['/services/', '/services/mirrors/', '/gallery/', '/conta
     if (!routes.has(required)) throw new Error(`The WordPress sitemap is missing ${required}`);
 }
 
+for(const [from,to] of Object.entries(redirects)){
+    if(from===to || redirects[to] || !routes.has(to)) throw new Error('Invalid redirect '+from);
+    routes.delete(from); editorialPaths.delete(from); articlePaths.delete(from);
+    const dest=relative(from,to);
+    await save(filePath(from), `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${absolute(to)}"><meta http-equiv="refresh" content="0;url=${dest}"><title>انتقال إلى الصفحة المحدثة</title></head><body><main><h1>انتقال إلى الصفحة المحدثة</h1><a href="${dest}">متابعة</a></main></body></html>`);
+}
+await save('/redirects.json',JSON.stringify(redirects,null,2));
 let routeNumber=0;
 for (const [path, source] of routes) {
     console.log(`Rendering ${++routeNumber}/${routes.size}: ${path}`);
@@ -214,6 +222,6 @@ for(const [name,paths] of Object.entries(sitemapGroups))await save('/sitemap-'+n
 await save('/sitemap-index.xml','<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(sitemapGroups).map(name=>'<sitemap><loc>'+xml(absolute('/sitemap-'+name+'.xml'))+'</loc></sitemap>').join('')+'</sitemapindex>');
 const duplicate=(field)=>{const map=new Map();for(const p of seoPages){const value=p[field];if(!map.has(value))map.set(value,[]);map.get(value).push(p.path);}return [...map].filter(([,paths])=>paths.length>1).map(([value,paths])=>({value,paths}));};
 await save('/seo-audit.json',JSON.stringify({target:target.href,pages:seoPages.length,articles:articlePaths.size,duplicateTitles:duplicate('title'),duplicateDescriptions:duplicate('description'),missingAlt:seoPages.reduce((n,p)=>n+p.missingAlt,0),entries:seoPages},null,2));
-await save('/content-audit.json',JSON.stringify({editorialPages:editorialPaths.size,articleCount:articlePaths.size,target:178,technicalRoutes:routes.size-editorialPaths.size,exportedRoutes:routes.size,editorialPaths:[...editorialPaths]},null,2));
-console.log(`Editorial content audit: ${editorialPaths.size} published page/post routes, ${articlePaths.size} articles, target 178 (technical routes excluded).`);
+await save('/content-audit.json',JSON.stringify({editorialPages:editorialPaths.size,articleCount:articlePaths.size,redirectCount:Object.keys(redirects).length,technicalRoutes:routes.size-editorialPaths.size,exportedRoutes:routes.size,editorialPaths:[...editorialPaths]},null,2));
+console.log(`Editorial content audit: ${editorialPaths.size} published page/post routes, ${articlePaths.size} articles (technical routes excluded).`);
 console.log(`Exported ${routes.size} routes, ${articles.length} searchable entries and ${assets.size} referenced assets.`);

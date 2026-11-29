@@ -40,12 +40,36 @@ function rd_asset($name) {
     return get_theme_file_uri('assets/' . $name);
 }
 
+function rd_legacy_routes() {
+    static $routes = null;
+    if ($routes === null) $routes = json_decode(file_get_contents(__DIR__ . '/inc/redirects.json'), true) ?: [];
+    return $routes;
+}
+add_action('template_redirect', function () {
+    if (!is_page() || is_preview() || is_admin()) return;
+    $path = '/' . trim(get_page_uri(get_queried_object_id()), '/') . '/';
+    $routes = rd_legacy_routes();
+    if (!isset($routes[$path])) return;
+    wp_safe_redirect(home_url($routes[$path]), 301);
+    exit;
+}, 1);
+add_filter('wp_sitemaps_posts_query_args', function ($args, $type) {
+    if ($type !== 'page') return $args;
+    $excluded = $args['post__not_in'] ?? [];
+    foreach (array_keys(rd_legacy_routes()) as $path) {
+        $page = get_page_by_path(trim($path, '/'));
+        if ($page) $excluded[] = $page->ID;
+    }
+    $args['post__not_in'] = array_values(array_unique($excluded));
+    return $args;
+}, 10, 2);
 function rd_url($path = '') {
     if (!$path) {
         return home_url('/');
     }
     static $cache = [], $index = null;
     $path=trim($path,'/');
+    $path=trim(rd_legacy_routes()['/'.$path.'/'] ?? $path, '/');
     if ($index === null) {
         $index=[];
         foreach(get_pages(['post_status'=>'publish','number'=>0]) as $page) {
