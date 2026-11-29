@@ -1003,3 +1003,27 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen and (min-width:781px) and (max-width:1024px){.rd-home-v32-flow #services .rd-card-actions{grid-template-columns:1fr}}
 @media screen and (max-width:780px){.rd-home-v32-flow #services .rd-service-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rd-home-v32-flow #services .rd-card-actions{grid-template-columns:1fr;gap:6px}.rd-home-v32-flow #services .rd-card-actions>a{width:100%;min-height:44px;font-size:.8125rem}.rd-home-v32-flow #services .rd-card-body{gap:6px;padding:10px}.rd-home-v32-flow .rd-home-request>div:first-child{padding:16px}}
 @media screen and (max-width:359px){.rd-home-v32-flow #services .rd-service-card-grid{grid-template-columns:1fr!important}.rd-home-v32-flow #services .rd-card-media img{aspect-ratio:16/10}.rd-home-v32-flow #services .rd-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* RC9: compact homepage chapters and eliminate orphaned mobile grid rows. */
+@media screen {
+.rd-home-v32-flow{--rd-home-gap:clamp(28px,3vw,46px);--rd-home-inner-gap:clamp(14px,1.5vw,24px)}
+.rd-home-v32-flow>.rd-ideas{padding-block:clamp(28px,3vw,48px)}
+.rd-home-v32-flow .rd-space-grid{margin-block:12px 16px}
+.rd-home-v32-flow>.rd-home-request{grid-template-columns:minmax(0,1fr);gap:16px}
+.rd-home-v32-flow>.rd-home-request>div:first-child{padding:clamp(16px,2vw,24px)}
+.rd-home-v32-flow>.rd-home-request .rd-form{width:100%;min-width:0}
+}
+@media screen and (min-width:781px){
+.rd-home-v32-flow>.rd-home-request .rd-form{max-width:none}
+.rd-home-v32-flow #services .rd-card-media img{aspect-ratio:16/10}
+}
+@media screen and (min-width:360px) and (max-width:780px){
+.rd-home-v32-flow :is(.rd-material-grid,.rd-style-grid-v31,.rd-discovery-grid,.rd-home-knowledge .rd-cards){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rd-home-v32-flow :is(.rd-material-grid,.rd-style-grid-v31,.rd-discovery-grid,.rd-home-knowledge .rd-cards)>:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.rd-home-v32-flow :is(.rd-material-grid,.rd-style-grid-v31,.rd-discovery-grid,.rd-home-knowledge .rd-cards)>:last-child:nth-child(odd)>img{height:100%;max-height:190px;object-fit:cover;aspect-ratio:16/10}
+.rd-home-v32-flow #services .rd-card-media img{aspect-ratio:5/4}
+}
+@media screen and (max-width:359px){
+.rd-home-v32-flow :is(.rd-material-grid,.rd-style-grid-v31,.rd-discovery-grid,.rd-home-knowledge .rd-cards){grid-template-columns:minmax(0,1fr)}
+}
