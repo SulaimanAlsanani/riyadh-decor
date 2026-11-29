@@ -86,6 +86,13 @@ for (const list of document.querySelectorAll('[data-service-list]')) {
         });
     }
     search.addEventListener('input', update);
+    search.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && search.value) {
+            event.preventDefault();
+            search.value = '';
+            update();
+        }
+    });
     clear?.addEventListener('click', () => { search.value = ''; groups[0].click(); search.focus(); });
     empty.querySelector('[data-service-reset]').addEventListener('click', () => {
         search.value = '';
@@ -116,6 +123,10 @@ for (const form of document.querySelectorAll('[data-request]')) {
         review.hidden = true;
         send.removeAttribute('href');
     });
+    form.addEventListener('invalid', event => {
+        const parent = event.target.closest('details');
+        if (parent) parent.open = true;
+    }, true);
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const data = new FormData(form);
@@ -146,8 +157,9 @@ for (const form of document.querySelectorAll('[data-request]')) {
             'التفاصيل والمقاسات: ' + data.get('details').trim(),
         ];
         const message = lines.join('\n');
-        const whatsapp = new URL(form.dataset.whatsapp);
-        if(whatsapp.protocol!=='https:'||whatsapp.hostname!=='wa.me'){review.hidden=true;send.removeAttribute('href');return;}
+        let whatsapp;
+        try { whatsapp = new URL(form.dataset.whatsapp); } catch { review.hidden=true;send.removeAttribute('href');return; }
+        if(whatsapp.protocol!=='https:'||whatsapp.hostname!=='wa.me'||whatsapp.username||whatsapp.password||whatsapp.port||!/^\/[1-9]\d{7,14}\/?$/.test(whatsapp.pathname)){review.hidden=true;send.removeAttribute('href');return;}
         whatsapp.searchParams.set('text', message);
         form.querySelector('[data-request-message]').textContent = message;
         send.href = whatsapp.href;
