@@ -17,7 +17,11 @@ if (menuToggle && navigation) {
 
     setMenu(false);
     navigation.removeAttribute("data-initial-menu");
-    smallScreen.addEventListener('change', () => setMenu(false));
+    smallScreen.addEventListener('change', () => {
+        const restoreFocus = smallScreen.matches && navigation.contains(document.activeElement);
+        setMenu(false);
+        if (restoreFocus) menuToggle.focus();
+    });
     menuToggle.addEventListener('click', () => setMenu(navigation.hidden));
     navigation.addEventListener('click', (event) => {
         if (smallScreen.matches && event.target.closest('a[href]')) setMenu(false);
