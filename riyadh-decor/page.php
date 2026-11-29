@@ -132,7 +132,16 @@ while (have_posts()) :
 <?php elseif ($section === 'gallery'): ?>
     <?php rd_page_top('معرض التصاميم', 'اختر الخدمة لتصفح صورها ومعاينة تفاصيلها.'); ?>
     <div class="rd-shell rd-section">
-        <section class="rd-services-intro-v32"><div><span class="rd-gallery-kicker">معرض الأفكار</span><h2>اكتشف التفاصيل التي تناسب مساحتك</h2><p>ستة عشر معرضًا متخصصًا، مع فلاتر مبنية على أوصاف الصور ومراجع ثابتة للتصاميم.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#gallery-catalog">تصفح المعارض</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('favorites')); ?>">مجموعات تصاميمي</a></div></div><?php rd_image('majlis',['alt'=>'','loading'=>'eager']); ?></section>
+        <section class="rd-services-intro-v32"><div><span class="rd-gallery-kicker">معرض الأفكار</span><h2>اكتشف التفاصيل التي تناسب مساحتك</h2><p>معرض موحد مصنف حسب الخدمة، مع فلاتر للصور ومراجع ثابتة للتصاميم.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#gallery-catalog">تصفح المعارض</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('favorites')); ?>">مجموعات تصاميمي</a></div></div><?php rd_image('majlis',['alt'=>'','loading'=>'eager']); ?></section>
+        <section id="gallery-styles" class="rd-prose"><details><summary>استكشف أنماط التصميم</summary>
+        <p><?php echo esc_html(rd_space_content()['design-styles']['intro']); ?></p>
+        <?php foreach(rd_library_content() as $key=>$style): if($style['parent']!=='design-styles')continue; $facts=rd_style_details_v34()[$key]; ?>
+        <details data-gallery-style="<?php echo esc_attr($key); ?>"><summary><?php echo esc_html($style['title']); ?></summary>
+            <?php rd_image($style['image'], ['alt'=>'','loading'=>'lazy']); ?>
+            <p><?php echo esc_html($style['intro']); ?></p><ul><?php foreach($style['points'] as $point): ?><li><?php echo esc_html($point); ?></li><?php endforeach; ?></ul>
+            <dl class="rd-editorial-facts-v34"><div><dt>اللغة البصرية</dt><dd><?php echo esc_html($facts[0]); ?></dd></div><div><dt>قرار التصميم</dt><dd><?php echo esc_html($facts[1]); ?></dd></div><div><dt>الألوان والإضاءة</dt><dd>قارن العينات في ضوء النهار والإضاءة المسائية.</dd></div></dl>
+            <div class="rd-related"><?php foreach($style['services'] as $slug): if(!isset($services[$slug]))continue; ?><a href="<?php echo esc_url(rd_url('gallery/'.$slug)); ?>"><?php echo esc_html($services[$slug]['short']); ?></a><?php endforeach; ?></div>
+        </details><?php endforeach; ?></details></section>
         <section id="gallery-catalog"><?php rd_heading('المعارض المتخصصة');rd_service_cards($services, 'gallery'); ?></section>
         <?php rd_end_cta(); ?>
     </div>

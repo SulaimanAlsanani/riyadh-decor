@@ -81,8 +81,8 @@ try {
  for(const section of ['services','gallery']){
    for(const entry of await readdir(join(root,section),{withFileTypes:true})) if(entry.isDirectory()) await verify(section+'/'+entry.name+'/',1440,900);
  }
- for(const path of ["design-styles/","material-library/"]) await verify(path,390,900);
- await verify('spaces/',1440,900,true);
+ for(const path of ["material-library/"]) await verify(path,390,900);
+
  await verify('material-compare/',390,900,true);await verify('favorites/',390,900,true);
  await page.goto(base+'material-compare/');assert.equal(await page.locator('[data-compare-output] article').count(),2);
  await page.locator('[data-compare=b]').selectOption({index:2});assert.equal(await page.locator('[data-compare-output] article').count(),2);
@@ -114,17 +114,20 @@ try {
  await page.goto(base+'lighting-planning/');
  assert.equal(await page.locator('.rd-space-services article').count(),3);
  report.interactions.push('project guidance library and service links');
- for(const path of ["material-wood/","material-glass/","material-flooring/","material-paint/","material-ceiling/","material-wallcovering/","compare-flooring/","compare-walls/","compare-partitions/","style-modern/","style-classic/","style-neoclassic/"]) await verify(path,390,900);
- for(const slug of ["style-contemporary","style-minimalist","style-modern-arabic","material-parquet","material-vinyl","material-cement-board","material-foam-fiber","material-carved-wood","material-sandwich-panel","compare-mirrors","compare-paint-sheen","compare-shades"]){await verify(slug+'/',390,900,true);await verify(slug+'/',1440,900);assert.ok(await page.locator('.rd-space-services article').count()>=1);}
+ for(const path of ["material-wood/","material-glass/","material-flooring/","material-paint/","material-ceiling/","material-wallcovering/","compare-flooring/","compare-walls/","compare-partitions/"]) await verify(path,390,900);
+ for(const slug of ["material-parquet","material-vinyl","material-cement-board","material-foam-fiber","material-carved-wood","material-sandwich-panel","compare-mirrors","compare-paint-sheen","compare-shades"]){await verify(slug+'/',390,900,true);await verify(slug+'/',1440,900);assert.ok(await page.locator('.rd-space-services article').count()>=1);}
  await verify('material-library/',1440,900,true);
- await verify('design-styles/',1440,900,true);
+
 
 
  await page.goto(base+'material-library/');
  assert.equal(await page.locator('#material-guides .rd-space-card').count(),12);
  assert.equal(await page.locator('#material-comparisons .rd-space-card').count(),8);
- await page.goto(base+'design-styles/');
- assert.equal(await page.locator('.rd-encyclopedia .rd-space-card').count(),6);
+ await page.goto(base+'gallery/');
+ assert.equal(await page.locator('[data-gallery-style]').count(),6);
+ await page.locator('#gallery-styles>details>summary').click();
+ await page.locator('[data-gallery-style="style-modern"]>summary').click();
+ assert.equal(await page.locator('[data-gallery-style="style-modern"] img').count(),1);
  report.interactions.push('material library and property guides');
  await page.goto(base+'services/');
  assert.equal(await page.locator('[data-merged-context]').count(),32);

@@ -35,5 +35,12 @@
   "/restaurant-decor/": "/services/",
   "/bedroom-solutions/": "/services/",
   "/tv-wall-solutions/": "/services/",
-  "/renovation-solutions/": "/services/"
+  "/renovation-solutions/": "/services/",
+  "/design-styles/": "/gallery/",
+  "/style-modern/": "/gallery/",
+  "/style-classic/": "/gallery/",
+  "/style-neoclassic/": "/gallery/",
+  "/style-contemporary/": "/gallery/",
+  "/style-minimalist/": "/gallery/",
+  "/style-modern-arabic/": "/gallery/"
 }
