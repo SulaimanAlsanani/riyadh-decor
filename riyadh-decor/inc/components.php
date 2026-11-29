@@ -149,7 +149,7 @@ function rd_image_gallery($keys, $specialty = '') {
     <div class="rd-photo-grid" data-gallery>
         <?php foreach ($keys as $key): ?>
             <figure class="rd-photo rd-photo-v33" id="<?php echo esc_attr('design-' . sanitize_title($key)); ?>" data-design-tags="<?php echo esc_attr(wp_json_encode(rd_design_tags_v33($media[$key]),JSON_UNESCAPED_UNICODE)); ?>">
-                <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image data-caption="<?php echo esc_attr($media[$key]); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true"><?php rd_icon('zoom'); ?></span></a>
+                <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image aria-label="<?php echo esc_attr('تكبير الصورة: ' . $media[$key]); ?>" data-caption="<?php echo esc_attr($media[$key]); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true"><?php rd_icon('zoom'); ?></span></a>
                 <figcaption>
                     <div class="rd-photo-caption"><?php echo esc_html($media[$key]); ?></div><div class="rd-design-tags-v33"><?php foreach(array_unique(array_merge(...array_values(rd_design_tags_v33($media[$key])))) as $tag): ?><span><?php echo esc_html($tag); ?></span><?php endforeach; ?></div><small class="rd-design-reference">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
                     <div class="rd-photo-actions">
