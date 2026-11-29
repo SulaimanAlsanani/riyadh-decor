@@ -139,19 +139,13 @@ try {
  assert.equal(await page.locator('#quick-quote').count(),1);
  assert.equal(await page.locator('.rd-home-v20').count(),1);
  assert.equal(await page.locator('.rd-home-v31').count(),1);
- assert.equal(await page.locator('.rd-style-grid-v31>a').count(),3);
- assert.equal(await page.locator('.rd-tool-grid-v31>a').count(),4);
- assert.equal(await page.locator('.rd-discovery-grid>a').count(),3);
- assert.equal(await page.locator('.rd-home-knowledge .rd-article-card').count(),3);
- await page.locator('.rd-explore-nav summary').click();
- assert.equal(await page.locator('.rd-explore-nav .rd-explore-tray a:visible').count(),6);
- await page.keyboard.press('Escape');
- assert.equal(await page.locator('.rd-explore-nav').getAttribute('open'),null);
- report.interactions.push('grouped content navigation and home discovery');
+ assert.equal(await page.locator('.rd-explore-nav,.rd-knowledge-nav,.rd-discovery-grid,.rd-home-knowledge,.rd-home-tools-v31').count(),0);
+ assert.equal(await page.locator('.rd-navigation>a').count(),4);
+ report.interactions.push('RC10 simplified navigation and homepage');
  assert.equal(await page.locator('.rd-visual-categories a').count(),4);
  assert.equal(await page.locator('.rd-visual-categories img').count(),4);
- assert.equal(await page.locator('.rd-material-story img').count(),3);
- assert.equal(await page.locator('.rd-room-photos img').count(),2);
+
+
  await page.evaluate(async()=>{for(const img of document.images) if(img.getAttribute('src')) img.loading='eager';await document.fonts.ready;});
  await page.waitForFunction(()=>[...document.images].filter(i=>i.getAttribute('src')).every(i=>i.complete&&i.naturalWidth>0),{},{timeout:30000});
  await page.evaluate(async()=>{await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});

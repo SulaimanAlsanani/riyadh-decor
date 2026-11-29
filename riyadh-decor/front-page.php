@@ -22,7 +22,7 @@ $services = rd_services();
     <div class="rd-jump"><div class="rd-shell">
         <a href="#services">الخدمات</a>
         <a href="#design-gallery">معرض التصاميم</a>
-        <a href="#spaces">حسب المساحة</a><a href="#steps">خطوات المشروع</a>
+        <a href="#steps">خطوات المشروع</a>
         <a href="#request">طلب عرض سعر</a>
     </div></div>
 
@@ -76,41 +76,6 @@ $services = rd_services();
         <div class="rd-home-banner-content"><span class="rd-kicker">جمال يجمع العائلة</span><h2 id="rd-home-banner-title">جدار تلفزيون يمنح صالتك حضورًا مميزًا</h2><p>تناغم الخامات والألوان والتفاصيل يحوّل جدار التلفزيون إلى نقطة محورية في المكان.</p><a class="rd-button rd-button-solid" href="<?php echo esc_url(add_query_arg('service','tv-walls',rd_url('contact'))); ?>">ابدأ بطلب عرض سعر</a> <a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery/tv-walls')); ?>">استكشف الخلفيات</a></div>
     </section>
 
-    <section class="rd-shell rd-section rd-home-spaces" id="spaces">
-        <?php rd_heading('جمال يبدأ من تفاصيل كل غرفة','من المجلس إلى غرفة النوم، اكتشف حلولًا تنسجم مع وظيفة المكان وأسلوب حياتك.',rd_url('spaces'),'جميع المساحات والأدلة'); rd_space_cards(array_slice(rd_room_catalog(),0,6,true)); ?>
-        <div class="rd-related"><?php foreach(array_diff_key(rd_space_content(),array_slice(rd_room_catalog(),0,6,true)) as $key=>$item): ?><a href="<?php echo esc_url(rd_url($key)); ?>"><?php echo esc_html($item['title']); ?></a><?php endforeach; ?></div>
-    </section>
-    <section class="rd-shell rd-room-banner" aria-labelledby="rd-room-title">
-        <div class="rd-room-photos"><?php rd_image($services['bedrooms']['image'], ['alt'=>'']); ?><?php rd_image($services['mirrors']['image'], ['alt'=>'']); ?></div>
-        <div class="rd-room-copy"><span class="rd-gallery-kicker">غرف النوم · المرايا والخلفيات</span><h2 id="rd-room-title">غرفتك… مساحة للراحة والأناقة</h2><p>خلفيات سرير ومرايا حسب المقاس، بتفاصيل تمنح غرفتك انسجامًا وطابعًا شخصيًا.</p><div class="rd-actions"><a class="rd-button rd-button-green" href="<?php echo esc_url(rd_url('gallery/bedrooms')); ?>">خلفيات السرير</a><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('gallery/mirrors')); ?>">المرايا</a></div></div>
-    </section>
-    <section class="rd-shell rd-section rd-property-promo">
-        <?php rd_heading('لكل عقار احتياجاته… ولكل مشروع حلوله','سواء كنت تجهز عقارًا جديدًا أو تجدد مساحتك الحالية، اكتشف ما يناسب طبيعة الاستخدام.',rd_url('property-types'),'جميع أدلة العقارات'); rd_space_cards(array_slice(array_filter(rd_library_content(),static fn($item)=>$item['parent']==='property-types'),0,4,true)); ?>
-    </section>
-    <section class="rd-shell rd-section rd-material-stories" aria-labelledby="rd-material-title">
-        <div class="rd-section-head"><div><span class="rd-gallery-kicker">تفاصيل معمارية</span><h2 id="rd-material-title">الخامات التي تمنح المكان شخصيته</h2></div></div>
-        <div class="rd-material-grid">
-        <?php foreach (['wood-partitions'=>'دفء الخشب وتوازن المساحات','flooring'=>'أرضيات تكمل هوية المكان','shades-and-screens'=>'راحة المساحات الخارجية'] as $slug => $headline): ?>
-            <article class="rd-material-story">
-                <?php rd_image($services[$slug]['image'], ['alt'=>'']); ?>
-                <div><span class="rd-gallery-kicker"><?php echo esc_html($services[$slug]['short']); ?></span><h3><?php echo esc_html($headline); ?></h3><a class="rd-text-link" href="<?php echo esc_url(rd_url('material-library')); ?>">استكشف مكتبة الخامات <span aria-hidden="true">←</span></a></div>
-            </article>
-        <?php endforeach; ?>
-        </div>
-    </section>
-    <section class="rd-shell rd-section rd-home-styles-v31" id="design-styles-home">
-        <?php rd_heading('اختر أسلوبًا يشبهك','اكتشف أنماطًا تجمع الأناقة والانسجام مع أثاثك ومساحتك.',rd_url('design-styles'),'جميع الأنماط'); ?>
-        <div class="rd-style-grid-v31"><?php foreach(['style-contemporary','style-minimalist','style-modern-arabic'] as $key): $item=rd_library_content()[$key]; ?><a href="<?php echo esc_url(rd_url($key)); ?>"><?php rd_image($item['image'],['alt'=>'']); ?><div><h3><?php echo esc_html($item['title']); ?></h3><span>استكشف النمط ←</span></div></a><?php endforeach; ?></div>
-    </section>
-    <section class="rd-shell rd-section rd-home-discovery" id="discover">
-        <?php rd_heading('رؤية أوضح قبل أن تبدأ','استكشف الحلول والأدلة التي تساعدك في اختيار التفاصيل المناسبة لمشروعك.',rd_url('solutions'),'جميع الحلول'); ?>
-        <div class="rd-discovery-grid"><?php foreach(['design-styles','material-library','project-combinations'] as $key): $item=rd_space_content()[$key]; ?><a href="<?php echo esc_url(rd_url($key)); ?>"><?php rd_image($item['image'],['alt'=>'']); ?><div><h3><?php echo esc_html($item['title']); ?></h3><p><?php echo esc_html($item['intro']); ?></p></div></a><?php endforeach; ?></div>
-        <div class="rd-discovery-links"><a href="<?php echo esc_url(rd_url('home-renovation')); ?>">تجديد المنازل ←</a><a href="<?php echo esc_url(rd_url('outdoor-decor')); ?>">الأعمال الخارجية ←</a><a href="<?php echo esc_url(rd_url('project-guides')); ?>">أدلة تجهيز المشاريع ←</a></div>
-    </section>
-    <section class="rd-shell rd-home-tools-v31" aria-labelledby="rd-tools-title">
-        <div><span class="rd-kicker">أدوات تخطيط المشروع</span><h2 id="rd-tools-title">خطط بذكاء… واختر بثقة</h2><p>أدوات عملية لتحديد المقاسات ومقارنة الخامات وتجميع أفكارك قبل طلب العرض.</p></div>
-        <div class="rd-tool-grid-v31"><?php foreach(['estimate'=>['01','حاسبة المقاسات','احسب المساحة والكمية التقريبية'],'material-compare'=>['02','مقارنة الخامات','راجع الخيارات قبل الاعتماد'],'service-finder'=>['03','اختيار الخدمة','اكتشف ما يلائم مساحتك'],'favorites'=>['04','تصاميمك المفضلة','اجمع أفكارك في قائمة واحدة']] as $key=>$tool): ?><a href="<?php echo esc_url(rd_url($key)); ?>"><span aria-hidden="true"><?php echo esc_html($tool[0]); ?></span><strong><?php echo esc_html($tool[1]); ?></strong><small><?php echo esc_html($tool[2]); ?> ←</small></a><?php endforeach; ?></div>
-    </section>
     <section class="rd-shell rd-section rd-home-steps" id="steps">
         <?php rd_heading('رحلة مشروعك، خطوة بخطوة', 'من معاينة التفاصيل إلى مراجعة التشطيب، تعرّف على خطوات تحديد نطاق مشروعك.', rd_url('project-planning'), 'دليل تجهيز المشروع'); ?>
         <ol class="rd-steps">
@@ -118,10 +83,9 @@ $services = rd_services();
             <li><h3>راجع المقاسات والخامات</h3><p>تُراجع حالة الأسطح وتُقارن العينات وتفاصيل التشطيب.</p></li>
             <li><h3>اعتمد نطاق التنفيذ</h3><p>وضّح بنود العرض، وما يدخل في التجهيز والتركيب، والمدة المتوقعة.</p></li>
             <li><h3>راجع التشطيب عند التسليم</h3><p>عاين الأعمال حسب المواصفات المتفق عليها وسجّل الملاحظات.</p></li>
-        </ol><div class="rd-actions rd-planning-links"><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('solutions')); ?>">حلول الديكور حسب احتياجك</a><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('project-guides')); ?>">أدلة تجهيز المشاريع</a><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('service-finder')); ?>">ساعدني في اختيار الخدمة</a><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('estimate')); ?>">جهّز المقاسات</a><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('faq')); ?>">الأسئلة الشائعة</a></div>
+        </ol>
     </section>
 
-    <section class="rd-shell rd-section rd-home-knowledge" aria-labelledby="rd-home-knowledge-title"><div class="rd-section-head"><div><span class="rd-gallery-kicker">مركز المعرفة</span><h2 id="rd-home-knowledge-title">معرفة تُعينك على الاختيار</h2><p>مقالات وأدلة عملية تساعدك على فهم الخامات والتشطيبات قبل اتخاذ القرار.</p></div><a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('guides')); ?>">جميع المقالات</a></div><div class="rd-cards"><?php rd_guide_cards(rd_guides(3)); ?></div></section>
     <section class="rd-shell rd-section rd-request-section rd-home-request" id="request">
         <div>
             <span class="rd-gallery-kicker">خطوتك الأولى</span><h2>مساحتك القادمة تبدأ بفكرة</h2>
