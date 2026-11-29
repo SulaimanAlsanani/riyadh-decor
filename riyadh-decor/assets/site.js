@@ -186,8 +186,8 @@ if (typeof HTMLDialogElement !== 'undefined') {
     const lightbox = document.createElement('dialog');
     lightbox.className = 'rd-dialog';
     lightbox.setAttribute('aria-label', 'عارض صور المعرض');
-    lightbox.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
-        '<div class="rd-dialog-thumbs" aria-label="صور المعرض"></div><div class="rd-dialog-controls"><button class="rd-button rd-button-light" type="button" data-prev>السابق</button>' +
+    lightbox.innerHTML = '<figure><img alt=""><figcaption aria-live="polite" aria-atomic="true"></figcaption></figure>' +
+        '<div class="rd-dialog-thumbs" role="group" aria-label="صور المعرض"></div><div class="rd-dialog-controls"><button class="rd-button rd-button-light" type="button" data-prev>السابق</button>' +
         '<button class="rd-button rd-button-light" type="button" data-close>إغلاق</button>' +
         '<button class="rd-button rd-button-light" type="button" data-next>التالي</button><button class="rd-button rd-button-light" type="button" data-zoom aria-pressed="false">تكبير</button></div><div class="rd-dialog-similar" data-similar></div>';
     document.body.append(lightbox);
@@ -200,8 +200,11 @@ if (typeof HTMLDialogElement !== 'undefined') {
     let source;
 
     const show = (index) => {
+        if (!items.length) return;
         current = (index + items.length) % items.length;
+        image.decoding = 'async';
         image.src = items[current].href;
+        for (const button of lightbox.querySelectorAll('[data-prev],[data-next]')) button.disabled = items.length < 2;
         lightbox.classList.remove('rd-dialog-zoomed');lightbox.querySelector('[data-zoom]').setAttribute('aria-pressed','false');
         const similar=lightbox.querySelector('[data-similar]');similar.replaceChildren();let tags={};try{tags=JSON.parse(items[current].closest('.rd-photo').dataset.designTags||'{}');}catch{}const candidates=items.map((item,i)=>{let other={};try{other=JSON.parse(item.closest('.rd-photo').dataset.designTags||'{}');}catch{}return {i,score:Object.keys(tags).reduce((n,k)=>n+(tags[k]||[]).filter(t=>(other[k]||[]).includes(t)).length,0)};}).filter(x=>x.i!==current&&x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);if(candidates.length){const label=document.createElement('strong');label.textContent='تصاميم مشابهة حسب الوصف';similar.append(label);for(const x of candidates){const button=document.createElement('button');button.type='button';button.textContent=items[x.i].dataset.caption;button.addEventListener('click',()=>show(x.i));similar.append(button);}}
         image.alt = items[current].dataset.caption;
@@ -212,11 +215,11 @@ if (typeof HTMLDialogElement !== 'undefined') {
     for (const gallery of document.querySelectorAll('[data-gallery]')) {
         gallery.addEventListener('click', (event) => {
             const link = event.target.closest('[data-gallery-image]');
-            if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             source = link;
             items = Array.from(gallery.querySelectorAll('[data-gallery-image]')).filter(item=>!item.closest('.rd-photo')?.hidden);
-            thumbs.replaceChildren(...items.map((item,index)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',item.dataset.caption);const thumb=document.createElement('img');thumb.src=item.querySelector('img').currentSrc || item.href;thumb.loading='lazy';thumb.decoding='async';thumb.alt='';b.append(thumb);b.addEventListener('click',()=>show(index));return b;}));
+            thumbs.replaceChildren(...items.map((item,index)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',item.dataset.caption);const thumb=document.createElement('img');thumb.src=item.querySelector('img').currentSrc || item.href;thumb.loading='lazy';thumb.decoding='async';thumb.width=48;thumb.height=48;thumb.alt='';b.append(thumb);b.addEventListener('click',()=>show(index));return b;}));
             show(items.indexOf(link));
             lightbox.showModal();
             close.focus();
@@ -227,6 +230,9 @@ if (typeof HTMLDialogElement !== 'undefined') {
     lightbox.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
     lightbox.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
     lightbox.addEventListener('keydown', (event) => {
+        if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault(); show(event.key === 'Home' ? 0 : items.length - 1); return;
+        }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
             show(current + (event.key === 'ArrowLeft' ? 1 : -1));
@@ -235,7 +241,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
     lightbox.addEventListener('click', (event) => {
         if (event.target === lightbox) lightbox.close();
     });
-    lightbox.addEventListener('close', () => source?.focus());
+    lightbox.addEventListener('close', () => { image.removeAttribute('src'); thumbs.replaceChildren(); lightbox.querySelector('[data-similar]').replaceChildren(); items = []; if(source?.isConnected) source.focus(); });
 }
 
 for (const container of document.querySelectorAll('[data-film]')) {

@@ -388,6 +388,18 @@ try {
  }
  await page.setViewportSize({width:1024,height:900});await page.goto(base);await page.locator('.rd-navigation>a').first().focus();await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>document.activeElement===document.querySelector('.rd-menu-toggle'));
  report.interactions.push('RC10.9 compact footer, responsive steps, focus and navigation resize');
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'gallery/tv-walls/');
+ const firstGalleryLink=page.locator('[data-gallery-image]').first();await firstGalleryLink.click();
+ const dialog109=page.locator('.rd-dialog');await dialog109.waitFor({state:'visible'});
+ const thumbCount109=await dialog109.locator('.rd-dialog-thumbs button').count();assert.ok(thumbCount109>0);
+ assert.equal(await dialog109.locator('figcaption').getAttribute('aria-live'),'polite');
+ await dialog109.press('End');assert.equal(await dialog109.locator('.rd-dialog-thumbs button').last().getAttribute('aria-pressed'),'true');
+ await dialog109.press('Home');assert.equal(await dialog109.locator('.rd-dialog-thumbs button').first().getAttribute('aria-pressed'),'true');
+ assert.ok(await dialog109.locator('.rd-dialog-controls button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)));
+ await dialog109.locator('[data-close]').click();assert.equal(await dialog109.locator('.rd-dialog-thumbs button').count(),0);
+ assert.equal(await firstGalleryLink.evaluate(e=>document.activeElement===e),true);
+ report.interactions.push('RC10.9 accessible gallery status, keyboard boundaries and resource cleanup');
+
 
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}

@@ -32,7 +32,7 @@ $services = rd_services();
             <?php foreach (rd_service_groups() as $group => [$label, $slugs]): ?>
                 <?php $cover = ['decor'=>'bedrooms','wood-glass'=>'wood-partitions','finishing'=>'flooring','outdoor'=>'shades-and-screens'][$group] ?? $slugs[0]; ?>
                 <a href="<?php echo esc_url(add_query_arg('group', $group, rd_url('services'))); ?>">
-                    <?php rd_image($services[$cover]['image'], ['alt'=>'']); ?>
+                    <?php rd_image($services[$cover]['image'], ['alt'=>'', 'sizes'=>'(max-width: 780px) 45vw, 25vw']); ?>
                     <span class="rd-category-copy"><strong><?php echo esc_html($label); ?></strong><small><?php echo esc_html(number_format_i18n(count(array_intersect($slugs,array_keys($services))))); ?> خدمات <span aria-hidden="true">←</span></small></span>
                 </a>
             <?php endforeach; ?>
@@ -63,7 +63,7 @@ $services = rd_services();
                     $picture = $pictures[0] ?? $service['image'];
                     ?>
                     <a class="rd-gallery-tile" href="<?php echo esc_url(rd_url('gallery/' . $slug)); ?>">
-                        <?php rd_image($picture, ['alt' => '']); ?>
+                        <?php rd_image($picture, ['alt' => '', 'sizes'=>'(max-width: 780px) 48vw, 33vw']); ?>
                         <span><strong><?php echo esc_html($service['short']); ?></strong><small>استكشف التصاميم <span aria-hidden="true">←</span></small></span>
                     </a>
                 <?php endforeach; ?>
@@ -72,7 +72,7 @@ $services = rd_services();
     </section>
 
     <section class="rd-shell rd-home-banner rd-split-banner" aria-labelledby="rd-home-banner-title">
-        <?php rd_image($services['tv-walls']['image']); ?>
+        <?php rd_image($services['tv-walls']['image'], ['sizes'=>'(max-width: 780px) 95vw, 50vw']); ?>
         <div class="rd-home-banner-content"><span class="rd-kicker">جمال يجمع العائلة</span><h2 id="rd-home-banner-title">جدار تلفزيون يمنح صالتك حضورًا مميزًا</h2><p>تناغم الخامات والألوان والتفاصيل يحوّل جدار التلفزيون إلى نقطة محورية في المكان.</p><div class="rd-actions rd-banner-actions"><a class="rd-button rd-button-solid" href="<?php echo esc_url(add_query_arg('service','tv-walls',rd_url('contact'))); ?>">ابدأ بطلب عرض سعر</a> <a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery/tv-walls')); ?>">استكشف الخلفيات</a></div></div>
     </section>
 
