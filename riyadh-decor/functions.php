@@ -50,7 +50,12 @@ add_action('template_redirect', function () {
     $path = '/' . trim(get_page_uri(get_queried_object_id()), '/') . '/';
     $routes = rd_legacy_routes();
     if (!isset($routes[$path])) return;
-    wp_safe_redirect(home_url($routes[$path]), 301);
+    $destination = home_url($routes[$path]);
+    $anchors = ['/service-finder/'=>'service-finder','/estimate/'=>'estimate','/project-planning/'=>'project-planner'];
+    $query = wp_unslash($_SERVER['QUERY_STRING'] ?? '');
+    if ($query !== '') $destination .= '?' . $query;
+    if (isset($anchors[$path])) $destination .= '#' . $anchors[$path];
+    wp_safe_redirect($destination, 301);
     exit;
 }, 1);
 add_filter('wp_sitemaps_posts_query_args', function ($args, $type) {
@@ -69,7 +74,8 @@ function rd_url($path = '') {
     }
     static $cache = [], $index = null;
     $path=trim($path,'/');
-    $path=trim(rd_legacy_routes()['/'.$path.'/'] ?? $path, '/');
+    $legacy='/'.$path.'/';
+    $path=trim(rd_legacy_routes()[$legacy] ?? $path, '/');
     if ($index === null) {
         $index=[];
         foreach(get_pages(['post_status'=>'publish','number'=>0]) as $page) {
@@ -80,7 +86,7 @@ function rd_url($path = '') {
         $page=$index[$path]??null;
         $cache[$path]=$page?get_permalink($page):home_url('/'.$path.'/');
     }
-    return $cache[$path];
+    return $cache[$path] . (['/service-finder/'=>'#service-finder','/estimate/'=>'#estimate','/project-planning/'=>'#project-planner'][$legacy] ?? '');
 }
 
 function rd_logo_url() {

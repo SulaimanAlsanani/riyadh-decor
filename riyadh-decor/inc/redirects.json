@@ -42,5 +42,8 @@
   "/style-neoclassic/": "/gallery/",
   "/style-contemporary/": "/gallery/",
   "/style-minimalist/": "/gallery/",
-  "/style-modern-arabic/": "/gallery/"
+  "/style-modern-arabic/": "/gallery/",
+  "/service-finder/": "/services/",
+  "/estimate/": "/contact/",
+  "/project-planning/": "/contact/"
 }

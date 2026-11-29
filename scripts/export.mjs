@@ -111,10 +111,12 @@ for (const required of ['/services/', '/services/mirrors/', '/gallery/', '/conta
 for(const [from,to] of Object.entries(redirects)){
     if(from===to || redirects[to] || !routes.has(to)) throw new Error('Invalid redirect '+from);
     routes.delete(from); editorialPaths.delete(from); articlePaths.delete(from);
-    const dest=relative(from,to);
-    await save(filePath(from), `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${absolute(to)}"><meta http-equiv="refresh" content="0;url=${dest}"><title>انتقال إلى الصفحة المحدثة</title></head><body><main><h1>انتقال إلى الصفحة المحدثة</h1><a href="${dest}">متابعة</a></main></body></html>`);
+    const anchors={'/service-finder/':'#service-finder','/estimate/':'#estimate','/project-planning/':'#project-planner'};
+    const dest=relative(from,to)+(anchors[from]||'');
+    await save(filePath(from), `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><link rel="canonical" href="${absolute(to)}"><meta http-equiv="refresh" content="1;url=${dest}"><script src="${relative(from,'/legacy-redirect.js')}" defer></script><title>انتقال إلى الصفحة المحدثة</title></head><body><main><h1>انتقال إلى الصفحة المحدثة</h1><a href="${dest}">متابعة</a></main></body></html>`);
 }
 await save('/redirects.json',JSON.stringify(redirects,null,2));
+await save('/legacy-redirect.js', `const link=document.querySelector('main a');if(link){const url=new URL(link.href);url.search=location.search;if(location.hash)url.hash=location.hash;location.replace(url.href);}`);
 let routeNumber=0;
 for (const [path, source] of routes) {
     console.log(`Rendering ${++routeNumber}/${routes.size}: ${path}`);
@@ -124,7 +126,7 @@ for (const [path, source] of routes) {
     $('link[rel="https://api.w.org/"],link[rel="wlwmanifest"],link[rel="EditURI"],link[rel="shortlink"],link[rel="pingback"],link[rel="alternate"][type],link[rel="dns-prefetch"],a[href*="/feed/"],script#wp-emoji-settings,script#wp-emoji-settings + script,script#wp-emoji-loader,style#wp-emoji-styles-inline-css').remove();
     $('link[rel="alternate"][href*="/wp-json/"],script[src*="s.w.org"]').remove();
 
-    if (path === '/gallery/' || path === '/services/' || articlePaths.has(path) || (path.startsWith('/services/') && path !== '/services/') || $('#content .rd-space-content,#content .rd-library-content').length) {
+    if (path === '/contact/' || path === '/gallery/' || path === '/services/' || articlePaths.has(path) || (path.startsWith('/services/') && path !== '/services/') || $('#content .rd-space-content,#content .rd-library-content').length) {
         const title = $('#content h1').first().text().trim();
         const excerpt = $('meta[name="description"]').attr('content') || $('#content p').first().text().trim();
         articles.push({ path, title, excerpt, kind:articlePaths.has(path)?'article':path.startsWith('/services/')?'service':'guide', text: $('#content').text().replace(/\s+/g, ' ').trim() });

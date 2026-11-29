@@ -451,3 +451,7 @@ for(const form of document.querySelectorAll('.rd-quote-v37')){
  form.querySelector('[data-request-send]').addEventListener('click',e=>{if(e.currentTarget.hasAttribute('href'))rdConversionCountV37('whatsapp_open');});
  form.addEventListener('focusin',e=>{const step=e.target.closest('[data-quote-step]');if(step){form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="'+step.dataset.quoteStep+'"]').setAttribute('aria-current','step');}});
 }
+
+/* RC10.4: open optional tools on deep links without changing local draft storage. */
+function rdOpenUnifiedTool(){const id=location.hash.slice(1);if(!id)return;const target=document.getElementById(id);if(!target)return;for(let el=target;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;if(target.closest('.rd-unified-tool'))target.scrollIntoView({block:'start'});}
+rdOpenUnifiedTool();window.addEventListener('hashchange',rdOpenUnifiedTool);
