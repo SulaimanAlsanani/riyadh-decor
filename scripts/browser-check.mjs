@@ -125,7 +125,7 @@ try {
  assert.equal(await page.locator('[data-gallery-style="style-modern"] img').count(),1);
  report.interactions.push('material library and property guides');
  await page.goto(base+'services/');
- assert.equal(await page.locator('[data-merged-context]').count(),32);
+ assert.deepEqual((await page.locator('[data-merged-context]').evaluateAll(nodes=>nodes.map(n=>n.dataset.mergedContext))).sort(),["apartment-decor","apartment-renovation","bedroom-decor","bedroom-solutions","color-palette","courtyard-planning","decor-coordination","dining-room-decor","entrance-decor","hallway-decor","home-office-decor","home-renovation","light-and-color","living-room-decor","majlis-decor","material-library","office-decor","outdoor-decor","outdoor-privacy","palace-decor","privacy-solutions","project-combinations","renovation-solutions","rest-house-decor","restaurant-decor","retail-decor","rooftop-decor","staircase-decor","storage-solutions","tv-wall-solutions","villa-decor","villa-renovation","wall-solutions"],'merged context keys must match canonical content');
  report.interactions.push('space catalog and complementary links');
  await page.goto(base);
  assert.equal(await page.locator('.rd-split-banner img').count(),1);
