@@ -1027,3 +1027,6 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen and (max-width:359px){
 .rd-home-v32-flow :is(.rd-material-grid,.rd-style-grid-v31,.rd-discovery-grid,.rd-home-knowledge .rd-cards){grid-template-columns:minmax(0,1fr)}
 }
+
+/* RC10.4 unified optional quote tools */
+.rd-unified-tools{display:grid;gap:12px}.rd-unified-tool{border:1px solid #dce5dc;border-radius:12px;padding:12px;margin-block:12px;min-width:0;scroll-margin-top:100px}.rd-unified-tool>summary{cursor:pointer;font-weight:700;padding:8px;color:#103e38}.rd-unified-tool[open]>summary{margin-bottom:12px}.rd-unified-tool .rd-project-workspace-v36{max-width:none}.rd-unified-tool .rd-tool-panel{margin:0}.rd-unified-tool .rd-prose{max-width:none}

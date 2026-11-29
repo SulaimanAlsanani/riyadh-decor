@@ -1,6 +1,6 @@
 {
   "target": "https://sulaimanalsanani.github.io/riyadh-decor/",
-  "pages": 144,
+  "pages": 105,
   "articles": 64,
   "duplicateTitles": [],
   "duplicateDescriptions": [],
@@ -934,9 +934,9 @@
       "description": "خدمات الديكور والتشطيبات في الرياض، من المرايا وديكورات الجدران إلى الأرضيات والأسقف والمظلات.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/",
       "h1": "الخدمات",
-      "images": 49,
+      "images": 66,
       "missingAlt": 0,
-      "decorativeAlt": 49,
+      "decorativeAlt": 66,
       "types": [
         "BreadcrumbList"
       ]
@@ -986,61 +986,9 @@
       "description": "اتصل بديكورات الرياض أو جهّز طلب عرض سعر وأرسله عبر واتساب.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/contact/",
       "h1": "تواصل مع ديكورات الرياض",
-      "images": 0,
+      "images": 14,
       "missingAlt": 0,
-      "decorativeAlt": 0,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/project-planning/",
-      "title": "تجهيز المشروع – ديكورات الرياض",
-      "description": "دليل تجهيز مشروع الديكور: المقاسات والصور والخامات ونطاق العمل ومراجعة التسليم.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/project-planning/",
-      "h1": "تجهيز المشروع",
-      "images": 0,
-      "missingAlt": 0,
-      "decorativeAlt": 0,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/service-finder/",
-      "title": "اختيار الخدمة – ديكورات الرياض",
-      "description": "اختر خدمة الديكور المناسبة لمساحتك في الرياض وتصفح التصاميم.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/service-finder/",
-      "h1": "اختيار الخدمة",
-      "images": 16,
-      "missingAlt": 0,
-      "decorativeAlt": 16,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/estimate/",
-      "title": "تجهيز تقدير التكلفة – ديكورات الرياض",
-      "description": "جهز مقاسات مشروع الديكور في الرياض واطلب تقدير تكلفة حسب الخامة ونطاق العمل.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/estimate/",
-      "h1": "تجهيز تقدير التكلفة",
-      "images": 0,
-      "missingAlt": 0,
-      "decorativeAlt": 0,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/project-guides/",
-      "title": "أدلة تجهيز وتنفيذ المشاريع – ديكورات الرياض",
-      "description": "اثنا عشر دليلًا لتجهيز مشاريع الديكور في الرياض، من رفع المقاسات والميزانية والتعاقد إلى استلام التشطيبات والعناية بها.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/project-guides/",
-      "h1": "أدلة تجهيز وتنفيذ المشاريع",
-      "images": 15,
-      "missingAlt": 0,
-      "decorativeAlt": 15,
+      "decorativeAlt": 14,
       "types": [
         "BreadcrumbList"
       ]
@@ -1072,469 +1020,14 @@
       ]
     },
     {
-      "path": "/material-library/",
-      "title": "مكتبة الخامات – ديكورات الرياض",
-      "description": "مكتبة اثنتي عشرة خامة وثماني مقارنات للتشطيبات والديكور في الرياض، مع أدلة الاختيار والتركيب والعناية.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-library/",
-      "h1": "مكتبة الخامات",
-      "images": 27,
-      "missingAlt": 0,
-      "decorativeAlt": 26,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-wood/",
-      "title": "الأخشاب والألواح – ديكورات الرياض",
-      "description": "اختيار الأخشاب والألواح حسب الاستخدام والتشطيب وبيئة التركيب. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-wood/",
-      "h1": "الأخشاب والألواح",
-      "images": 8,
-      "missingAlt": 0,
-      "decorativeAlt": 7,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-glass/",
-      "title": "الزجاج والمرايا – ديكورات الرياض",
-      "description": "دليل الزجاج والمرايا من اختيار الانعكاس والخصوصية إلى تحديد متطلبات التثبيت. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-glass/",
-      "h1": "الزجاج والمرايا",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-flooring/",
-      "title": "خامات الأرضيات – ديكورات الرياض",
-      "description": "اختيار الأرضيات وفق الاستخدام والرطوبة واستواء السطح. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-flooring/",
-      "h1": "خامات الأرضيات",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-paint/",
-      "title": "الدهانات والتشطيبات اللونية – ديكورات الرياض",
-      "description": "مقارنة درجات اللون واللمعان وتجهيز الأسطح. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-paint/",
-      "h1": "الدهانات والتشطيبات اللونية",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-ceiling/",
-      "title": "ألواح الجبس والسمنت بورد – ديكورات الرياض",
-      "description": "اختيار ألواح الأسقف والكسوات وفق النظام وبيئة الاستخدام. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-ceiling/",
-      "h1": "ألواح الجبس والسمنت بورد",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-wallcovering/",
-      "title": "ورق الجدران والكسوات – ديكورات الرياض",
-      "description": "دليل تغطية الجدران ومقارنة النقوش والألواح وطرق العناية. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-wallcovering/",
-      "h1": "ورق الجدران والكسوات",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-flooring/",
-      "title": "مقارنة الباركيه والفينيل – ديكورات الرياض",
-      "description": "مقارنة عملية بين خيارات الأرضيات الخشبية والفينيل. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-flooring/",
-      "h1": "مقارنة الباركيه والفينيل",
-      "images": 5,
-      "missingAlt": 0,
-      "decorativeAlt": 4,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-walls/",
-      "title": "مقارنة الدهان وورق الجدران – ديكورات الرياض",
-      "description": "اختيار تشطيب الجدار بناءً على النقشة والسطح والصيانة. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-walls/",
-      "h1": "مقارنة الدهان وورق الجدران",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-partitions/",
-      "title": "مقارنة الفواصل الخشبية والزجاجية – ديكورات الرياض",
-      "description": "موازنة الخصوصية ومرور الضوء والتثبيت في الفواصل. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-partitions/",
-      "h1": "مقارنة الفواصل الخشبية والزجاجية",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/lighting-planning/",
-      "title": "تنسيق الإضاءة مع الديكور – ديكورات الرياض",
-      "description": "توزيع الإضاءة العامة وإضاءة التفاصيل قبل اعتماد تشطيبات السقف والجدران. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/lighting-planning/",
-      "h1": "تنسيق الإضاءة مع الديكور",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/wall-preparation/",
-      "title": "تجهيز الجدران قبل التشطيب – ديكورات الرياض",
-      "description": "خطوات مراجعة الأسطح قبل الدهانات وورق الجدران والكسوات. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/wall-preparation/",
-      "h1": "تجهيز الجدران قبل التشطيب",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/budget-planning/",
-      "title": "تخطيط ميزانية التشطيبات – ديكورات الرياض",
-      "description": "تنظيم بنود الميزانية دون افتراض أسعار غير معتمدة. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/budget-planning/",
-      "h1": "تخطيط ميزانية التشطيبات",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/handover-checklist/",
-      "title": "دليل استلام أعمال الديكور – ديكورات الرياض",
-      "description": "مراجعة التشطيبات والمقاسات والعينات قبل اعتماد التسليم. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/handover-checklist/",
-      "h1": "دليل استلام أعمال الديكور",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/maintenance-guide/",
-      "title": "العناية بالخامات بعد التركيب – ديكورات الرياض",
-      "description": "إرشادات اختيار طرق العناية المناسبة للتشطيبات الداخلية. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/maintenance-guide/",
-      "h1": "العناية بالخامات بعد التركيب",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/small-space-planning/",
-      "title": "أفكار للمساحات الصغيرة – ديكورات الرياض",
-      "description": "تنسيق الأثاث والتخزين والفواصل دون إعاقة الحركة. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/small-space-planning/",
-      "h1": "أفكار للمساحات الصغيرة",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-ceilings/",
-      "title": "مقارنة الجبس بورد والسمنت بورد – ديكورات الرياض",
-      "description": "مقارنة نظم الألواح وفق ظروف الاستخدام والتركيب. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-ceilings/",
-      "h1": "مقارنة الجبس بورد والسمنت بورد",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-wall-panels/",
-      "title": "مقارنة الكسوات الخشبية وبديل الشيبورد – ديكورات الرياض",
-      "description": "تحديد نوع الكسوة الفعلي قبل المفاضلة بين الخيارات. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-wall-panels/",
-      "h1": "مقارنة الكسوات الخشبية وبديل الشيبورد",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/contractor-selection/",
-      "title": "دليل اختيار مقاول التشطيبات – ديكورات الرياض",
-      "description": "مراجعة نطاق العمل والوثائق والعينات قبل التعاقد. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/contractor-selection/",
-      "h1": "دليل اختيار مقاول التشطيبات",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/quotation-review/",
-      "title": "دليل مقارنة عروض أسعار الديكور – ديكورات الرياض",
-      "description": "مقارنة العروض على أساس مواصفات ونطاق متطابقين. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/quotation-review/",
-      "h1": "دليل مقارنة عروض أسعار الديكور",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-parquet/",
-      "title": "الباركيه – ديكورات الرياض",
-      "description": "اختيار الباركيه وفق تركيب المنتج والاستخدام وطريقة التثبيت. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-parquet/",
-      "h1": "الباركيه",
-      "images": 5,
-      "missingAlt": 0,
-      "decorativeAlt": 4,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-vinyl/",
-      "title": "أرضيات الفينيل – ديكورات الرياض",
-      "description": "اختيار الفينيل وفق تركيب المنتج وطبقة الاستخدام وحالة السطح. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-vinyl/",
-      "h1": "أرضيات الفينيل",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-cement-board/",
-      "title": "السمنت بورد – ديكورات الرياض",
-      "description": "مراجعة ألواح السمنت بورد ضمن نظام الكسوة أو السقف المعتمد. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-cement-board/",
-      "h1": "السمنت بورد",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-foam-fiber/",
-      "title": "الفوم والفايبر – ديكورات الرياض",
-      "description": "اختيار قطاعات الزخارف والنعلات وفق المادة والسطح. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-foam-fiber/",
-      "h1": "الفوم والفايبر",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-carved-wood/",
-      "title": "الأخشاب المحفورة – ديكورات الرياض",
-      "description": "مراجعة النقوش الخشبية ومادة اللوح والتشطيب. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-carved-wood/",
-      "h1": "الأخشاب المحفورة",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/material-sandwich-panel/",
-      "title": "الساندوتش بنل – ديكورات الرياض",
-      "description": "مراجعة الألواح المركبة والعزل ضمن نظام الملاحق المعتمد. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/material-sandwich-panel/",
-      "h1": "الساندوتش بنل",
-      "images": 6,
-      "missingAlt": 0,
-      "decorativeAlt": 5,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-mirrors/",
-      "title": "مقارنة المرايا العادية والمعتّقة – ديكورات الرياض",
-      "description": "مقارنة وضوح الانعكاس والأثر الزخرفي للمرايا. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-mirrors/",
-      "h1": "مقارنة المرايا العادية والمعتّقة",
-      "images": 5,
-      "missingAlt": 0,
-      "decorativeAlt": 4,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-paint-sheen/",
-      "title": "مقارنة الدهان المطفي واللامع – ديكورات الرياض",
-      "description": "مقارنة انعكاس الضوء ومظهر السطح وخصائص التنظيف. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-paint-sheen/",
-      "h1": "مقارنة الدهان المطفي واللامع",
-      "images": 5,
-      "missingAlt": 0,
-      "decorativeAlt": 4,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/compare-shades/",
-      "title": "مقارنة المظلات الثابتة والمتحركة – ديكورات الرياض",
-      "description": "مقارنة خيارات التظليل بحسب الاستخدام والموقع. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/compare-shades/",
-      "h1": "مقارنة المظلات الثابتة والمتحركة",
-      "images": 5,
-      "missingAlt": 0,
-      "decorativeAlt": 4,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/measurement-planning/",
-      "title": "دليل رفع المقاسات – ديكورات الرياض",
-      "description": "تجهيز قياسات أولية واضحة للجدران والأرضيات قبل طلب التقدير. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/measurement-planning/",
-      "h1": "دليل رفع المقاسات",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/renovation-sequence/",
-      "title": "ترتيب مراحل الترميم والتجديد – ديكورات الرياض",
-      "description": "تنظيم التجديد بحسب حالة الموقع والأعمال المخفية والتشطيبات النهائية. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/renovation-sequence/",
-      "h1": "ترتيب مراحل الترميم والتجديد",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/contract-scope/",
-      "title": "تحديد نطاق التعاقد – ديكورات الرياض",
-      "description": "إعداد قائمة مكتوبة بالمواصفات والمسؤوليات والتغييرات قبل الاتفاق. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/contract-scope/",
-      "h1": "تحديد نطاق التعاقد",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/sample-approval/",
-      "title": "اعتماد عينات الخامات – ديكورات الرياض",
-      "description": "مراجعة العينات الفعلية قبل التوريد والتركيب. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/sample-approval/",
-      "h1": "اعتماد عينات الخامات",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/site-readiness/",
-      "title": "جاهزية الموقع قبل التركيب – ديكورات الرياض",
-      "description": "تنسيق تجهيز الموقع واستكمال الأعمال اللازمة قبل بدء التشطيب. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/site-readiness/",
-      "h1": "جاهزية الموقع قبل التركيب",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/aftercare-planning/",
-      "title": "خطة العناية والصيانة الدورية – ديكورات الرياض",
-      "description": "تنظيم مراجعة التشطيبات بعد الاستلام حسب خصائص كل منتج. دليل ديكورات الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/aftercare-planning/",
-      "h1": "خطة العناية والصيانة الدورية",
-      "images": 7,
-      "missingAlt": 0,
-      "decorativeAlt": 6,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
       "path": "/services/mirrors/",
       "title": "تفصيل وتركيب المرايا العادية والمعتّقة في الرياض – ديكورات الرياض",
       "description": "تفصيل وتركيب المرايا العادية والمعتّقة في الرياض: مرايا صافية ومعتّقة؛ تقسيمات هندسية وأشكال عضوية؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/mirrors/",
       "h1": "تفصيل عادي ومعتّقة",
-      "images": 20,
+      "images": 21,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 10,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1613,9 +1106,9 @@
       "description": "تركيب إطارات الفوم ونعلات الفايبر في الرياض: إطارات طولية وهندسية ونعلات؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/foam-trim/",
       "h1": "إطارات فوم وتركيب نعلات الفايبر",
-      "images": 17,
+      "images": 18,
       "missingAlt": 0,
-      "decorativeAlt": 7,
+      "decorativeAlt": 8,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1640,9 +1133,9 @@
       "description": "تركيب بارتشن وفواصل خشبية في الرياض: شرائح مفتوحة وفواصل أكثر حجبًا؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/wood-partitions/",
       "h1": "تركيب فواصل خشبية (بارتشن)",
-      "images": 19,
+      "images": 21,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 11,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1667,9 +1160,9 @@
       "description": "تركيب جبس بورد وسمنت بورد وأسقف مستعارة في الرياض: أسقف مستوية ومستويات وتكوينات إنارة؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/suspended-ceilings/",
       "h1": "تركيب جبس بورد وسمنت بورد وأسقف مستعارة",
-      "images": 22,
+      "images": 25,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 12,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1721,9 +1214,9 @@
       "description": "توريد وتركيب الخشب المحفور في الرياض: ألواح محفورة ونقوش وتكوينات جدارية؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/carved-wood/",
       "h1": "توريد وتركيب الخشب المحفور",
-      "images": 18,
+      "images": 20,
       "missingAlt": 0,
-      "decorativeAlt": 8,
+      "decorativeAlt": 10,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1748,9 +1241,9 @@
       "description": "توريد وتركيب الزجاج السكريت في الرياض: فواصل وأبواب وتطبيقات زجاجية بحسب الموقع؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/tempered-glass/",
       "h1": "توريد وتركيب الزجاج السكريت",
-      "images": 17,
+      "images": 18,
       "missingAlt": 0,
-      "decorativeAlt": 8,
+      "decorativeAlt": 9,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1775,9 +1268,9 @@
       "description": "تركيب باركيه وأرضيات فينيل في الرياض: باركيه وفينيل بتكوينات وألوان مختلفة؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/flooring/",
       "h1": "توريد وتركيب باركيه وأرضيات فينيل",
-      "images": 16,
+      "images": 20,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 13,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1829,9 +1322,9 @@
       "description": "ساندوتش بنل وملاحق الأسطح في الرياض: أنظمة ألواح وملاحق زجاجية ضمن النطاق؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/rooftop-annexes/",
       "h1": "توريد وتركيب ساندوتش بانل وملاحق سطح زجاجية",
-      "images": 24,
+      "images": 25,
       "missingAlt": 0,
-      "decorativeAlt": 7,
+      "decorativeAlt": 8,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1856,9 +1349,9 @@
       "description": "توريد وتركيب السواتر والمظلات في الرياض: مظلات وسواتر بتكوينات مختلفة؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/shades-and-screens/",
       "h1": "توريد وتركيب سواتر ومظلات",
-      "images": 25,
+      "images": 26,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 10,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1883,9 +1376,9 @@
       "description": "تركيب وطباعة ورق الجدران في الرياض: ورق جدران ونقوش وطبعات بحسب الاختيار؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/wallpaper/",
       "h1": "توريد وتركيب ورق جدران وطباعة ثلاثية الأبعاد",
-      "images": 21,
+      "images": 22,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 10,
       "types": [
         "BreadcrumbList",
         "Service"
@@ -1937,9 +1430,9 @@
       "description": "دهانات داخلية وخارجية في الرياض: دهانات داخلية وخارجية ودرجات لمعان؛ راجع الخامات والمقاسات وخيارات التنفيذ واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/painting/",
       "h1": "دهانات داخلية وخارجية وإيبوكسي",
-      "images": 20,
+      "images": 23,
       "missingAlt": 0,
-      "decorativeAlt": 9,
+      "decorativeAlt": 12,
       "types": [
         "BreadcrumbList",
         "Service"

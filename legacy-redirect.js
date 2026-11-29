@@ -1,0 +1,1 @@
+const link=document.querySelector('main a');if(link){const url=new URL(link.href);url.search=location.search;if(location.hash)url.hash=location.hash;location.replace(url.href);}
