@@ -251,8 +251,8 @@ summary { cursor:pointer; }
     .rd-featured-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
     .rd-service-filters { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:12px; }
     .rd-service-search { width:100%; }
-    .rd-service-groups { flex-wrap:nowrap; overflow-x:auto; padding-block:3px 6px; scrollbar-width:thin; }
-    .rd-service-groups button { flex:0 0 auto; white-space:nowrap; }
+    .rd-service-groups { flex-wrap:wrap; overflow:visible; padding-block:3px 6px; }
+    .rd-service-groups button { flex:0 1 auto; min-inline-size:0; max-inline-size:100%; white-space:normal; overflow-wrap:anywhere; }
     .rd-gallery-tile { min-height:220px; }
 }
 @media(max-width:510px) {
@@ -1063,4 +1063,13 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen and (max-width:359px){
 .rd-home-v32-flow #services .rd-card-body{padding:7px}
 .rd-home-v32-flow #services .rd-card-actions>a{padding-inline:3px;min-height:44px}
+}
+
+/* RC10.8: keep focused controls clear of the fixed mobile navigation. */
+@media screen and (max-width:780px){
+ html{scroll-padding-block-end:calc(var(--rd-mobile-dock) + 72px)}
+ [data-request] :is(input,select,textarea,button,summary):focus{scroll-margin-block:16px}
+}
+@media screen{
+ .rd-service-groups button:focus-visible,.rd-quote-optional-rc107>summary:focus-visible{outline:3px solid #086e64;outline-offset:2px}
 }

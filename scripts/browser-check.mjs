@@ -327,10 +327,20 @@ try {
      checks.push({selector,...geometry});
    }
    const form=page.locator('#request [data-request]');
+   // The baseline focused an offscreen input from the footer; isolate obstruction from scroll behavior.
+   await form.locator('[name=customer]').scrollIntoViewIfNeeded();
    await form.locator('[name=customer]').focus();
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const focused=await form.locator('[name=customer]').evaluate(el=>{const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return {visible:y>=0&&y<innerHeight,unobstructed:hit===el||el.contains(hit),hit:hit?.className||hit?.tagName||null};});
    await page.screenshot({path:'qa-report/rc1071-form-'+width+'.png'});
+   const filterControls=groups.locator('button');
+   for(const button of await filterControls.all()){
+     await button.click();
+     assert.equal(await button.getAttribute('aria-pressed'),'true','Selected filter state '+width);
+     assert.equal(await groups.locator('button[aria-pressed=true]').count(),1,'Unique selected filter '+width);
+   }
+   await groups.locator('[data-service-group=all]').click();
+   assert.equal(await groups.locator('[data-service-group=all]').getAttribute('aria-pressed'),'true');
    report.mobileVisual.push({width,hero,filters,checks,focused});
  }
  console.log('RC1071_MOBILE_DIAGNOSTICS '+JSON.stringify(report.mobileVisual));
