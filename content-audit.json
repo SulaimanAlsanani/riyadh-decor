@@ -1,9 +1,9 @@
 {
-  "editorialPages": 188,
+  "editorialPages": 186,
   "articleCount": 64,
-  "target": 178,
+  "redirectCount": 2,
   "technicalRoutes": 35,
-  "exportedRoutes": 223,
+  "exportedRoutes": 221,
   "editorialPaths": [
     "/",
     "/mirrors-guide-1/",
@@ -77,10 +77,8 @@
     "/about/",
     "/contact/",
     "/project-planning/",
-    "/materials-colors/",
     "/service-finder/",
     "/estimate/",
-    "/faq/",
     "/spaces/",
     "/property-types/",
     "/project-guides/",

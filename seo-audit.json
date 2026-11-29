@@ -1,6 +1,6 @@
 {
   "target": "https://sulaimanalsanani.github.io/riyadh-decor/",
-  "pages": 188,
+  "pages": 186,
   "articles": 64,
   "duplicateTitles": [],
   "duplicateDescriptions": [],
@@ -1007,19 +1007,6 @@
       ]
     },
     {
-      "path": "/materials-colors/",
-      "title": "دليل الخامات والألوان – ديكورات الرياض",
-      "description": "دليل عملي لاختيار خامات الديكور والألوان ومقارنة العينات حسب الإضاءة واستخدام المساحة.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/materials-colors/",
-      "h1": "دليل الخامات والألوان",
-      "images": 0,
-      "missingAlt": 0,
-      "decorativeAlt": 0,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
       "path": "/service-finder/",
       "title": "اختيار الخدمة – ديكورات الرياض",
       "description": "اختر خدمة الديكور المناسبة لمساحتك في الرياض وتصفح التصاميم.",
@@ -1038,19 +1025,6 @@
       "description": "جهز مقاسات مشروع الديكور في الرياض واطلب تقدير تكلفة حسب الخامة ونطاق العمل.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/estimate/",
       "h1": "تجهيز تقدير التكلفة",
-      "images": 0,
-      "missingAlt": 0,
-      "decorativeAlt": 0,
-      "types": [
-        "BreadcrumbList"
-      ]
-    },
-    {
-      "path": "/faq/",
-      "title": "الأسئلة الشائعة – ديكورات الرياض",
-      "description": "إجابات عن خدمات الديكور والتشطيبات وطلبات الأسعار والخامات في الرياض.",
-      "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/faq/",
-      "h1": "الأسئلة الشائعة",
       "images": 0,
       "missingAlt": 0,
       "decorativeAlt": 0,
