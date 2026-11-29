@@ -341,6 +341,12 @@ try {
    }
    await groups.locator('[data-service-group=all]').click();
    assert.equal(await groups.locator('[data-service-group=all]').getAttribute('aria-pressed'),'true');
+   const mobileSearch=page.locator('#services [data-service-search]');
+   await mobileSearch.fill('RC108-no-match');
+   assert.equal(await page.locator('#services [data-service-card]:visible').count(),0);
+   await mobileSearch.press('Escape');
+   assert.equal(await mobileSearch.inputValue(),'');
+   assert.equal(await page.locator('#services [data-service-card]:visible').count(),6);
    report.mobileVisual.push({width,hero,filters,checks,focused});
  }
  console.log('RC1071_MOBILE_DIAGNOSTICS '+JSON.stringify(report.mobileVisual));

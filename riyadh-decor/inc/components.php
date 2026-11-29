@@ -94,7 +94,7 @@ function rd_service_cards($services, $section = 'services') {
         <div class="rd-service-filters" data-service-filters hidden>
             <label class="rd-service-search">
                 <span><?php echo $is_gallery ? 'ابحث في المعرض' : 'ابحث عن خدمة'; ?></span>
-                <input type="search" data-service-search aria-controls="<?php echo esc_attr($grid_id); ?>" placeholder="مثل باركيه أو مرايا">
+                <input type="search" data-service-search autocomplete="off" aria-controls="<?php echo esc_attr($grid_id); ?>" placeholder="مثل باركيه أو مرايا">
             </label>
             <button class="rd-filter-clear" type="button" data-service-clear hidden>مسح البحث والفلاتر</button>
             <div class="rd-service-groups" role="group" aria-label="تصفية حسب نوع العمل">

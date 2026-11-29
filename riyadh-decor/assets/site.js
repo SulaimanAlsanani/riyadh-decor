@@ -86,6 +86,13 @@ for (const list of document.querySelectorAll('[data-service-list]')) {
         });
     }
     search.addEventListener('input', update);
+    search.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && search.value) {
+            event.preventDefault();
+            search.value = '';
+            update();
+        }
+    });
     clear?.addEventListener('click', () => { search.value = ''; groups[0].click(); search.focus(); });
     empty.querySelector('[data-service-reset]').addEventListener('click', () => {
         search.value = '';
@@ -116,6 +123,10 @@ for (const form of document.querySelectorAll('[data-request]')) {
         review.hidden = true;
         send.removeAttribute('href');
     });
+    form.addEventListener('invalid', event => {
+        const parent = event.target.closest('details');
+        if (parent) parent.open = true;
+    }, true);
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const data = new FormData(form);

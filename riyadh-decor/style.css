@@ -1073,3 +1073,23 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen{
  .rd-service-groups button:focus-visible,.rd-quote-optional-rc107>summary:focus-visible{outline:3px solid #086e64;outline-offset:2px}
 }
+
+/* RC10.8: shared interaction states and flexible content without changing the identity. */
+@media screen {
+ .rd-service-filters,.rd-service-search,.rd-quick-form,.rd-home-banner-content{min-inline-size:0}
+ .rd-service-search input,.rd-quick-form select{max-inline-size:100%;min-inline-size:0}
+ .rd-service-groups button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+ .rd-hero-copy .rd-actions,.rd-home-banner-content .rd-actions{gap:10px;flex-wrap:wrap}
+ .rd-visual-categories>a,.rd-editorial-gallery>a{min-inline-size:0}
+ .rd-category-copy,.rd-gallery-tile>span{overflow-wrap:anywhere}
+ .rd-home-v32-flow .rd-steps h3{line-height:1.5}
+ .rd-footer-grid>div{min-inline-size:0;overflow-wrap:anywhere}
+ .rd-quote-optional-rc107>summary:hover{background:#eef3ee}
+ .rd-quote-optional-rc107>summary{border-radius:6px}
+ .rd-home-v32-flow .rd-quick-form button{min-block-size:44px}
+}
+@media screen and (max-width:780px){
+ .rd-service-filters .rd-filter-clear{min-block-size:44px;max-inline-size:100%;white-space:normal}
+ .rd-home-v32-flow .rd-home-banner-content>a{margin-block:4px}
+ .rd-home-v32-flow .rd-steps li{overflow-wrap:anywhere}
+}
