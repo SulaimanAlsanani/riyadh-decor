@@ -1033,7 +1033,7 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 
 /* RC10.7 — compact homepage, preserve full service descriptions on detail pages. */
 @media screen {
-.rd-home-v32-flow #services .rd-card-media img{aspect-ratio:16/10!important;height:auto;object-fit:cover}
+.rd-home-v32-flow #services .rd-card-media img{aspect-ratio:16/10;height:auto;object-fit:cover}
 .rd-home-v32-flow #services .rd-card-body{padding:12px;gap:6px}
 .rd-home-v32-flow #services .rd-card-body p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0}
 .rd-home-v32-flow #services .rd-card-options-v32{display:none}
@@ -1090,6 +1090,27 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 }
 @media screen and (max-width:780px){
  .rd-service-filters .rd-filter-clear{min-block-size:44px;max-inline-size:100%;white-space:normal}
- .rd-home-v32-flow .rd-home-banner-content>a{margin-block:4px}
  .rd-home-v32-flow .rd-steps li{overflow-wrap:anywhere}
+}
+
+/* RC10.8 final visual refinement: align grouped actions and readable narrow cards. */
+@media screen{
+ .rd-header-v35 .rd-navigation>a[aria-current=page]{text-decoration:underline;text-underline-offset:5px}
+ .rd-home-v32-flow .rd-visual-categories>a{display:flex;flex-direction:column}
+ .rd-home-v32-flow .rd-category-copy{flex:1;justify-content:space-between}
+ .rd-home-v32-flow .rd-category-copy strong{word-break:normal;overflow-wrap:normal}
+ .rd-home-v32-flow .rd-banner-actions,.rd-footer .rd-footer-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;align-items:stretch}
+ .rd-footer .rd-footer-lead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+ .rd-footer .rd-footer-lead>div:first-child{flex:1 1 240px;min-width:0}
+ .rd-footer .rd-footer-actions>a,.rd-home-v32-flow .rd-banner-actions>a{min-height:44px;text-align:center}
+ .rd-home-v32-flow .rd-steps li{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ .rd-home-v32-flow .rd-steps h3{margin-block:4px 0}
+ .rd-home-v32-flow .rd-steps li p{margin:0;line-height:1.65}
+}
+@media screen and (max-width:420px){
+ .rd-home-v32-flow .rd-banner-actions,.rd-footer .rd-footer-actions{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:8px}
+ .rd-home-v32-flow .rd-banner-actions>a,.rd-footer .rd-footer-actions>a{width:100%;margin:0}
+ .rd-home-v32-flow .rd-category-copy{padding:10px 8px}
+ .rd-home-v32-flow .rd-steps{gap:10px}
+ .rd-footer .rd-footer-grid{row-gap:20px}
 }
