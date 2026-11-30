@@ -534,6 +534,25 @@ try {
    if(metrics.dock)assert.equal(metrics.floating,false,'RC12.1 duplicate floating contact '+width);
  }
  report.interactions.push('RC12.1 ten viewport card targets, tablet density and contact dock regressions');
+ // RC12.2: exercise breakpoint edges and internal-page geometry.
+ for(const width of [320,390,639,640,768,780,781,1024,1440]){
+   await page.setViewportSize({width,height:844});
+   for(const route of ['', 'services/mirrors/', 'gallery/mirrors/', 'contact/']){
+     await page.goto(base+route);
+     await page.evaluate(()=>document.fonts.ready);
+     const geometry=await page.evaluate(()=>{
+       const visible=e=>Boolean(e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+       const category=document.querySelector('.rd-visual-categories');
+       const actions=[...document.querySelectorAll('.rd-service-hero-grid-v32 .rd-actions>a')].filter(visible);
+       return {overflow:document.documentElement.scrollWidth>innerWidth+2,categoryColumns:category?getComputedStyle(category).gridTemplateColumns.split(' ').length:0,actions:actions.map(e=>({height:e.getBoundingClientRect().height,clipped:e.scrollWidth>e.clientWidth+3})),headingCount:document.querySelectorAll('h1').length};
+     });
+     assert.equal(geometry.overflow,false,'RC12.2 viewport '+width+' '+route);
+     assert.equal(geometry.headingCount,1,'RC12.2 heading '+width+' '+route);
+     if(!route&&width>=640&&width<=780)assert.equal(geometry.categoryColumns,4,'RC12.2 category columns '+width);
+     if(route==='services/mirrors/')assert.ok(geometry.actions.length>0&&geometry.actions.every(a=>a.height>=44&&!a.clipped),'RC12.2 service actions '+width);
+   }
+ }
+ report.interactions.push('RC12.2 category breakpoint and internal route geometry checks');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
