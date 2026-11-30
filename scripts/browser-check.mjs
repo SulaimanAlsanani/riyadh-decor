@@ -469,6 +469,14 @@ try {
  await page.goto(base+'contact/?project=1');
  assert.equal(await page.evaluate(()=>sessionStorage.getItem('rd-project-quote-v1')),null);
  report.interactions.push('RC11.0 quote invalidation, bounded input, selected design validation and corrupt transfer cleanup');
+ const rc112=await page.evaluate(()=>{
+   const tags=rdCleanTags(JSON.stringify({room:['bedroom','bedroom',42],invalid:'not-array',empty:[],constructor:['bad']}));
+   return {tags:JSON.parse(JSON.stringify(tags)),nullTags:rdCleanTags('null'),arrayTags:rdCleanTags('[]'),badTags:rdCleanTags('{'),oversizedTags:rdCleanTags('x'.repeat(16001)),urlChecks:[rdLocalURL(null)===null,rdLocalURL('')===null,rdLocalURL('  ')===null,rdLocalURL('/project/\\ncontact/')===null,rdLocalURL('/project/contact/')!==null]};
+ });
+ assert.deepEqual(rc112.tags,{room:['bedroom'],empty:[]});
+ for(const key of ['nullTags','arrayTags','badTags','oversizedTags'])assert.deepEqual(rc112[key],{});
+ assert.ok(rc112.urlChecks.every(Boolean));
+ report.interactions.push('RC11.0 strict gallery metadata and malformed URL checks');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
