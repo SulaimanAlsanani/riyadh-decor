@@ -1149,3 +1149,33 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  .rd-home-v32-flow .rd-steps li h3,.rd-home-v32-flow .rd-steps li p{grid-column:2}
  .rd-home-v32-flow .rd-steps li p{font-size:.875rem}
 }
+
+/* RC10.9 gallery controls and readable image captions. */
+@media screen {
+ .rd-dialog-thumbs button:focus-visible,.rd-dialog-controls button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+ .rd-dialog-controls button:disabled{opacity:.55;cursor:not-allowed}
+ .rd-dialog figcaption{overflow-wrap:break-word;line-height:1.6}
+ .rd-dialog-thumbs{scroll-padding-inline:8px}
+ .rd-dialog-similar button{min-block-size:44px;white-space:normal;overflow-wrap:break-word}
+ .rd-editorial-gallery .rd-gallery-tile>span{min-inline-size:0;max-inline-size:100%;overflow-wrap:break-word}
+ .rd-editorial-gallery .rd-gallery-tile small{line-height:1.5}
+ .rd-home-v32-flow .rd-home-banner-content{overflow-wrap:break-word}
+ .rd-home-v32-flow .rd-banner-actions>a{white-space:normal;justify-content:center}
+}
+@media screen and (max-width:420px){
+ .rd-dialog-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .rd-dialog-controls button{min-inline-size:0;white-space:normal;padding-inline:6px}
+ .rd-editorial-gallery .rd-gallery-tile>span{padding:10px}
+}
+
+/* RC10.9: reserve the critical hero alignment and reduce font-dependent wrapping. */
+@media screen and (max-width:780px){
+ .rd-home-v32-flow .rd-hero{align-items:start}
+ .rd-home-v32-flow .rd-hero-content{align-self:start}
+ .rd-home-v32-flow .rd-hero-copy .rd-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .rd-home-v32-flow .rd-hero-copy .rd-actions>a{min-inline-size:0;white-space:normal;justify-content:center;text-align:center}
+ .rd-header-v35 .rd-menu-toggle{min-inline-size:96px;justify-content:center}
+}
+@media screen{
+ .rd-dialog-thumbs button{content-visibility:auto;contain-intrinsic-size:auto 54px auto 54px}
+}
