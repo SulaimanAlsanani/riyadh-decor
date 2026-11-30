@@ -606,7 +606,7 @@ try {
    for(const route of ['contact/','services/mirrors/']){
      await page.goto(base+route);
      const f=page.locator('[data-request]').first();
-     const prepare=async()=>{await f.locator('[name=customer]').fill('اختبار');await f.locator('[name=area]').fill('الرياض');await f.locator('[name=details]').fill('تفاصيل المشروع');await f.locator('[type=submit]').click();assert.equal(await f.locator('[data-request-review]').isVisible(),true);};
+     const prepare=async()=>{const service=f.locator('[name=service]');await service.selectOption({index:await service.locator('option').first().getAttribute('value')===''?1:0});assert.ok(await service.inputValue(),'RC12.5 service required '+route);await f.locator('[name=customer]').fill('اختبار');await f.locator('[name=area]').fill('الرياض');await f.locator('[name=details]').fill('تفاصيل المشروع');await f.locator('[type=submit]').click();assert.equal(await f.locator('[data-request-review]').isVisible(),true,'RC12.5 review '+width+' '+route+' '+JSON.stringify(await f.evaluate(el=>({invalid:[...el.elements].filter(x=>x.validity&&!x.validity.valid).map(x=>({name:x.name,message:x.validationMessage})),error:el.querySelector('[data-request-error]').textContent}))));};
      await prepare();
      await f.evaluate(el=>{el.elements.details.value='تغيير صامت';el.querySelector('[data-request-send]').click();});
      assert.equal(await f.locator('[data-request-send]').getAttribute('href'),null);
