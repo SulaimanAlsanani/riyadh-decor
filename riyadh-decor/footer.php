@@ -16,8 +16,10 @@
         </div>
         <div>
             <h2>تواصل معنا</h2>
-            <a href="<?php echo esc_url(rd_tel()); ?>"><bdi><?php echo esc_html(rd_phone()); ?></bdi></a>
+            <div class="rd-footer-contact-links" role="group" aria-label="التواصل المباشر">
+            <a href="<?php echo esc_url(rd_tel()); ?>" aria-label="اتصال هاتفي"><bdi><?php echo esc_html(rd_phone()); ?></bdi></a>
             <a href="<?php echo esc_url(rd_wa()); ?>" rel="noopener" target="_blank">محادثة واتساب</a>
+            </div>
             <p><?php echo esc_html(get_theme_mod('rd_location', 'الرياض، السعودية')); ?></p>
 
         </div>

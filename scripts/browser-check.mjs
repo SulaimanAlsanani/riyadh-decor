@@ -553,6 +553,34 @@ try {
    }
  }
  report.interactions.push('RC12.2 category breakpoint and internal route geometry checks');
+ // RC12.3: internal-page dock, contact fallback, gallery controls and decoded captures.
+ for(const width of [320,360,390,430,640,768,780,781,1024,1440]){
+   await page.setViewportSize({width,height:844});
+   for(const route of ['services/','services/mirrors/','gallery/','gallery/mirrors/','contact/','favorites/']){
+     await page.goto(base+route);
+     await page.evaluate(()=>document.fonts.ready);
+     const dock=page.locator('.rd-mobile-nav-v35');
+     if(width<=780){
+       await dock.waitFor({state:'visible'});
+       assert.equal(await page.locator('.rd-float').isVisible(),false,'RC12.3 duplicate dock '+width+' '+route);
+       assert.equal(await dock.locator('[data-mobile-route=contact]').isVisible(),true);
+     }
+     const footer=page.locator('.rd-footer-contact-links');
+     assert.equal(await footer.locator('a[href^="tel:"]').count(),1);
+     assert.equal(await footer.locator('a[target="_blank"]').count(),1);
+     const geometry=await page.evaluate(()=>{
+       const nodes=[...document.querySelectorAll('.rd-gallery-tools-v33 input,.rd-gallery-tools-v33 select,.rd-photo-v33 .rd-photo-actions>a,.rd-photo-v33 .rd-photo-actions>button')].filter(e=>e.getClientRects().length);
+       return {overflow:document.documentElement.scrollWidth>innerWidth+2,controls:nodes.map(e=>({height:e.getBoundingClientRect().height,clipped:e.scrollWidth>e.clientWidth+3}))};
+     });
+     assert.equal(geometry.overflow,false,'RC12.3 overflow '+width+' '+route);
+     assert.ok(geometry.controls.every(c=>c.height>=44&&!c.clipped),'RC12.3 gallery controls '+width+' '+route);
+     if([390,768,1440].includes(width)&&['services/mirrors/','gallery/mirrors/'].includes(route)){
+       await page.evaluate(async()=>{for(const img of document.images)if(img.getAttribute('src'))img.loading='eager';await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});
+       await page.screenshot({path:'qa-report/rc123-'+width+'-'+route.replace(/[^a-z0-9]/gi,'-')+'.png',fullPage:true});
+     }
+   }
+ }
+ report.interactions.push('RC12.3 sixty route-width checks: contact fallback, single mobile dock and gallery controls');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
