@@ -424,6 +424,30 @@ try {
  report.interactions.push('RC10.9 accessible gallery status, keyboard boundaries and resource cleanup');
 
 
+ // RC11.0 bounded storage and normalized favorite schema.
+ await page.goto(base+'favorites/');
+ const storageAudit=await page.evaluate(()=>{
+   const old=localStorage.getItem(rdFavoriteKey);
+   try{
+     const valid={service:'mirrors',design:'test.webp',caption:'اختبار'};
+     localStorage.setItem(rdFavoriteKey,JSON.stringify([{...valid,private:'discard'},valid,null,{...valid,service:'../bad'},{...valid,design:'bad.svg'},{...valid,caption:'x'.repeat(301)}]));
+     const clean=rdReadFavorites();
+     const written=rdWriteFavorites(clean);
+     const persisted=JSON.parse(localStorage.getItem(rdFavoriteKey));
+     localStorage.setItem(rdFavoriteKey,'x'.repeat(100001));const oversized=rdReadFavorites();
+     localStorage.setItem(rdFavoriteKey,'{');const malformed=rdReadFavorites();
+     const urls=[rdLocalURL('/project/contact/')!==null,rdLocalURL('https://example.invalid/')===null,rdLocalURL('javascript:alert(1)')===null,rdLocalURL('http://[invalid')===null];
+     const ids=[rdValidDesignId('mirrors:test.webp'),!rdValidDesignId('../x:test.webp'),!rdValidDesignId('mirrors:test.svg'),!rdValidDesignId('mirrors:test.webp:extra')];
+     return {clean,written,persisted,oversized,malformed,urls,ids};
+   }finally{if(old===null)localStorage.removeItem(rdFavoriteKey);else localStorage.setItem(rdFavoriteKey,old);}
+ });
+ assert.equal(storageAudit.clean.length,1);
+ assert.equal(storageAudit.written,true);
+ assert.deepEqual(Object.keys(storageAudit.persisted[0]).sort(),['caption','design','service']);
+ assert.deepEqual(storageAudit.oversized,[]);assert.deepEqual(storageAudit.malformed,[]);
+ assert.ok(storageAudit.urls.every(Boolean));assert.ok(storageAudit.ids.every(Boolean));
+ report.rc110Storage=storageAudit;
+ report.interactions.push('RC11.0 bounded storage, canonical favorites, malformed data and same-origin URL guard');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
