@@ -113,6 +113,13 @@ for (const form of document.querySelectorAll('[data-request]')) {
     const submit = form.querySelector('[type="submit"]');
     const fields = form.querySelector('[data-request-fields]');
     const detailsCount = form.querySelector('[data-details-count]');
+    const errorStatus = form.querySelector('[data-request-error]');
+    const messageNode = form.querySelector('[data-request-message]');
+    const invalidateReview = () => { review.hidden=true;send.removeAttribute('href');messageNode.textContent=''; };
+    const showError = text => { invalidateReview(); if(errorStatus){errorStatus.textContent=text;errorStatus.hidden=false;} };
+    const clearError = () => { if(errorStatus){errorStatus.textContent='';errorStatus.hidden=true;} };
+    const localDate = () => new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+    form.elements.visit_date.min=localDate();
     const countDetails = () => { if (detailsCount) detailsCount.textContent = form.elements.details.value.length + ' / 1000'; };
     form.elements.details.addEventListener('input',countDetails);
     countDetails();
@@ -124,18 +131,30 @@ for (const form of document.querySelectorAll('[data-request]')) {
 
     form.addEventListener('input', (event) => {
         if (event.target.setCustomValidity) event.target.setCustomValidity('');
-        review.hidden = true;
-        send.removeAttribute('href');
+        invalidateReview();clearError();
     });
+    form.addEventListener('change',()=>{invalidateReview();clearError();});
     form.addEventListener('invalid', event => {
         const parent = event.target.closest('details');
         if (parent) parent.open = true;
     }, true);
     form.addEventListener('submit', (event) => {
         event.preventDefault();
+        invalidateReview();clearError();
+        form.elements.visit_date.min=localDate();
         const data = new FormData(form);
         const allowedServices=new Set([...form.elements.service.options].map(o=>o.value).filter(Boolean));
-        if(!allowedServices.has(data.get('service'))||data.getAll('extra_service').some(x=>!allowedServices.has(x)))return;
+        if(!allowedServices.has(data.get('service'))||data.getAll('extra_service').some(x=>!allowedServices.has(x))){showError('اختر خدمة صالحة من القائمة.');return;}
+        for(const name of ['request_type','property_type','budget','contact_time','site_state','stage']){
+            if(![...form.elements[name].options].some(o=>o.value===data.get(name))){showError('راجع خيارات نطاق الطلب.');return;}
+        }
+        const availableDesigns=new Set(rdReadFavorites().map(rdFavoriteId));
+        const selectedDesigns=[...new Set(data.getAll('selected_design'))];
+        if(selectedDesigns.length>10||selectedDesigns.some(id=>!rdValidDesignId(id)||!availableDesigns.has(id))){showError('راجع التصاميم المختارة، بحد أقصى عشرة.');return;}
+        for(const [key,max] of [['customer',90],['area',100],['details',1000]]){
+            const value=data.get(key);
+            if(typeof value!=='string'||value.length>max){showError('تجاوز أحد الحقول الطول المسموح.');return;}
+        }
         if(data.get('request_type')==='visit'&&data.get('visit_date')&&data.get('visit_date')<new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)){form.elements.visit_date.setCustomValidity('اختر تاريخًا غير سابق.');form.elements.visit_date.reportValidity();return;}
         for (const key of ['customer', 'area', 'details']) {
             if (!data.get(key).trim()) {
@@ -155,15 +174,15 @@ for (const form of document.querySelectorAll('[data-request]')) {
             ...(data.get('contact_time')?['وقت التواصل المفضل: '+data.get('contact_time')]:[]),
             ...(data.get('request_type')==='visit'&&data.get('visit_date')?['تاريخ المعاينة المقترح: '+data.get('visit_date')]:[]),
             ...([...new Set(data.getAll('extra_service'))].filter(x=>x!==data.get('service')).length?['خدمات إضافية: '+[...new Set(data.getAll('extra_service'))].filter(x=>x!==data.get('service')).join('، ')]:[]),
-            ...(data.getAll('selected_design').length?['مراجع التصاميم: '+data.getAll('selected_design').join('، ')]:[]),
+            ...(selectedDesigns.length?['مراجع التصاميم: '+selectedDesigns.join('، ')]:[]),
             ...(data.get('site_state') ? ['حالة الموقع: '+data.get('site_state')] : []),
             ...(data.get('stage') ? ['مرحلة المشروع: '+data.get('stage')] : []),
             'التفاصيل والمقاسات: ' + data.get('details').trim(),
         ];
         const message = lines.join('\n');
         let whatsapp;
-        try { whatsapp = new URL(form.dataset.whatsapp); } catch { review.hidden=true;send.removeAttribute('href');return; }
-        if(whatsapp.protocol!=='https:'||whatsapp.hostname!=='wa.me'||whatsapp.username||whatsapp.password||whatsapp.port||!/^\/[1-9]\d{7,14}\/?$/.test(whatsapp.pathname)){review.hidden=true;send.removeAttribute('href');return;}
+        try { whatsapp = new URL(form.dataset.whatsapp); } catch { showError('تعذر تجهيز رابط واتساب. استخدم الاتصال المباشر.');return; }
+        if(whatsapp.protocol!=='https:'||whatsapp.hostname!=='wa.me'||whatsapp.username||whatsapp.password||whatsapp.port||!/^\/[1-9]\d{7,14}\/?$/.test(whatsapp.pathname)){showError('تعذر تجهيز رابط واتساب. استخدم الاتصال المباشر.');return;}
         whatsapp.searchParams.set('text', message);
         form.querySelector('[data-request-message]').textContent = message;
         send.href = whatsapp.href;
@@ -173,8 +192,7 @@ for (const form of document.querySelectorAll('[data-request]')) {
         send.focus();
     });
     form.querySelector('[data-request-edit]').addEventListener('click', () => {
-        review.hidden = true;
-        send.removeAttribute('href');
+        invalidateReview();clearError();
         form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="1"]').setAttribute('aria-current','step');
         form.elements.customer.focus();
     });
@@ -199,7 +217,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
     let current = 0;
     let source;
     let galleryTags = [];
-    const readTags = item => { try { return JSON.parse(item.closest('.rd-photo')?.dataset.designTags || '{}') || {}; } catch { return {}; } };
+    const readTags = item => rdCleanTags(item.closest('.rd-photo')?.dataset.designTags);
 
     const show = (index) => {
         if (!items.length) return;
@@ -327,33 +345,44 @@ if (guideList && guidePages && guideStatus) {
             const nextURL=rdLocalURL(more.href);if(!nextURL)throw new Error('Invalid guide URL');
             const response = await fetch(nextURL.href, { credentials: 'same-origin', redirect:'error' });
             if (!response.ok) throw new Error('Guide request failed');
-            const nextPage = new DOMParser().parseFromString(await response.text(), 'text/html');
+            if(!rdLocalURL(response.url)||!/^text\/html(?:;|$)/i.test(response.headers.get('content-type')||''))throw new Error('Invalid guide response');
+            const body=await response.text();
+            if(body.length>2000000)throw new Error('Guide response exceeds limit');
+            const nextPage = new DOMParser().parseFromString(body, 'text/html');
             const nextItems = Array.from(nextPage.querySelectorAll('[data-guide-list] article'));
-            if (!nextItems.length) throw new Error('Guide page is empty');
+            if (!nextItems.length||nextItems.length>100) throw new Error('Invalid guide page size');
             for (const item of nextItems) {
+                for(const element of item.querySelectorAll('script,iframe,object,embed,form,base,meta,link,style,svg,math'))element.remove();
+                for(const element of [item,...item.querySelectorAll('*')]){
+                    for(const attr of [...element.attributes]){
+                        if(/^on/i.test(attr.name)||['style','srcdoc','formaction','action','ping','poster','background','xlink:href'].includes(attr.name.toLowerCase()))element.removeAttribute(attr.name);
+                    }
+                }
                 for (const element of item.querySelectorAll('[href],[src],[srcset]')) {
                     for (const attr of ['href','src']) {
                         const value = element.getAttribute(attr);
-                        if (value) element.setAttribute(attr, new URL(value, response.url).href);
+                        if(value){const url=rdLocalURL(new URL(value,response.url).href);if(!url)throw new Error('Unsafe guide resource');element.setAttribute(attr,url.href);}
                     }
                     const srcset = element.getAttribute('srcset');
                     if (srcset) element.setAttribute('srcset', srcset.split(',').map(candidate => {
                         const [url, size] = candidate.trim().split(/\s+/, 2);
-                        return [new URL(url, response.url).href, size].filter(Boolean).join(' ');
+                        const resource=rdLocalURL(new URL(url,response.url).href);if(!resource)throw new Error('Unsafe guide source');return [resource.href,size].filter(Boolean).join(' ');
                     }).join(', '));
                 }
             }
-            guideList.append(...nextItems);
             const nextLink = nextPage.querySelector('[data-guide-more]');
-            if (nextLink) {
-                const nextURL=rdLocalURL(new URL(nextLink.getAttribute('href'),response.url).href);if(!nextURL)throw new Error('Invalid next guide URL');more.href=nextURL.href;
+            const continuation=nextLink?rdLocalURL(new URL(nextLink.getAttribute('href'),response.url).href):null;
+            if(nextLink&&(!continuation||continuation.href===nextURL.href))throw new Error('Invalid next guide URL');
+            guideList.append(...nextItems);
+            if (continuation) {
+                more.href=continuation.href;
             } else {
                 more.remove();
                 nextItems[0].querySelector('h3 a')?.focus();
             }
             guideStatus.textContent = 'تم إضافة مقالات إلى القائمة.';
         } catch {
-            window.location.assign(more.href);
+            guideStatus.textContent='تعذر تحميل الأدلة. حاول مرة أخرى أو افتح رابط الصفحة مباشرة.';
         } finally {
             loading = false;
             more.removeAttribute('aria-disabled');
@@ -398,11 +427,32 @@ if (quoteShortcut && quoteTarget && 'IntersectionObserver' in window) {
 }
 
 for(const finder of document.querySelectorAll('[data-finder]')) {const select=finder.querySelector('[data-finder-space]');const update=()=>{let count=0;for(const card of finder.querySelectorAll('[data-finder-card]')){const need=finder.querySelector('[data-finder-need]')?.value||'all';card.hidden=(select.value!=='all'&&!card.dataset.finderCard.split(' ').includes(select.value))||(need!=='all'&&!need.split(' ').includes(card.dataset.finderKey));if(!card.hidden)count++;}finder.querySelector('[data-finder-status]').textContent='الخدمات المناسبة: '+count;};select.addEventListener('change',update);finder.querySelector('[data-finder-need]')?.addEventListener('change',update);update();}
-for(const form of document.querySelectorAll('[data-estimate]')){const result=form.querySelector('[data-estimate-result]');const area=()=>Number(form.elements.namedItem('length').value)*Number(form.elements.namedItem('width').value)*Number(form.elements.namedItem('quantity').value);form.addEventListener('input',()=>{result.textContent=form.elements.namedItem('length').validity.valid&&form.elements.namedItem('width').validity.valid&&form.elements.namedItem('quantity').validity.valid&&form.elements.waste.validity.valid&&area()>0?'المساحة التقريبية: '+area().toLocaleString('ar-SA',{maximumFractionDigits:2})+' م²؛ كمية تقديرية مع الهدر: '+(area()*(1+Number(form.elements.waste.value)/100)).toFixed(2)+' م²':'أدخل مقاسات صحيحة.';});form.addEventListener('submit',e=>{e.preventDefault();const url=new URL(form.action);url.searchParams.set('service',form.elements.service.value);url.searchParams.set('dimensions',form.elements.namedItem('length').value+' × '+form.elements.namedItem('width').value+' م، العدد '+form.elements.namedItem('quantity').value+'، المساحة التقريبية ' +area().toFixed(2)+' م²، الهدر '+form.elements.waste.value+'%، كمية تقديرية '+(area()*(1+Number(form.elements.waste.value)/100)).toFixed(2)+' م²');location.assign(url.href);});}
+/* RC11.0: share the same validity and quantity calculation for preview and submission. */
+function rdEstimateValues(form){
+ const fields=['length','width','quantity','waste'].map(name=>form.elements.namedItem(name));
+ if(fields.some(field=>!field||!field.value.trim()||!field.validity.valid))return null;
+ const [length,width,quantity,waste]=fields.map(field=>Number(field.value));
+ if(![length,width,quantity,waste].every(Number.isFinite)||length<=0||width<=0||!Number.isInteger(quantity)||quantity<=0||waste<0||waste>50)return null;
+ const area=length*width*quantity,total=area*(1+waste/100);
+ return Number.isFinite(total)&&area>0?{length,width,quantity,waste,area,total}:null;
+}
+for(const form of document.querySelectorAll('[data-estimate]')){
+ const result=form.querySelector('[data-estimate-result]');
+ const update=()=>{const v=rdEstimateValues(form);result.textContent=v?'المساحة التقريبية: '+v.area.toLocaleString('ar-SA',{maximumFractionDigits:2})+' م²؛ كمية تقديرية مع الهدر: '+v.total.toFixed(2)+' م²':'أدخل مقاسات صحيحة.';return v;};
+ form.addEventListener('input',update);form.addEventListener('change',update);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const v=update();if(!v||!form.checkValidity())return;
+  const url=rdLocalURL(form.action),service=form.elements.service.value;
+  if(!url||!rdValidService(service)||![...form.elements.service.options].some(o=>o.value===service)){result.textContent='تعذر نقل التقدير إلى الطلب.';return;}
+  url.searchParams.set('service',service);
+  url.searchParams.set('dimensions',v.length+' × '+v.width+' م، العدد '+v.quantity+'، المساحة التقريبية '+v.area.toFixed(2)+' م²، الهدر '+v.waste+'%، كمية تقديرية '+v.total.toFixed(2)+' م²');
+  location.assign(url.href);
+ });
+}
 for(const form of document.querySelectorAll('[data-request]')){const dimensions=new URLSearchParams(location.search).get('dimensions');if(dimensions&&!form.elements.details.value){form.elements.details.value=dimensions.slice(0,200);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}}
 
 /* V1.7.0: filter captions without changing the lightbox source order. */
-for(const tools of document.querySelectorAll('[data-gallery-tools]')){const gallery=tools.parentElement.querySelector('[data-gallery]');if(!gallery)continue;const input=tools.querySelector('[data-gallery-search]');const filters=[...tools.querySelectorAll('[data-gallery-filter]')];const update=()=>{let count=0;for(const item of gallery.querySelectorAll('.rd-photo')){let tags={};try{tags=JSON.parse(item.dataset.designTags||'{}');}catch{}const words=normalizeServiceSearch(input.value).split(/\s+/).filter(Boolean);const hay=normalizeServiceSearch(item.querySelector('.rd-photo-caption').textContent+' '+item.querySelector('.rd-design-reference').textContent);item.hidden=!words.every(word=>hay.includes(word))||filters.some(f=>f.value&&!(tags[f.dataset.galleryFilter]||[]).includes(f.value));if(!item.hidden)count++;}tools.querySelector('[data-gallery-results]').textContent='الصور المطابقة: '+count;const empty=tools.parentElement.querySelector('[data-gallery-empty]');if(empty)empty.hidden=count!==0;};input.addEventListener('input',update);filters.forEach(f=>f.addEventListener('change',update));tools.querySelector('[data-gallery-clear]').addEventListener('click',()=>{input.value='';filters.forEach(f=>f.value='');update();input.focus();});tools.hidden=false;update();}
+for(const tools of document.querySelectorAll('[data-gallery-tools]')){const gallery=tools.parentElement.querySelector('[data-gallery]');if(!gallery)continue;const input=tools.querySelector('[data-gallery-search]');const filters=[...tools.querySelectorAll('[data-gallery-filter]')];const update=()=>{let count=0;for(const item of gallery.querySelectorAll('.rd-photo')){const tags=rdCleanTags(item.dataset.designTags);const words=normalizeServiceSearch(input.value).split(/\s+/).filter(Boolean);const hay=normalizeServiceSearch(item.querySelector('.rd-photo-caption').textContent+' '+item.querySelector('.rd-design-reference').textContent);item.hidden=!words.every(word=>hay.includes(word))||filters.some(f=>f.value&&!(tags[f.dataset.galleryFilter]||[]).includes(f.value));if(!item.hidden)count++;}tools.querySelector('[data-gallery-results]').textContent='الصور المطابقة: '+count;const empty=tools.parentElement.querySelector('[data-gallery-empty]');if(empty)empty.hidden=count!==0;};input.addEventListener('input',update);filters.forEach(f=>f.addEventListener('change',update));tools.querySelector('[data-gallery-clear]').addEventListener('click',()=>{input.value='';filters.forEach(f=>f.value='');update();input.focus();});tools.hidden=false;update();}
 for(const form of document.querySelectorAll('[data-estimate]')){const service=new URLSearchParams(location.search).get('service');if(service&&Array.from(form.elements.service.options).some(o=>o.value===service))form.elements.service.value=service;}
 
 /* V2: carry the selected gallery reference into the editable quote. */
@@ -411,12 +461,25 @@ for(const form of document.querySelectorAll('[data-request]')){const design=new 
 /* V2.9: local design shortlist, explicit quote selection; no personal data stored. */
 const rdFavoriteKey='rd-favorites-v1';
 /* RC11.0: bounded, schema-checked storage reads; never retain arbitrary stored fields. */
+function rdCleanTags(source){
+    try{
+        if(typeof source!=='string'||source.length>16000)return {};
+        const raw=JSON.parse(source);if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+        const tags=Object.create(null);
+        for(const [key,value] of Object.entries(raw).slice(0,30)){
+            if(!/^[a-zA-Z0-9_-]{1,64}$/.test(key)||['__proto__','constructor','prototype'].includes(key)||!Array.isArray(value))continue;
+            tags[key]=[...new Set(value.filter(x=>typeof x==='string'&&x.length<=160))].slice(0,30);
+        }
+        return tags;
+    }catch{return {};}
+}
 function rdReadStoredJSON(storage,key,limit=100000){
     const raw=storage.getItem(key);
     if(raw===null||raw.length>limit)return null;
     return JSON.parse(raw);
 }
 function rdLocalURL(value){
+    if(typeof value!=='string'||!value.trim()||/[\u0000-\u001f\u007f\\]/.test(value))return null;
     try{const url=new URL(value,location.href);return /^https?:$/.test(url.protocol)&&url.origin===location.origin&&!url.username&&!url.password?url:null;}catch{return null;}
 }
 const rdValidService=value=>typeof value==='string'&&value.length<=64&&/^[a-z0-9-]+$/.test(value);
@@ -462,8 +525,10 @@ for(const panel of document.querySelectorAll('[data-favorites-list]')){
  function refreshCollections(){const previous=collectionSelect.value;collectionSelect.replaceChildren(new Option('كل المفضلة',''));for(const c of readCollections())collectionSelect.add(new Option(c.name,c.name));if([...collectionSelect.options].some(x=>x.value===previous))collectionSelect.value=previous;}
  const checkedIds=()=>[...items.querySelectorAll('input:checked')].map(x=>x.value);
  if(collectionSelect){refreshCollections();collectionSelect.addEventListener('change',render);panel.querySelector('[data-collection-save]').addEventListener('click',()=>{const name=panel.querySelector('[data-collection-name]').value.trim().slice(0,60),ids=checkedIds();if(!name||!ids.length){status.textContent='اكتب اسم المجموعة وحدد التصاميم.';return;}const next=readCollections().filter(x=>x.name!==name);if(next.length>=20){status.textContent='الحد الأقصى 20 مجموعة.';return;}if(writeCollections([...next,{name,ids}])){refreshCollections();collectionSelect.value=name;render();}else status.textContent='تعذر حفظ المجموعة.';});panel.querySelector('[data-collection-delete]').addEventListener('click',()=>{if(collectionSelect.value&&writeCollections(readCollections().filter(x=>x.name!==collectionSelect.value))){refreshCollections();render();}});panel.querySelector('[data-collection-share]').addEventListener('click',async()=>{const ids=checkedIds();if(!ids.length){status.textContent='حدد التصاميم أولًا.';return;}const message='ديكورات الرياض — مراجع التصاميم\n'+ids.join('\n');try{await navigator.clipboard.writeText(message);status.textContent='تم نسخ مراجع التصاميم.';}catch{window.prompt('انسخ المراجع',message);}});}
- function render(){const selected=collectionSelect?.value;const group=readCollections().find(x=>x.name===selected);const saved=rdReadFavorites().filter(x=>!group||group.ids.includes(rdFavoriteId(x)));items.replaceChildren();status.textContent=saved.length?'التصاميم المحفوظة: '+saved.length:'لم تحفظ أي تصميم بعد.';quote.hidden=!saved.length;for(const entry of saved){const row=document.createElement('div');row.className='rd-favorite-row';const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.value=rdFavoriteId(entry);label.append(input,document.createTextNode(entry.caption+' — '+entry.design));const remove=document.createElement('button');remove.type='button';remove.textContent='إزالة';remove.addEventListener('click',()=>{if(rdWriteFavorites(rdReadFavorites().filter(x=>rdFavoriteId(x)!==rdFavoriteId(entry))))render();else status.textContent='تعذر تحديث المفضلة.';});row.append(label,remove);items.append(row);}}
+ function render(){const selected=collectionSelect?.value;const group=readCollections().find(x=>x.name===selected);const saved=rdReadFavorites().filter(x=>!group||group.ids.includes(rdFavoriteId(x)));items.replaceChildren();status.textContent=saved.length?'التصاميم المحفوظة: '+saved.length:'لم تحفظ أي تصميم بعد.';quote.hidden=!saved.length;for(const entry of saved){const row=document.createElement('div');row.className='rd-favorite-row';const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.value=rdFavoriteId(entry);label.append(input,document.createTextNode(entry.caption+' — '+entry.design));const remove=document.createElement('button');remove.type='button';remove.textContent='إزالة';remove.addEventListener('click',()=>{if(!rdWriteFavorites(rdReadFavorites().filter(x=>rdFavoriteId(x)!==rdFavoriteId(entry))))status.textContent='تعذر تحديث المفضلة.';});row.append(label,remove);items.append(row);}}
  quote.addEventListener('click',()=>{const selected=[...items.querySelectorAll('input:checked')].map(x=>x.value);if(!selected.length){status.textContent='اختر تصميمًا واحدًا على الأقل.';return;}const url=rdLocalURL(panel.dataset.contact);if(!url){status.textContent='تعذر فتح صفحة الطلب داخل الموقع.';return;}url.searchParams.set('service',selected[0].split(':')[0]);selected.slice(0,10).forEach(x=>url.searchParams.append('designs',x));if(selected.length>10){status.textContent='اختر عشرة تصاميم أو أقل لكل طلب.';return;}location.assign(url.href);});render();
+ window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===collectionKey||e.key===null){if(collectionSelect)refreshCollections();render();}});
+ window.addEventListener('rd-favorites-change',render);
 }
 for(const form of document.querySelectorAll('[data-request]')){
  const selected=new URLSearchParams(location.search).getAll('designs').slice(0,10),saved=rdReadFavorites(),panel=form.querySelector('[data-quote-designs]'),list=form.querySelector('[data-quote-design-list]');
@@ -509,7 +574,7 @@ for(const workspace of document.querySelectorAll('[data-project-workspace]')){
  el('quantity-service').addEventListener('change',()=>{el('unit').value=el('quantity-service').selectedOptions[0].dataset.unit;});el('unit').value=el('quantity-service').selectedOptions[0].dataset.unit;
  el('add').addEventListener('click',()=>{const r={service:el('quantity-service').value,unit:el('unit').value,length:Number(el('length').value),width:Number(el('width').value),count:Number(el('count').value),waste:Number(el('waste').value)};if(rows.length>=40||!validRows([r]).length){status.textContent='راجع حدود المقاسات والكميات والهدر.';return;}rows.push(r);const c=fields('services').find(x=>x.value===r.service);if(c)c.checked=true;render();});
  form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('input',render);form.addEventListener('change',render);
- function restore(raw){if(!raw||typeof raw!=='object')return false;for(const name of ['rooms','materials','services','checks']){const values=Array.isArray(raw[name])?raw[name]:[];fields(name).forEach(x=>x.checked=values.includes(x.value));}for(const name of ['property','style']){const select=form.elements[name];select.value=[...select.options].some(o=>o.value===raw[name])?raw[name]:'';}form.elements.project_title.value=typeof raw.title==='string'?raw.title.slice(0,80):'';form.elements.requirements.value=typeof raw.requirements==='string'?raw.requirements.slice(0,600):'';for(let i=0;i<3;i++)if(/^#[a-f0-9]{6}$/i.test(raw.colors?.[i]||''))form.elements['color'+i].value=raw.colors[i];rows=validRows(raw.rows);selectedDesigns=Array.isArray(raw.designs)?[...new Set(raw.designs)].filter(id=>refs().some(x=>rdFavoriteId(x)===id)).slice(0,10):[];renderDesigns();render();return true;}
+ function restore(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))return false;for(const name of ['rooms','materials','services','checks']){const values=Array.isArray(raw[name])?raw[name]:[];fields(name).forEach(x=>x.checked=values.includes(x.value));}for(const name of ['property','style']){const select=form.elements[name];select.value=[...select.options].some(o=>o.value===raw[name])?raw[name]:'';}form.elements.project_title.value=typeof raw.title==='string'?raw.title.slice(0,80):'';form.elements.requirements.value=typeof raw.requirements==='string'?raw.requirements.slice(0,600):'';for(let i=0;i<3;i++)if(/^#[a-f0-9]{6}$/i.test(raw.colors?.[i]||''))form.elements['color'+i].value=raw.colors[i];rows=validRows(raw.rows);selectedDesigns=Array.isArray(raw.designs)?[...new Set(raw.designs)].filter(id=>refs().some(x=>rdFavoriteId(x)===id)).slice(0,10):[];renderDesigns();render();return true;}
  el('save').addEventListener('click',()=>{try{localStorage.setItem(storageKey,JSON.stringify(snapshot()));status.textContent='تم حفظ المسودة محليًا.';}catch{status.textContent='تعذر حفظ المسودة.';}});
  el('restore').addEventListener('click',()=>{try{status.textContent=restore(rdReadStoredJSON(localStorage,storageKey))?'تمت استعادة المسودة.':'لا توجد مسودة صالحة.';}catch{status.textContent='تعذر قراءة المسودة.';}});
  el('clear').addEventListener('click',()=>{try{localStorage.removeItem(storageKey);status.textContent='تم حذف المسودة المحفوظة.';}catch{status.textContent='تعذر حذف المسودة.';}});
@@ -518,7 +583,7 @@ for(const workspace of document.querySelectorAll('[data-project-workspace]')){
  el('quote').addEventListener('click',e=>{e.preventDefault();const p=snapshot(),keys=[...new Set([...p.services,...selectedDesigns.map(x=>x.split(':')[0])])].filter(x=>serviceLabels.has(x));if(!keys.length){status.textContent='اختر خدمة أولًا.';return;}const url=rdLocalURL(el('quote').href);if(!url){status.textContent='تعذر فتح صفحة الطلب داخل الموقع.';return;}try{sessionStorage.setItem('rd-project-quote-v1',JSON.stringify({services:keys,details:summary.textContent.slice(0,1000)}));}catch{status.textContent='تعذر نقل الملخص؛ انسخه يدويًا.';return;}url.searchParams.set('service',keys[0]);url.searchParams.set('project','1');selectedDesigns.forEach(id=>url.searchParams.append('designs',id));location.assign(url.href);});
  renderDesigns();render();
 }
-if(new URLSearchParams(location.search).get('project')==='1'){try{const raw=rdReadStoredJSON(sessionStorage,'rd-project-quote-v1',16000);if(raw&&Array.isArray(raw.services)&&typeof raw.details==='string'){for(const form of document.querySelectorAll('[data-request]')){const opts=[...form.elements.service.options];const first=opts.find(o=>o.dataset.serviceKey===raw.services[0]);if(first)form.elements.service.value=first.value;for(const input of form.querySelectorAll('[name=extra_service]')){const option=opts.find(o=>o.value===input.value);if(option&&raw.services.includes(option.dataset.serviceKey)&&input.value!==form.elements.service.value)input.checked=true;}form.elements.details.value=raw.details.slice(0,1000);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}sessionStorage.removeItem('rd-project-quote-v1');}}catch{}}
+if(new URLSearchParams(location.search).get('project')==='1'){try{const raw=rdReadStoredJSON(sessionStorage,'rd-project-quote-v1',16000);if(raw&&Array.isArray(raw.services)&&raw.services.length<=50&&raw.services.every(rdValidService)&&typeof raw.details==='string'){for(const form of document.querySelectorAll('[data-request]')){const opts=[...form.elements.service.options];const first=opts.find(o=>o.dataset.serviceKey===raw.services[0]);if(first)form.elements.service.value=first.value;for(const input of form.querySelectorAll('[name=extra_service]')){const option=opts.find(o=>o.value===input.value);input.checked=Boolean(option&&raw.services.includes(option.dataset.serviceKey)&&input.value!==form.elements.service.value);}form.elements.details.value=raw.details.slice(0,1000);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}}sessionStorage.removeItem('rd-project-quote-v1');}catch{try{sessionStorage.removeItem('rd-project-quote-v1');}catch{}}}
 
 /* V3.7: consent-based, scope-only draft; aggregate local interaction counters. */
 function rdConversionCountV37(event){if(!['review','whatsapp_open'].includes(event))return;try{const key='rd-conversion-counts-v1',raw=rdReadStoredJSON(sessionStorage,key,4096);const counts={review:Math.max(0,Math.min(10000,Math.trunc(Number(raw?.review)||0))),whatsapp_open:Math.max(0,Math.min(10000,Math.trunc(Number(raw?.whatsapp_open)||0)))};counts[event]=Math.min(10000,counts[event]+1);sessionStorage.setItem(key,JSON.stringify(counts));}catch{}}
