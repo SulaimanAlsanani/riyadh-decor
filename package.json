@@ -12,7 +12,7 @@
     "node": ">=22"
   },
   "overrides": {
-    "isomorphic-git": "1.38.6",
+    "isomorphic-git": "1.38.8",
     "qs": "6.16.2"
   }
 }
