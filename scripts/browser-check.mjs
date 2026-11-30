@@ -477,6 +477,20 @@ try {
  for(const key of ['nullTags','arrayTags','badTags','oversizedTags'])assert.deepEqual(rc112[key],{});
  assert.ok(rc112.urlChecks.every(Boolean));
  report.interactions.push('RC11.0 strict gallery metadata and malformed URL checks');
+ await page.goto(base+'contact/#estimate');
+ const rcEstimate=page.locator('[data-estimate]').first();
+ await rcEstimate.locator('[name=service]').selectOption('flooring');
+ for(const [key,value] of [['length','5'],['width','4'],['quantity','2'],['waste','10']])await rcEstimate.locator('[name='+key+']').fill(value);
+ assert.equal(await rcEstimate.evaluate(f=>rdEstimateValues(f).total),44);
+ await rcEstimate.locator('[name=waste]').fill('51');
+ assert.equal(await rcEstimate.evaluate(f=>rdEstimateValues(f)),null);
+ await rcEstimate.evaluate(f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ assert.ok(page.url().endsWith('#estimate'));
+ await rcEstimate.locator('[name=waste]').fill('10');
+ await rcEstimate.evaluate(f=>{f.action='https://example.invalid/';f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
+ assert.ok((await rcEstimate.locator('[data-estimate-result]').textContent()).includes('تعذر'));
+ assert.ok(page.url().endsWith('#estimate'));
+ report.interactions.push('RC11.0 estimate shared validation and blocked external transfer');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

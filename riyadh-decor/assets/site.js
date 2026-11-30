@@ -427,7 +427,28 @@ if (quoteShortcut && quoteTarget && 'IntersectionObserver' in window) {
 }
 
 for(const finder of document.querySelectorAll('[data-finder]')) {const select=finder.querySelector('[data-finder-space]');const update=()=>{let count=0;for(const card of finder.querySelectorAll('[data-finder-card]')){const need=finder.querySelector('[data-finder-need]')?.value||'all';card.hidden=(select.value!=='all'&&!card.dataset.finderCard.split(' ').includes(select.value))||(need!=='all'&&!need.split(' ').includes(card.dataset.finderKey));if(!card.hidden)count++;}finder.querySelector('[data-finder-status]').textContent='الخدمات المناسبة: '+count;};select.addEventListener('change',update);finder.querySelector('[data-finder-need]')?.addEventListener('change',update);update();}
-for(const form of document.querySelectorAll('[data-estimate]')){const result=form.querySelector('[data-estimate-result]');const area=()=>Number(form.elements.namedItem('length').value)*Number(form.elements.namedItem('width').value)*Number(form.elements.namedItem('quantity').value);form.addEventListener('input',()=>{result.textContent=form.elements.namedItem('length').validity.valid&&form.elements.namedItem('width').validity.valid&&form.elements.namedItem('quantity').validity.valid&&form.elements.waste.validity.valid&&area()>0?'المساحة التقريبية: '+area().toLocaleString('ar-SA',{maximumFractionDigits:2})+' م²؛ كمية تقديرية مع الهدر: '+(area()*(1+Number(form.elements.waste.value)/100)).toFixed(2)+' م²':'أدخل مقاسات صحيحة.';});form.addEventListener('submit',e=>{e.preventDefault();const url=new URL(form.action);url.searchParams.set('service',form.elements.service.value);url.searchParams.set('dimensions',form.elements.namedItem('length').value+' × '+form.elements.namedItem('width').value+' م، العدد '+form.elements.namedItem('quantity').value+'، المساحة التقريبية ' +area().toFixed(2)+' م²، الهدر '+form.elements.waste.value+'%، كمية تقديرية '+(area()*(1+Number(form.elements.waste.value)/100)).toFixed(2)+' م²');location.assign(url.href);});}
+/* RC11.0: share the same validity and quantity calculation for preview and submission. */
+function rdEstimateValues(form){
+ const fields=['length','width','quantity','waste'].map(name=>form.elements.namedItem(name));
+ if(fields.some(field=>!field||!field.value.trim()||!field.validity.valid))return null;
+ const [length,width,quantity,waste]=fields.map(field=>Number(field.value));
+ if(![length,width,quantity,waste].every(Number.isFinite)||length<=0||width<=0||!Number.isInteger(quantity)||quantity<=0||waste<0||waste>50)return null;
+ const area=length*width*quantity,total=area*(1+waste/100);
+ return Number.isFinite(total)&&area>0?{length,width,quantity,waste,area,total}:null;
+}
+for(const form of document.querySelectorAll('[data-estimate]')){
+ const result=form.querySelector('[data-estimate-result]');
+ const update=()=>{const v=rdEstimateValues(form);result.textContent=v?'المساحة التقريبية: '+v.area.toLocaleString('ar-SA',{maximumFractionDigits:2})+' م²؛ كمية تقديرية مع الهدر: '+v.total.toFixed(2)+' م²':'أدخل مقاسات صحيحة.';return v;};
+ form.addEventListener('input',update);form.addEventListener('change',update);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const v=update();if(!v||!form.checkValidity())return;
+  const url=rdLocalURL(form.action),service=form.elements.service.value;
+  if(!url||!rdValidService(service)||![...form.elements.service.options].some(o=>o.value===service)){result.textContent='تعذر نقل التقدير إلى الطلب.';return;}
+  url.searchParams.set('service',service);
+  url.searchParams.set('dimensions',v.length+' × '+v.width+' م، العدد '+v.quantity+'، المساحة التقريبية '+v.area.toFixed(2)+' م²، الهدر '+v.waste+'%، كمية تقديرية '+v.total.toFixed(2)+' م²');
+  location.assign(url.href);
+ });
+}
 for(const form of document.querySelectorAll('[data-request]')){const dimensions=new URLSearchParams(location.search).get('dimensions');if(dimensions&&!form.elements.details.value){form.elements.details.value=dimensions.slice(0,200);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}}
 
 /* V1.7.0: filter captions without changing the lightbox source order. */
