@@ -515,6 +515,25 @@ try {
    await page.screenshot({path:'qa-report/rc12-home-'+width+'.png',fullPage:true});
  }
  report.interactions.push('RC12 seven viewport decoded homepage captures and CTA regression');
+ // RC12.1: validate service tap targets and tablet density at all supported widths.
+ for(const width of [320,360,390,430,640,768,780,781,1024,1440]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(base);
+   await page.evaluate(()=>document.fonts.ready);
+   const metrics=await page.evaluate(()=>{
+     const grid=document.querySelector('#services .rd-service-card-grid');
+     const actions=[...grid.querySelectorAll('.rd-card-actions>a')].filter(a=>a.getClientRects().length);
+     const dock=document.querySelector('.rd-mobile-nav-v35');
+     const floating=document.querySelector('.rd-float');
+     const visible=e=>Boolean(e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+     return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,actions:actions.map(a=>({height:a.getBoundingClientRect().height,clipped:a.scrollWidth>a.clientWidth+3})),dock:visible(dock),floating:visible(floating),overflow:document.documentElement.scrollWidth>innerWidth+2};
+   });
+   assert.ok(metrics.actions.length>=12&&metrics.actions.every(a=>a.height>=44&&!a.clipped),'RC12.1 card touch targets '+width);
+   assert.equal(metrics.overflow,false,'RC12.1 viewport overflow '+width);
+   if(width>=640&&width<=780)assert.equal(metrics.columns,3,'RC12.1 tablet service density '+width);
+   if(metrics.dock)assert.equal(metrics.floating,false,'RC12.1 duplicate floating contact '+width);
+ }
+ report.interactions.push('RC12.1 ten viewport card targets, tablet density and contact dock regressions');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
