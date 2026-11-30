@@ -581,6 +581,25 @@ try {
    }
  }
  report.interactions.push('RC12.3 sixty route-width checks: contact fallback, single mobile dock and gallery controls');
+ // RC12.4: detail grid density at tablet breakpoints; no hidden content or overflow.
+ for(const width of [320,390,639,640,768,780,781,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const route of ['services/mirrors/','services/bedrooms/','services/tv-walls/','services/flooring/','services/suspended-ceilings/','gallery/mirrors/']){
+     await page.goto(base+route);
+     await page.evaluate(()=>document.fonts.ready);
+     const layout=await page.evaluate(()=>{
+       const grids=[...document.querySelectorAll('.rd-service-v32 .rd-spec-grid,.rd-service-v32 .rd-spec-steps')].map(e=>({steps:e.classList.contains('rd-spec-steps'),columns:getComputedStyle(e).gridTemplateColumns.split(' ').length}));
+       return {overflow:document.documentElement.scrollWidth>innerWidth+2,grids};
+     });
+     assert.equal(layout.overflow,false,'RC12.4 overflow '+width+' '+route);
+     if(width>=640&&width<=780)for(const g of layout.grids)assert.equal(g.columns,g.steps?3:2,'RC12.4 tablet detail grid '+route);
+     if([390,768,1440].includes(width)&&route==='services/mirrors/'){
+       await page.evaluate(async()=>{for(const i of document.images)if(i.getAttribute('src'))i.loading='eager';await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});
+       await page.screenshot({path:'qa-report/rc124-detail-'+width+'.png',fullPage:true});
+     }
+   }
+ }
+ report.interactions.push('RC12.4 responsive detail grid checks across 54 route-width combinations');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
