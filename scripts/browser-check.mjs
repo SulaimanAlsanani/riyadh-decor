@@ -448,6 +448,27 @@ try {
  assert.ok(storageAudit.urls.every(Boolean));assert.ok(storageAudit.ids.every(Boolean));
  report.rc110Storage=storageAudit;
  report.interactions.push('RC11.0 bounded storage, canonical favorites, malformed data and same-origin URL guard');
+ await page.goto(base+'contact/?service=mirrors');
+ const rcForm=page.locator('[data-request]').first();
+ await rcForm.locator('[name=customer]').fill('اختبار');
+ await rcForm.locator('[name=area]').fill('الرياض');
+ await rcForm.locator('[name=details]').fill('تفاصيل الاختبار');
+ await rcForm.locator('[type=submit]').click();
+ assert.equal(await rcForm.locator('[data-request-review]').isVisible(),true);
+ await rcForm.locator('[name=details]').fill('تفاصيل معدلة');
+ assert.equal(await rcForm.locator('[data-request-review]').isVisible(),false);
+ assert.equal(await rcForm.locator('[data-request-send]').getAttribute('href'),null);
+ assert.equal(await rcForm.locator('[data-request-message]').textContent(),'');
+ await rcForm.evaluate(f=>{f.elements.customer.value='x'.repeat(91);f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
+ assert.equal(await rcForm.locator('[data-request-error]').isVisible(),true);
+ assert.equal(await rcForm.locator('[data-request-send]').getAttribute('href'),null);
+ await rcForm.locator('[name=customer]').fill('اختبار');
+ await rcForm.evaluate(f=>{const x=document.createElement('input');x.name='selected_design';x.value='../bad';f.append(x);f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));x.remove();});
+ assert.ok((await rcForm.locator('[data-request-error]').textContent()).includes('التصاميم'));
+ await page.evaluate(()=>sessionStorage.setItem('rd-project-quote-v1','{'));
+ await page.goto(base+'contact/?project=1');
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('rd-project-quote-v1')),null);
+ report.interactions.push('RC11.0 quote invalidation, bounded input, selected design validation and corrupt transfer cleanup');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

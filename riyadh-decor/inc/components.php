@@ -218,6 +218,7 @@ function rd_request_form($selected = '', $compact = false) {
             <textarea name="details" required rows="4" maxlength="1000" placeholder="اذكر المساحة، المقاسات التقريبية، وحالة السطح أو الخامة المطلوبة"></textarea><small class="rd-details-count" data-details-count aria-live="off">0 / 1000</small>
         </label>
         </section></fieldset><?php if($compact): ?><details class="rd-quote-optional-rc107 rd-quote-draft-wrap-rc107"><summary>حفظ واستعادة مسودة الطلب (اختياري)</summary><?php endif; ?><div class="rd-quote-draft-v37"><label><input type="checkbox" data-quote-consent> أوافق على حفظ بيانات نطاق المشروع غير الشخصية في هذا المتصفح فقط.</label><p>لا يُحفظ الاسم أو الحي أو النص الحر أو موعد المعاينة؛ تبقى هذه المعلومات في النموذج حتى ترسلها بنفسك.</p><button type="button" data-quote-save>حفظ المسودة</button><button type="button" data-quote-restore>استعادة المسودة</button><button type="button" data-quote-clear>حذف المسودة</button><p role="status" data-quote-status></p></div><?php if($compact): ?></details><?php endif; ?>
+        <p role="status" data-request-error hidden></p>
         <div class="rd-form-actions">
             <button class="rd-button rd-button-solid" type="submit" hidden>جهّز رسالة واتساب</button>
             <a href="<?php echo esc_url(rd_tel()); ?>">اتصال مباشر <bdi><?php echo esc_html(rd_phone()); ?></bdi></a>
