@@ -479,7 +479,7 @@ function rdReadStoredJSON(storage,key,limit=100000){
     return JSON.parse(raw);
 }
 function rdLocalURL(value){
-    if(typeof value!=='string'||!value.trim()||/[\u0000-\u001f\u007f]/.test(value))return null;
+    if(typeof value!=='string'||!value.trim()||/[\u0000-\u001f\u007f\\]/.test(value))return null;
     try{const url=new URL(value,location.href);return /^https?:$/.test(url.protocol)&&url.origin===location.origin&&!url.username&&!url.password?url:null;}catch{return null;}
 }
 const rdValidService=value=>typeof value==='string'&&value.length<=64&&/^[a-z0-9-]+$/.test(value);

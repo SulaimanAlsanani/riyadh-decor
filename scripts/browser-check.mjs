@@ -471,11 +471,21 @@ try {
  report.interactions.push('RC11.0 quote invalidation, bounded input, selected design validation and corrupt transfer cleanup');
  const rc112=await page.evaluate(()=>{
    const tags=rdCleanTags(JSON.stringify({room:['bedroom','bedroom',42],invalid:'not-array',empty:[],constructor:['bad']}));
-   return {tags:JSON.parse(JSON.stringify(tags)),nullTags:rdCleanTags('null'),arrayTags:rdCleanTags('[]'),badTags:rdCleanTags('{'),oversizedTags:rdCleanTags('x'.repeat(16001)),urlChecks:[rdLocalURL(null)===null,rdLocalURL('')===null,rdLocalURL('  ')===null,rdLocalURL('/project/\\ncontact/')===null,rdLocalURL('/project/contact/')!==null]};
+   return {tags:JSON.parse(JSON.stringify(tags)),nullTags:rdCleanTags('null'),arrayTags:rdCleanTags('[]'),badTags:rdCleanTags('{'),oversizedTags:rdCleanTags('x'.repeat(16001)),urlChecks:{
+       null:rdLocalURL(null)===null,empty:rdLocalURL('')===null,blank:rdLocalURL('  ')===null,
+       newline:rdLocalURL('/project/'+String.fromCharCode(10)+'contact/')===null,
+       carriageReturn:rdLocalURL('/project/'+String.fromCharCode(13)+'contact/')===null,
+       tab:rdLocalURL('/project/'+String.fromCharCode(9)+'contact/')===null,
+       backslash:rdLocalURL('/project/'+String.fromCharCode(92)+'ncontact/')===null,
+       crossOrigin:rdLocalURL('//example.invalid/contact/')===null,
+       credentials:rdLocalURL(location.protocol+'//user:password@'+location.host+'/project/contact/')===null,
+       internal:rdLocalURL('/project/contact/')!==null,
+       query:rdLocalURL('/project/contact/?service=mirrors')!==null
+     }};
  });
  assert.deepEqual(rc112.tags,{room:['bedroom'],empty:[]});
  for(const key of ['nullTags','arrayTags','badTags','oversizedTags'])assert.deepEqual(rc112[key],{});
- assert.ok(rc112.urlChecks.every(Boolean));
+ for(const [name,passed] of Object.entries(rc112.urlChecks))assert.equal(passed,true,'RC11 URL guard: '+name);
  report.interactions.push('RC11.0 strict gallery metadata and malformed URL checks');
  await page.goto(base+'contact/#estimate');
  const rcEstimate=page.locator('[data-estimate]').first();
