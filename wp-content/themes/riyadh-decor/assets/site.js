@@ -324,7 +324,8 @@ if (guideList && guidePages && guideStatus) {
         more.setAttribute('aria-disabled', 'true');
         guideStatus.textContent = 'جارٍ تحميل الأدلة.';
         try {
-            const response = await fetch(more.href, { credentials: 'same-origin' });
+            const nextURL=rdLocalURL(more.href);if(!nextURL)throw new Error('Invalid guide URL');
+            const response = await fetch(nextURL.href, { credentials: 'same-origin', redirect:'error' });
             if (!response.ok) throw new Error('Guide request failed');
             const nextPage = new DOMParser().parseFromString(await response.text(), 'text/html');
             const nextItems = Array.from(nextPage.querySelectorAll('[data-guide-list] article'));
@@ -345,7 +346,7 @@ if (guideList && guidePages && guideStatus) {
             guideList.append(...nextItems);
             const nextLink = nextPage.querySelector('[data-guide-more]');
             if (nextLink) {
-                more.href = new URL(nextLink.getAttribute('href'), response.url).href;
+                const nextURL=rdLocalURL(new URL(nextLink.getAttribute('href'),response.url).href);if(!nextURL)throw new Error('Invalid next guide URL');more.href=nextURL.href;
             } else {
                 more.remove();
                 nextItems[0].querySelector('h3 a')?.focus();
@@ -409,24 +410,60 @@ for(const form of document.querySelectorAll('[data-request]')){const design=new 
 
 /* V2.9: local design shortlist, explicit quote selection; no personal data stored. */
 const rdFavoriteKey='rd-favorites-v1';
-function rdReadFavorites(){try{const source=localStorage.getItem(rdFavoriteKey)||'[]';if(source.length>100000)return [];const value=JSON.parse(source);return Array.isArray(value)?value.filter(x=>x&&typeof x.service==='string'&&/^[a-z0-9-]+$/.test(x.service)&&typeof x.design==='string'&&/^[a-z0-9-]+\.(jpg|webp)$/i.test(x.design)&&typeof x.caption==='string'&&x.caption.length<=300&&x.service.length<=64&&x.design.length<=160).filter((x,i,a)=>a.findIndex(y=>y.service===x.service&&y.design===x.design)===i).slice(0,50):[];}catch{return [];}}
-function rdWriteFavorites(items){try{localStorage.setItem(rdFavoriteKey,JSON.stringify(items));return true;}catch{return false;}}
+/* RC11.0: bounded, schema-checked storage reads; never retain arbitrary stored fields. */
+function rdReadStoredJSON(storage,key,limit=100000){
+    const raw=storage.getItem(key);
+    if(raw===null||raw.length>limit)return null;
+    return JSON.parse(raw);
+}
+function rdLocalURL(value){
+    try{const url=new URL(value,location.href);return /^https?:$/.test(url.protocol)&&url.origin===location.origin&&!url.username&&!url.password?url:null;}catch{return null;}
+}
+const rdValidService=value=>typeof value==='string'&&value.length<=64&&/^[a-z0-9-]+$/.test(value);
+const rdValidDesign=value=>typeof value==='string'&&value.length<=160&&/^[a-z0-9-]+\.(jpg|webp)$/i.test(value);
+function rdValidDesignId(value){if(typeof value!=='string'||value.length>225)return false;const parts=value.split(':');return parts.length===2&&rdValidService(parts[0])&&rdValidDesign(parts[1]);}
+function rdCleanFavorites(value){
+    if(!Array.isArray(value))return [];
+    const seen=new Set(),result=[];
+    for(const x of value){
+        if(!x||!rdValidService(x.service)||!rdValidDesign(x.design)||typeof x.caption!=='string'||x.caption.length>300)continue;
+        const id=x.service+':'+x.design;
+        if(seen.has(id))continue;
+        seen.add(id);result.push({service:x.service,design:x.design,caption:x.caption});
+        if(result.length===50)break;
+    }
+    return result;
+}
+function rdReadFavorites(){try{return rdCleanFavorites(rdReadStoredJSON(localStorage,rdFavoriteKey));}catch{return [];}}
+function rdWriteFavorites(items){try{localStorage.setItem(rdFavoriteKey,JSON.stringify(rdCleanFavorites(items)));window.dispatchEvent(new Event('rd-favorites-change'));return true;}catch{return false;}}
 const rdFavoriteId=x=>x.service+':'+x.design;
 for(const button of document.querySelectorAll('[data-favorite]')){
  const item={service:button.dataset.service,design:button.dataset.design,caption:button.closest('.rd-photo').querySelector('.rd-photo-caption').textContent.trim()};
  const sync=()=>{const saved=rdReadFavorites().some(x=>rdFavoriteId(x)===rdFavoriteId(item));button.setAttribute('aria-pressed',String(saved));button.textContent=saved?'إزالة من المفضلة':'حفظ التصميم';};
- button.hidden=false;sync();button.addEventListener('click',()=>{let list=rdReadFavorites();const exists=list.some(x=>rdFavoriteId(x)===rdFavoriteId(item));if(!exists&&list.length>=50){button.closest('.rd-photo').querySelector('.rd-share-status').textContent='الحد الأقصى 50 تصميمًا.';return;}list=exists?list.filter(x=>rdFavoriteId(x)!==rdFavoriteId(item)):[...list,item];if(rdWriteFavorites(list))sync();else button.closest('.rd-photo').querySelector('.rd-share-status').textContent='تعذر الحفظ في هذا المتصفح.';});
+ button.hidden=false;sync();window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===null)sync();});window.addEventListener('rd-favorites-change',sync);button.addEventListener('click',()=>{let list=rdReadFavorites();const exists=list.some(x=>rdFavoriteId(x)===rdFavoriteId(item));if(!exists&&list.length>=50){button.closest('.rd-photo').querySelector('.rd-share-status').textContent='الحد الأقصى 50 تصميمًا.';return;}list=exists?list.filter(x=>rdFavoriteId(x)!==rdFavoriteId(item)):[...list,item];if(rdWriteFavorites(list))sync();else button.closest('.rd-photo').querySelector('.rd-share-status').textContent='تعذر الحفظ في هذا المتصفح.';});
 }
 for(const panel of document.querySelectorAll('[data-favorites-list]')){
  const items=panel.querySelector('[data-favorites-items]'),status=panel.querySelector('[data-favorites-status]'),quote=panel.querySelector('[data-favorites-quote]');
  const collectionKey='rd-design-collections-v1',collectionSelect=panel.querySelector('[data-collection-select]');
- function readCollections(){try{const source=localStorage.getItem(collectionKey)||'[]';if(source.length>100000)return [];const raw=JSON.parse(source);return Array.isArray(raw)?raw.filter(x=>x&&typeof x.name==='string'&&x.name.length<=60&&Array.isArray(x.ids)).slice(0,20).map(x=>({name:x.name,ids:x.ids.filter(id=>typeof id==='string'&&/^[a-z0-9-]+:[a-z0-9-]+\.(jpg|webp)$/i.test(id)&&id.length<=225).slice(0,50)})):[];}catch{return [];}}
- function writeCollections(value){try{localStorage.setItem(collectionKey,JSON.stringify(value));return true;}catch{return false;}}
+ function cleanCollections(raw){
+   if(!Array.isArray(raw))return [];
+   const seen=new Set(),result=[];
+   for(const x of raw){
+     if(!x||typeof x.name!=='string'||x.name.length>60||!Array.isArray(x.ids))continue;
+     const name=x.name.trim();if(!name||seen.has(name))continue;
+     const ids=[...new Set(x.ids.filter(rdValidDesignId))].slice(0,50);
+     if(!ids.length)continue;
+     seen.add(name);result.push({name,ids});if(result.length===20)break;
+   }
+   return result;
+ }
+ function readCollections(){try{return cleanCollections(rdReadStoredJSON(localStorage,collectionKey));}catch{return [];}}
+ function writeCollections(value){try{localStorage.setItem(collectionKey,JSON.stringify(cleanCollections(value)));return true;}catch{return false;}}
  function refreshCollections(){const previous=collectionSelect.value;collectionSelect.replaceChildren(new Option('كل المفضلة',''));for(const c of readCollections())collectionSelect.add(new Option(c.name,c.name));if([...collectionSelect.options].some(x=>x.value===previous))collectionSelect.value=previous;}
  const checkedIds=()=>[...items.querySelectorAll('input:checked')].map(x=>x.value);
  if(collectionSelect){refreshCollections();collectionSelect.addEventListener('change',render);panel.querySelector('[data-collection-save]').addEventListener('click',()=>{const name=panel.querySelector('[data-collection-name]').value.trim().slice(0,60),ids=checkedIds();if(!name||!ids.length){status.textContent='اكتب اسم المجموعة وحدد التصاميم.';return;}const next=readCollections().filter(x=>x.name!==name);if(next.length>=20){status.textContent='الحد الأقصى 20 مجموعة.';return;}if(writeCollections([...next,{name,ids}])){refreshCollections();collectionSelect.value=name;render();}else status.textContent='تعذر حفظ المجموعة.';});panel.querySelector('[data-collection-delete]').addEventListener('click',()=>{if(collectionSelect.value&&writeCollections(readCollections().filter(x=>x.name!==collectionSelect.value))){refreshCollections();render();}});panel.querySelector('[data-collection-share]').addEventListener('click',async()=>{const ids=checkedIds();if(!ids.length){status.textContent='حدد التصاميم أولًا.';return;}const message='ديكورات الرياض — مراجع التصاميم\n'+ids.join('\n');try{await navigator.clipboard.writeText(message);status.textContent='تم نسخ مراجع التصاميم.';}catch{window.prompt('انسخ المراجع',message);}});}
  function render(){const selected=collectionSelect?.value;const group=readCollections().find(x=>x.name===selected);const saved=rdReadFavorites().filter(x=>!group||group.ids.includes(rdFavoriteId(x)));items.replaceChildren();status.textContent=saved.length?'التصاميم المحفوظة: '+saved.length:'لم تحفظ أي تصميم بعد.';quote.hidden=!saved.length;for(const entry of saved){const row=document.createElement('div');row.className='rd-favorite-row';const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.value=rdFavoriteId(entry);label.append(input,document.createTextNode(entry.caption+' — '+entry.design));const remove=document.createElement('button');remove.type='button';remove.textContent='إزالة';remove.addEventListener('click',()=>{if(rdWriteFavorites(rdReadFavorites().filter(x=>rdFavoriteId(x)!==rdFavoriteId(entry))))render();else status.textContent='تعذر تحديث المفضلة.';});row.append(label,remove);items.append(row);}}
- quote.addEventListener('click',()=>{const selected=[...items.querySelectorAll('input:checked')].map(x=>x.value);if(!selected.length){status.textContent='اختر تصميمًا واحدًا على الأقل.';return;}const url=new URL(panel.dataset.contact,location.href);if(url.origin!==location.origin){status.textContent='تعذر فتح صفحة الطلب داخل الموقع.';return;}url.searchParams.set('service',selected[0].split(':')[0]);selected.slice(0,10).forEach(x=>url.searchParams.append('designs',x));if(selected.length>10){status.textContent='اختر عشرة تصاميم أو أقل لكل طلب.';return;}location.assign(url.href);});render();
+ quote.addEventListener('click',()=>{const selected=[...items.querySelectorAll('input:checked')].map(x=>x.value);if(!selected.length){status.textContent='اختر تصميمًا واحدًا على الأقل.';return;}const url=rdLocalURL(panel.dataset.contact);if(!url){status.textContent='تعذر فتح صفحة الطلب داخل الموقع.';return;}url.searchParams.set('service',selected[0].split(':')[0]);selected.slice(0,10).forEach(x=>url.searchParams.append('designs',x));if(selected.length>10){status.textContent='اختر عشرة تصاميم أو أقل لكل طلب.';return;}location.assign(url.href);});render();
 }
 for(const form of document.querySelectorAll('[data-request]')){
  const selected=new URLSearchParams(location.search).getAll('designs').slice(0,10),saved=rdReadFavorites(),panel=form.querySelector('[data-quote-designs]'),list=form.querySelector('[data-quote-design-list]');
@@ -446,7 +483,7 @@ if(rdMobileNav){
  for(const link of links){const target=new URL(link.href).pathname.replace(/index\.html$/,'').replace(/\/$/,'');if(current===target||(link.dataset.mobileRoute&&current.startsWith(target+'/')))link.setAttribute('aria-current','page');}
  const count=rdMobileNav.querySelector('[data-mobile-favorite-count]');
  const updateCount=()=>{const n=rdReadFavorites().length;count.textContent=String(n);count.hidden=!n;};
- updateCount();window.addEventListener('storage',updateCount);document.addEventListener('click',()=>queueMicrotask(updateCount));
+ updateCount();window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===null)updateCount();});window.addEventListener('rd-favorites-change',updateCount);
  const sync=()=>{rdMobileNav.hidden=!smallScreen.matches;};sync();smallScreen.addEventListener('change',sync);
 }
 const rdTouchDialog=document.querySelector('.rd-dialog');
@@ -474,22 +511,22 @@ for(const workspace of document.querySelectorAll('[data-project-workspace]')){
  form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('input',render);form.addEventListener('change',render);
  function restore(raw){if(!raw||typeof raw!=='object')return false;for(const name of ['rooms','materials','services','checks']){const values=Array.isArray(raw[name])?raw[name]:[];fields(name).forEach(x=>x.checked=values.includes(x.value));}for(const name of ['property','style']){const select=form.elements[name];select.value=[...select.options].some(o=>o.value===raw[name])?raw[name]:'';}form.elements.project_title.value=typeof raw.title==='string'?raw.title.slice(0,80):'';form.elements.requirements.value=typeof raw.requirements==='string'?raw.requirements.slice(0,600):'';for(let i=0;i<3;i++)if(/^#[a-f0-9]{6}$/i.test(raw.colors?.[i]||''))form.elements['color'+i].value=raw.colors[i];rows=validRows(raw.rows);selectedDesigns=Array.isArray(raw.designs)?[...new Set(raw.designs)].filter(id=>refs().some(x=>rdFavoriteId(x)===id)).slice(0,10):[];renderDesigns();render();return true;}
  el('save').addEventListener('click',()=>{try{localStorage.setItem(storageKey,JSON.stringify(snapshot()));status.textContent='تم حفظ المسودة محليًا.';}catch{status.textContent='تعذر حفظ المسودة.';}});
- el('restore').addEventListener('click',()=>{try{status.textContent=restore(JSON.parse(localStorage.getItem(storageKey)||'null'))?'تمت استعادة المسودة.':'لا توجد مسودة صالحة.';}catch{status.textContent='تعذر قراءة المسودة.';}});
+ el('restore').addEventListener('click',()=>{try{status.textContent=restore(rdReadStoredJSON(localStorage,storageKey))?'تمت استعادة المسودة.':'لا توجد مسودة صالحة.';}catch{status.textContent='تعذر قراءة المسودة.';}});
  el('clear').addEventListener('click',()=>{try{localStorage.removeItem(storageKey);status.textContent='تم حذف المسودة المحفوظة.';}catch{status.textContent='تعذر حذف المسودة.';}});
  el('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary.textContent);status.textContent='تم نسخ ملخص المشروع.';}catch{window.prompt('انسخ الملخص',summary.textContent);}});
  el('print').addEventListener('click',()=>{document.body.classList.add('rd-print-project-v36');window.print();});window.addEventListener('afterprint',()=>document.body.classList.remove('rd-print-project-v36'));
- el('quote').addEventListener('click',e=>{e.preventDefault();const p=snapshot(),keys=[...new Set([...p.services,...selectedDesigns.map(x=>x.split(':')[0])])].filter(x=>serviceLabels.has(x));if(!keys.length){status.textContent='اختر خدمة أولًا.';return;}const url=new URL(el('quote').href);if(url.origin!==location.origin)return;try{sessionStorage.setItem('rd-project-quote-v1',JSON.stringify({services:keys,details:summary.textContent.slice(0,1000)}));}catch{status.textContent='تعذر نقل الملخص؛ انسخه يدويًا.';return;}url.searchParams.set('service',keys[0]);url.searchParams.set('project','1');selectedDesigns.forEach(id=>url.searchParams.append('designs',id));location.assign(url.href);});
+ el('quote').addEventListener('click',e=>{e.preventDefault();const p=snapshot(),keys=[...new Set([...p.services,...selectedDesigns.map(x=>x.split(':')[0])])].filter(x=>serviceLabels.has(x));if(!keys.length){status.textContent='اختر خدمة أولًا.';return;}const url=rdLocalURL(el('quote').href);if(!url){status.textContent='تعذر فتح صفحة الطلب داخل الموقع.';return;}try{sessionStorage.setItem('rd-project-quote-v1',JSON.stringify({services:keys,details:summary.textContent.slice(0,1000)}));}catch{status.textContent='تعذر نقل الملخص؛ انسخه يدويًا.';return;}url.searchParams.set('service',keys[0]);url.searchParams.set('project','1');selectedDesigns.forEach(id=>url.searchParams.append('designs',id));location.assign(url.href);});
  renderDesigns();render();
 }
-if(new URLSearchParams(location.search).get('project')==='1'){try{const raw=JSON.parse(sessionStorage.getItem('rd-project-quote-v1')||'null');if(raw&&Array.isArray(raw.services)&&typeof raw.details==='string'){for(const form of document.querySelectorAll('[data-request]')){const opts=[...form.elements.service.options];const first=opts.find(o=>o.dataset.serviceKey===raw.services[0]);if(first)form.elements.service.value=first.value;for(const input of form.querySelectorAll('[name=extra_service]')){const option=opts.find(o=>o.value===input.value);if(option&&raw.services.includes(option.dataset.serviceKey)&&input.value!==form.elements.service.value)input.checked=true;}form.elements.details.value=raw.details.slice(0,1000);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}sessionStorage.removeItem('rd-project-quote-v1');}}catch{}}
+if(new URLSearchParams(location.search).get('project')==='1'){try{const raw=rdReadStoredJSON(sessionStorage,'rd-project-quote-v1',16000);if(raw&&Array.isArray(raw.services)&&typeof raw.details==='string'){for(const form of document.querySelectorAll('[data-request]')){const opts=[...form.elements.service.options];const first=opts.find(o=>o.dataset.serviceKey===raw.services[0]);if(first)form.elements.service.value=first.value;for(const input of form.querySelectorAll('[name=extra_service]')){const option=opts.find(o=>o.value===input.value);if(option&&raw.services.includes(option.dataset.serviceKey)&&input.value!==form.elements.service.value)input.checked=true;}form.elements.details.value=raw.details.slice(0,1000);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}sessionStorage.removeItem('rd-project-quote-v1');}}catch{}}
 
 /* V3.7: consent-based, scope-only draft; aggregate local interaction counters. */
-function rdConversionCountV37(event){if(!['review','whatsapp_open'].includes(event))return;try{const key='rd-conversion-counts-v1',raw=JSON.parse(sessionStorage.getItem(key)||'{}');const counts={review:Math.max(0,Math.min(10000,Number(raw?.review)||0)),whatsapp_open:Math.max(0,Math.min(10000,Number(raw?.whatsapp_open)||0))};counts[event]=Math.min(10000,counts[event]+1);sessionStorage.setItem(key,JSON.stringify(counts));}catch{}}
+function rdConversionCountV37(event){if(!['review','whatsapp_open'].includes(event))return;try{const key='rd-conversion-counts-v1',raw=rdReadStoredJSON(sessionStorage,key,4096);const counts={review:Math.max(0,Math.min(10000,Math.trunc(Number(raw?.review)||0))),whatsapp_open:Math.max(0,Math.min(10000,Math.trunc(Number(raw?.whatsapp_open)||0)))};counts[event]=Math.min(10000,counts[event]+1);sessionStorage.setItem(key,JSON.stringify(counts));}catch{}}
 for(const form of document.querySelectorAll('.rd-quote-v37')){
  const key='rd-quote-scope-v1',consent=form.querySelector('[data-quote-consent]'),status=form.querySelector('[data-quote-status]'),names=['request_type','property_type','service','budget','contact_time','site_state','stage'];
  const setStatus=text=>{status.textContent=text;};
  form.querySelector('[data-quote-save]').addEventListener('click',()=>{if(!consent.checked){setStatus('وافق على الحفظ المحلي أولًا.');return;}try{const data={};for(const name of names)data[name]=form.elements[name].value;data.extra=[...form.querySelectorAll('[name=extra_service]:checked')].map(x=>x.value);localStorage.setItem(key,JSON.stringify(data));setStatus('تم حفظ نطاق المشروع دون البيانات الشخصية.');}catch{setStatus('تعذر حفظ المسودة.');}});
- form.querySelector('[data-quote-restore]').addEventListener('click',()=>{try{const raw=JSON.parse(localStorage.getItem(key)||'null');if(!raw||typeof raw!=='object'){setStatus('لا توجد مسودة صالحة.');return;}for(const name of names){const select=form.elements[name];if([...select.options].some(o=>o.value===raw[name]))select.value=raw[name];}for(const item of form.querySelectorAll('[name=extra_service]'))item.checked=Array.isArray(raw.extra)&&raw.extra.includes(item.value)&&item.value!==form.elements.service.value;form.dispatchEvent(new Event('input',{bubbles:true}));setStatus('تمت استعادة نطاق المشروع.');}catch{setStatus('تعذر قراءة المسودة.');}});
+ form.querySelector('[data-quote-restore]').addEventListener('click',()=>{try{const raw=rdReadStoredJSON(localStorage,key,16000);if(!raw||typeof raw!=='object'||Array.isArray(raw)){setStatus('لا توجد مسودة صالحة.');return;}for(const name of names){const select=form.elements[name];if([...select.options].some(o=>o.value===raw[name]))select.value=raw[name];}for(const item of form.querySelectorAll('[name=extra_service]'))item.checked=Array.isArray(raw.extra)&&raw.extra.includes(item.value)&&item.value!==form.elements.service.value;form.dispatchEvent(new Event('input',{bubbles:true}));setStatus('تمت استعادة نطاق المشروع.');}catch{setStatus('تعذر قراءة المسودة.');}});
  form.querySelector('[data-quote-clear]').addEventListener('click',()=>{try{localStorage.removeItem(key);consent.checked=false;setStatus('تم حذف المسودة.');}catch{setStatus('تعذر حذف المسودة.');}});
  form.querySelector('[data-request-send]').addEventListener('click',e=>{if(e.currentTarget.hasAttribute('href'))rdConversionCountV37('whatsapp_open');});
  form.addEventListener('focusin',e=>{const step=e.target.closest('[data-quote-step]');if(step){form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="'+step.dataset.quoteStep+'"]').setAttribute('aria-current','step');}});
