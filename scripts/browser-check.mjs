@@ -198,6 +198,7 @@ try {
  report.interactions.push('category filters, search, clear, reset and contextual quote links');
  await page.setViewportSize({width:390,height:844});
  await page.goto(base);
+ await page.locator('#design-gallery').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
  await page.locator('[data-mobile-quote]').waitFor({state:'visible'});
  await page.locator('[data-mobile-quote]').click();
  await page.waitForFunction(()=>document.querySelector('[data-mobile-quote]').hidden);
@@ -501,6 +502,19 @@ try {
  assert.ok((await rcEstimate.locator('[data-estimate-result]').textContent()).includes('تعذر'));
  assert.ok(page.url().endsWith('#estimate'));
  report.interactions.push('RC11.0 estimate shared validation and blocked external transfer');
+ // RC12: homepage shortcut must not duplicate the hero or obstruct form controls.
+ for(const width of [320,360,390,430,768,1024,1440]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(base);
+   await page.evaluate(async()=>{for(const img of document.images)if(img.getAttribute('src'))img.loading='eager';await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});
+   await page.locator('[data-mobile-quote]').waitFor({state:'hidden'});
+   assert.equal(await page.locator('[data-mobile-quote]').getAttribute('aria-label'),'الانتقال إلى نموذج طلب عرض السعر');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'RC12 overflow '+width);
+   const actions=await page.locator('.rd-hero-copy .rd-actions>a, .rd-banner-actions>a').evaluateAll(nodes=>nodes.map(n=>({height:n.getBoundingClientRect().height,clipped:n.scrollWidth>n.clientWidth+3})));
+   assert.ok(actions.length>=4&&actions.every(a=>a.height>=44&&!a.clipped),'RC12 action geometry '+width);
+   await page.screenshot({path:'qa-report/rc12-home-'+width+'.png',fullPage:true});
+ }
+ report.interactions.push('RC12 seven viewport decoded homepage captures and CTA regression');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

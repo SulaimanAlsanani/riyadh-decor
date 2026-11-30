@@ -97,6 +97,6 @@ $services = rd_services();
         </div>
         <?php rd_request_form('', true); ?>
     </section>
-<a class="rd-mobile-quote rd-button rd-button-solid" data-mobile-quote href="#quick-quote" hidden>اطلب عرض سعر <span aria-hidden="true">←</span></a>
+<a class="rd-mobile-quote rd-button rd-button-solid" data-mobile-quote aria-label="الانتقال إلى نموذج طلب عرض السعر" href="#quick-quote" hidden>اطلب عرض سعر <span aria-hidden="true">←</span></a>
 </main>
 <?php get_footer(); ?>
