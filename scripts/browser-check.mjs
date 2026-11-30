@@ -600,6 +600,33 @@ try {
    }
  }
  report.interactions.push('RC12.4 responsive detail grid checks across 54 route-width combinations');
+ // RC12.5: stale review, reset, direct script changes and sanitized WhatsApp URL.
+ for(const width of [390,768,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const route of ['contact/','services/mirrors/']){
+     await page.goto(base+route);
+     const f=page.locator('[data-request]').first();
+     const prepare=async()=>{await f.locator('[name=customer]').fill('اختبار');await f.locator('[name=area]').fill('الرياض');await f.locator('[name=details]').fill('تفاصيل المشروع');await f.locator('[type=submit]').click();assert.equal(await f.locator('[data-request-review]').isVisible(),true);};
+     await prepare();
+     await f.evaluate(el=>{el.elements.details.value='تغيير صامت';el.querySelector('[data-request-send]').click();});
+     assert.equal(await f.locator('[data-request-send]').getAttribute('href'),null);
+     assert.equal(await f.locator('[data-request-error]').isVisible(),true);
+     await prepare();
+     await f.evaluate(el=>el.reset());
+     assert.equal(await f.locator('[data-request-review]').isVisible(),false);
+     assert.equal(await f.locator('[data-request-send]').getAttribute('href'),null);
+     assert.equal(await f.locator('[data-request-message]').textContent(),'');
+     await f.evaluate(el=>{const u=new URL(el.dataset.whatsapp);u.searchParams.set('unexpected','1');u.hash='fragment';el.dataset.whatsapp=u.href;});
+     await prepare();
+     const url=new URL(await f.locator('[data-request-send]').getAttribute('href'));
+     assert.equal(url.searchParams.has('unexpected'),false);
+     assert.equal(url.hash,'');
+     assert.ok(url.searchParams.get('text').includes('تفاصيل المشروع'));
+     await f.locator('[name=details]').fill('تعديل');
+     assert.equal(await f.locator('[data-request-send]').getAttribute('href'),null);
+   }
+ }
+ report.interactions.push('RC12.5 stale review, reset and canonical WhatsApp URL across six route-width combinations');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
