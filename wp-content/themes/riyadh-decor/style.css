@@ -1179,3 +1179,22 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen{
  .rd-dialog-thumbs button{content-visibility:auto;contain-intrinsic-size:auto 54px auto 54px}
 }
+
+/* RC12 — compact homepage actions and unobstructed mobile content. */
+@media screen {
+ .rd-home-v32-flow .rd-hero-copy,.rd-home-v32-flow .rd-home-banner-content {min-inline-size:0}
+ .rd-home-v32-flow .rd-hero-copy .rd-actions>a,.rd-home-v32-flow .rd-banner-actions>a {min-block-size:44px;max-inline-size:100%;justify-content:center;text-align:center;line-height:1.45;word-break:normal;overflow-wrap:break-word}
+ .rd-home-v32-flow #services .rd-card-actions>a {word-break:normal;overflow-wrap:break-word}
+ .rd-home-v32-flow .rd-mobile-quote:focus-visible {outline:3px solid var(--green);outline-offset:3px}
+}
+@media screen and (max-width:780px) {
+ .rd-home-v32-flow .rd-mobile-quote:not([hidden]) {inset-inline-start:auto;inset-inline-end:10px;max-inline-size:calc(100% - 20px);min-block-size:44px;white-space:normal}
+ .rd-home-v32-flow:has(.rd-mobile-quote:not([hidden])) {scroll-padding-block-end:calc(var(--rd-mobile-dock) + 64px)}
+ body:has(.rd-menu-toggle[aria-expanded=true]) .rd-mobile-quote {display:none!important}
+ .rd-home-v32-flow #quick-quote,.rd-home-v32-flow #request {scroll-margin-block-end:calc(var(--rd-mobile-dock) + 12px)}
+}
+@media screen and (max-width:420px) {
+ .rd-home-v32-flow .rd-hero-copy .rd-actions {gap:8px}
+ .rd-home-v32-flow .rd-hero-copy .rd-actions>a {padding-inline:8px}
+ .rd-home-v32-flow .rd-banner-actions>a {min-inline-size:0}
+}

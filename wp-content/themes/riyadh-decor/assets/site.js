@@ -421,9 +421,13 @@ const quoteTarget = document.querySelector('#request');
 const quickTarget = document.querySelector('#quick-quote');
 if (quoteShortcut && quoteTarget && 'IntersectionObserver' in window) {
  const visibility = new Map();
- const observer = new IntersectionObserver(entries=>{for(const entry of entries)visibility.set(entry.target,entry.isIntersecting);quoteShortcut.hidden=[...visibility.values()].some(Boolean);},{threshold:0.05});
- observer.observe(quoteTarget);
- if(quickTarget)observer.observe(quickTarget);
+ const targets = [quoteTarget,quickTarget,document.querySelector('.rd-hero'),document.querySelector('.rd-footer')].filter(Boolean);
+ const mobile = matchMedia('(max-width:780px)');
+ const sync = () => { quoteShortcut.hidden = !mobile.matches || targets.some(t=>visibility.get(t) !== false); };
+ const observer = new IntersectionObserver(entries=>{for(const entry of entries)visibility.set(entry.target,entry.isIntersecting);sync();},{threshold:0});
+ targets.forEach(t=>observer.observe(t));
+ mobile.addEventListener('change',sync);
+ sync();
 }
 
 for(const finder of document.querySelectorAll('[data-finder]')) {const select=finder.querySelector('[data-finder-space]');const update=()=>{let count=0;for(const card of finder.querySelectorAll('[data-finder-card]')){const need=finder.querySelector('[data-finder-need]')?.value||'all';card.hidden=(select.value!=='all'&&!card.dataset.finderCard.split(' ').includes(select.value))||(need!=='all'&&!need.split(' ').includes(card.dataset.finderKey));if(!card.hidden)count++;}finder.querySelector('[data-finder-status]').textContent='الخدمات المناسبة: '+count;};select.addEventListener('change',update);finder.querySelector('[data-finder-need]')?.addEventListener('change',update);update();}
