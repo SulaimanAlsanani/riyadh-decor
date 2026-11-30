@@ -1224,7 +1224,7 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 }
 
 @media screen and (max-width:780px) {
- body:has(.rd-home-v32-flow):has(.rd-mobile-nav-v35:not([hidden])) .rd-float {display:none!important}
+ body:has(.rd-mobile-nav-v35:not([hidden])) .rd-float {display:none!important}
 }
 
 /* RC12.2: responsive category density and consistent internal-page actions. */
@@ -1253,4 +1253,36 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  .rd-service-hero-v32 {padding-block:20px}
  .rd-page-top {padding-block:16px 20px}
  .rd-service-hero-grid-v32 p {margin-block:10px 16px}
+}
+
+/* RC12.3 — one mobile navigation layer, direct contact retained in the footer. */
+@media screen {
+ .rd-float[hidden]{display:none!important}
+ .rd-footer-contact-links {display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+ .rd-footer-contact-links>a {display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%;overflow-wrap:break-word}
+ .rd-footer-contact-links>a:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+ .rd-photo-v33 .rd-photo-actions {align-items:stretch}
+ .rd-photo-v33 .rd-photo-actions>* {min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:break-word}
+ .rd-photo-v33 .rd-photo-caption {overflow-wrap:break-word}
+ .rd-design-tags-v33 span {max-inline-size:100%;overflow-wrap:break-word}
+ .rd-gallery-tools-v33 label {display:flex;flex-direction:column;gap:4px;overflow-wrap:break-word}
+ .rd-gallery-tools-v33 :is(input,select,button) {box-sizing:border-box;min-inline-size:0;max-inline-size:100%;min-block-size:44px}
+ .rd-service-hero-grid-v32 .rd-actions>a:focus-visible {outline:2px solid #fff;outline-offset:3px}
+}
+@media screen and (max-width:780px) {
+ .rd-gallery-hero-v33 {padding-block:20px 24px}
+ .rd-service-hero-grid-v32 {gap:14px}
+ .rd-service-hero-photo-v32 img {aspect-ratio:16/10}
+ .rd-gallery-tools-v33 {gap:8px}
+ .rd-photo-v33>a img {aspect-ratio:4/3}
+ .rd-photo-v33 .rd-photo-actions {gap:6px}
+ .rd-mobile-nav-v35 a {white-space:normal}
+ .rd-footer-bottom {scroll-margin-block-end:calc(var(--rd-mobile-dock) + 8px)}
+}
+@media screen and (max-width:430px) {
+ .rd-gallery-tools-v33 {padding:10px}
+ .rd-service-hero-grid-v32 {gap:12px}
+ .rd-service-hero-photo-v32 span {padding:6px 10px}
+ .rd-photo-v33 .rd-photo-actions>* {width:100%;justify-content:center;text-align:center}
+ .rd-gallery-hero-v33 {padding-block:16px 20px}
 }
