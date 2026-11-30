@@ -198,6 +198,8 @@ if (typeof HTMLDialogElement !== 'undefined') {
     let items = [];
     let current = 0;
     let source;
+    let galleryTags = [];
+    const readTags = item => { try { return JSON.parse(item.closest('.rd-photo')?.dataset.designTags || '{}') || {}; } catch { return {}; } };
 
     const show = (index) => {
         if (!items.length) return;
@@ -206,7 +208,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
         image.src = items[current].href;
         for (const button of lightbox.querySelectorAll('[data-prev],[data-next]')) button.disabled = items.length < 2;
         lightbox.classList.remove('rd-dialog-zoomed');lightbox.querySelector('[data-zoom]').setAttribute('aria-pressed','false');
-        const similar=lightbox.querySelector('[data-similar]');similar.replaceChildren();let tags={};try{tags=JSON.parse(items[current].closest('.rd-photo').dataset.designTags||'{}');}catch{}const candidates=items.map((item,i)=>{let other={};try{other=JSON.parse(item.closest('.rd-photo').dataset.designTags||'{}');}catch{}return {i,score:Object.keys(tags).reduce((n,k)=>n+(tags[k]||[]).filter(t=>(other[k]||[]).includes(t)).length,0)};}).filter(x=>x.i!==current&&x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);if(candidates.length){const label=document.createElement('strong');label.textContent='تصاميم مشابهة حسب الوصف';similar.append(label);for(const x of candidates){const button=document.createElement('button');button.type='button';button.textContent=items[x.i].dataset.caption;button.addEventListener('click',()=>show(x.i));similar.append(button);}}
+        const similar=lightbox.querySelector('[data-similar]');similar.replaceChildren();const tags=galleryTags[current]||{};const candidates=galleryTags.map((other,i)=>({i,score:Object.keys(tags).reduce((n,k)=>n+(Array.isArray(tags[k])?tags[k]:[]).filter(t=>Array.isArray(other[k])&&other[k].includes(t)).length,0)})).filter(x=>x.i!==current&&x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);if(candidates.length){const label=document.createElement('strong');label.textContent='تصاميم مشابهة حسب الوصف';similar.append(label);for(const x of candidates){const button=document.createElement('button');button.type='button';button.textContent=items[x.i].dataset.caption;button.addEventListener('click',()=>show(x.i));similar.append(button);}}
         image.alt = items[current].dataset.caption;
         for (const [i,button] of Array.from(thumbs.children).entries()) button.setAttribute('aria-pressed',String(i===current));
         caption.textContent = (current + 1).toLocaleString('ar-SA') + ' / ' + items.length.toLocaleString('ar-SA') + ' — ' + items[current].dataset.caption;
@@ -219,6 +221,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
             event.preventDefault();
             source = link;
             items = Array.from(gallery.querySelectorAll('[data-gallery-image]')).filter(item=>!item.closest('.rd-photo')?.hidden);
+            galleryTags = items.map(readTags);
             thumbs.replaceChildren(...items.map((item,index)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',item.dataset.caption);const thumb=document.createElement('img');thumb.src=item.querySelector('img').currentSrc || item.href;thumb.loading='lazy';thumb.decoding='async';thumb.width=48;thumb.height=48;thumb.alt='';b.append(thumb);b.addEventListener('click',()=>show(index));return b;}));
             show(items.indexOf(link));
             lightbox.showModal();
@@ -241,7 +244,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
     lightbox.addEventListener('click', (event) => {
         if (event.target === lightbox) lightbox.close();
     });
-    lightbox.addEventListener('close', () => { image.removeAttribute('src'); thumbs.replaceChildren(); lightbox.querySelector('[data-similar]').replaceChildren(); items = []; if(source?.isConnected) source.focus(); });
+    lightbox.addEventListener('close', () => { image.removeAttribute('src'); thumbs.replaceChildren(); lightbox.querySelector('[data-similar]').replaceChildren(); items = []; galleryTags = []; if(source?.isConnected) source.focus(); source = null; });
 }
 
 for (const container of document.querySelectorAll('[data-film]')) {

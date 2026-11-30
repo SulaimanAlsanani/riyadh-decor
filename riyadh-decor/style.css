@@ -1167,3 +1167,15 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  .rd-dialog-controls button{min-inline-size:0;white-space:normal;padding-inline:6px}
  .rd-editorial-gallery .rd-gallery-tile>span{padding:10px}
 }
+
+/* RC10.9: reserve the critical hero alignment and reduce font-dependent wrapping. */
+@media screen and (max-width:780px){
+ .rd-home-v32-flow .rd-hero{align-items:start}
+ .rd-home-v32-flow .rd-hero-content{align-self:start}
+ .rd-home-v32-flow .rd-hero-copy .rd-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .rd-home-v32-flow .rd-hero-copy .rd-actions>a{min-inline-size:0;white-space:normal;justify-content:center;text-align:center}
+ .rd-header-v35 .rd-menu-toggle{min-inline-size:96px;justify-content:center}
+}
+@media screen{
+ .rd-dialog-thumbs button{content-visibility:auto;contain-intrinsic-size:auto 54px auto 54px}
+}

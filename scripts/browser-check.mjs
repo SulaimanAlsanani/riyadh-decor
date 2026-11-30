@@ -49,6 +49,11 @@ try {
      await perf.waitForTimeout(500);
      const eventDuration=await perf.evaluate(()=>window.rdPerf.maxEventDuration);
      if(width===1440) assert.ok(initial.heroSource.endsWith('majlis-desktop-opt.webp'),'desktop optimized hero');
+     assert.ok(Number.isFinite(initial.lcpMs)&&initial.lcpMs>0&&initial.lcpMs<=4000,'RC10.9 LCP regression '+width+' '+initial.lcpMs);
+     assert.ok(initial.cls<=0.1,'RC10.9 CLS regression '+width+' '+initial.cls);
+     assert.ok(initial.transferBytes<=1600000,'RC10.9 transfer budget '+width+' '+initial.transferBytes);
+     initial.fontRequests=await perf.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.woff2')).map(r=>({name:r.name.split('/').pop(),start:r.startTime,end:r.responseEnd,bytes:r.transferSize})));
+     assert.ok(initial.fontRequests.some(r=>r.name==='almarai-5.woff2'),'RC10.9 critical heading font request');
      report.performance.push({width,profile:'cold cache, 1.6 Mbps, 100ms latency, 4x CPU',...initial,maxSampledInteractionMs:eventDuration});
    } finally {await perf.close();}
  }
