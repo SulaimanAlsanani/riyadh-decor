@@ -401,8 +401,26 @@ try {
  await dialog109.press('End');assert.equal(await dialog109.locator('.rd-dialog-thumbs button').last().getAttribute('aria-pressed'),'true');
  await dialog109.press('Home');assert.equal(await dialog109.locator('.rd-dialog-thumbs button').first().getAttribute('aria-pressed'),'true');
  assert.ok(await dialog109.locator('.rd-dialog-controls button').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=44)));
- await dialog109.locator('[data-close]').click();assert.equal(await dialog109.locator('.rd-dialog-thumbs button').count(),0);
- assert.equal(await firstGalleryLink.evaluate(e=>document.activeElement===e),true);
+ const checkGalleryClosed = async (sourceLink) => {
+   await dialog109.waitFor({state:'hidden'});
+   await page.waitForFunction(()=>{const d=document.querySelector('.rd-dialog');return !d.open&&!d.querySelector('figure img').hasAttribute('src')&&!d.querySelector('.rd-dialog-thumbs').children.length&&!d.querySelector('[data-similar]').children.length;});
+   assert.equal(await dialog109.locator('.rd-dialog-thumbs button').count(),0);
+   assert.equal(await dialog109.locator('figure img').getAttribute('src'),null);
+   assert.equal(await dialog109.locator('figcaption').textContent(),'');
+   assert.equal(await dialog109.locator('[data-zoom]').getAttribute('aria-pressed'),'false');
+   assert.equal(await sourceLink.evaluate(e=>document.activeElement===e),true);
+ };
+ await dialog109.locator('[data-close]').click();await checkGalleryClosed(firstGalleryLink);
+ const secondGalleryLink=page.locator('[data-gallery-image]').nth(1);
+ await secondGalleryLink.click();await dialog109.waitFor({state:'visible'});
+ assert.equal(await dialog109.locator('.rd-dialog-thumbs button').count(),thumbCount109);
+ assert.equal(await dialog109.locator('.rd-dialog-thumbs button').nth(1).getAttribute('aria-pressed'),'true');
+ await dialog109.locator('[data-zoom]').click();await page.keyboard.press('Escape');await checkGalleryClosed(secondGalleryLink);
+ await firstGalleryLink.click();await dialog109.waitFor({state:'visible'});
+ await dialog109.evaluate(d=>d.dispatchEvent(new MouseEvent('click',{bubbles:true})));await checkGalleryClosed(firstGalleryLink);
+ await firstGalleryLink.click();await dialog109.waitFor({state:'visible'});
+ await dialog109.evaluate(d=>d.close());await checkGalleryClosed(firstGalleryLink);
+ report.interactions.push('RC10.9 gallery lifecycle: button, Escape, backdrop handler, native close and reopen');
  report.interactions.push('RC10.9 accessible gallery status, keyboard boundaries and resource cleanup');
 
 

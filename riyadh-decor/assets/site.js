@@ -229,7 +229,24 @@ if (typeof HTMLDialogElement !== 'undefined') {
         });
     }
     lightbox.querySelector('[data-zoom]').addEventListener('click',e=>{const active=lightbox.classList.toggle('rd-dialog-zoomed');e.currentTarget.setAttribute('aria-pressed',String(active));});
-    close.addEventListener('click', () => lightbox.close());
+    const clearGallery = () => {
+        image.removeAttribute('src');
+        image.alt = '';
+        caption.textContent = '';
+        thumbs.replaceChildren();
+        lightbox.querySelector('[data-similar]').replaceChildren();
+        lightbox.classList.remove('rd-dialog-zoomed');
+        lightbox.querySelector('[data-zoom]').setAttribute('aria-pressed','false');
+        items = []; galleryTags = []; current = 0;
+        const previousSource = source; source = null;
+        if (previousSource?.isConnected) previousSource.focus();
+    };
+    const closeGallery = () => {
+        if (lightbox.open) lightbox.close();
+        clearGallery();
+    };
+    close.addEventListener('click', closeGallery);
+    lightbox.addEventListener('cancel', event => { event.preventDefault(); closeGallery(); });
     lightbox.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
     lightbox.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
     lightbox.addEventListener('keydown', (event) => {
@@ -242,9 +259,10 @@ if (typeof HTMLDialogElement !== 'undefined') {
         }
     });
     lightbox.addEventListener('click', (event) => {
-        if (event.target === lightbox) lightbox.close();
+        if (event.target === lightbox) closeGallery();
     });
-    lightbox.addEventListener('close', () => { image.removeAttribute('src'); thumbs.replaceChildren(); lightbox.querySelector('[data-similar]').replaceChildren(); items = []; galleryTags = []; if(source?.isConnected) source.focus(); source = null; });
+    // Native/programmatic close fallback; ignore a queued close event after reopening.
+    lightbox.addEventListener('close', () => { if (!lightbox.open && source) clearGallery(); });
 }
 
 for (const container of document.querySelectorAll('[data-film]')) {
