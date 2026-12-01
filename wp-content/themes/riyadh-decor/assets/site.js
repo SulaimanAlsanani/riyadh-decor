@@ -69,12 +69,12 @@ for (const list of document.querySelectorAll('[data-service-list]')) {
     for (const button of groups) button.setAttribute('aria-pressed', String(button.dataset.serviceGroup === activeGroup));
 
     const update = () => {
-        const words = normalizeServiceSearch(search.value).split(/\s+/).filter(Boolean);
+        const words = [...new Set(normalizeServiceSearch(search.value).split(/\s+/).filter(Boolean))];
         let count = 0;
         for (const { element, group, text } of cards) {
             const matchesGroup = activeGroup === 'all' || group === activeGroup;
             const visible = matchesGroup && words.every((word) => text.includes(word));
-            element.hidden = !visible;
+            if(element.hidden===visible)element.hidden = !visible;
             if (visible) count++;
         }
         empty.hidden = count > 0;
@@ -473,7 +473,34 @@ for(const form of document.querySelectorAll('[data-estimate]')){
 for(const form of document.querySelectorAll('[data-request]')){const dimensions=new URLSearchParams(location.search).get('dimensions');if(dimensions&&!form.elements.details.value){form.elements.details.value=dimensions.slice(0,200);form.elements.details.dispatchEvent(new Event('input',{bubbles:true}));}}
 
 /* V1.7.0: filter captions without changing the lightbox source order. */
-for(const tools of document.querySelectorAll('[data-gallery-tools]')){const gallery=tools.parentElement.querySelector('[data-gallery]');if(!gallery)continue;const input=tools.querySelector('[data-gallery-search]');const filters=[...tools.querySelectorAll('[data-gallery-filter]')];const update=()=>{let count=0;for(const item of gallery.querySelectorAll('.rd-photo')){const tags=rdCleanTags(item.dataset.designTags);const words=normalizeServiceSearch(input.value).split(/\s+/).filter(Boolean);const hay=normalizeServiceSearch(item.querySelector('.rd-photo-caption').textContent+' '+item.querySelector('.rd-design-reference').textContent);item.hidden=!words.every(word=>hay.includes(word))||filters.some(f=>f.value&&!(tags[f.dataset.galleryFilter]||[]).includes(f.value));if(!item.hidden)count++;}tools.querySelector('[data-gallery-results]').textContent='الصور المطابقة: '+count;const empty=tools.parentElement.querySelector('[data-gallery-empty]');if(empty)empty.hidden=count!==0;};input.addEventListener('input',update);filters.forEach(f=>f.addEventListener('change',update));tools.querySelector('[data-gallery-clear]').addEventListener('click',()=>{input.value='';filters.forEach(f=>f.value='');update();input.focus();});tools.hidden=false;update();}
+for (const tools of document.querySelectorAll('[data-gallery-tools]')) {
+    const gallery=tools.parentElement.querySelector('[data-gallery]');
+    if (!gallery) continue;
+    const input=tools.querySelector('[data-gallery-search]');
+    const filters=[...tools.querySelectorAll('[data-gallery-filter]')];
+    const status=tools.querySelector('[data-gallery-results]');
+    const empty=tools.parentElement.querySelector('[data-gallery-empty]');
+    const items=[...gallery.querySelectorAll('.rd-photo')].map(item=>({
+        item, tags:rdCleanTags(item.dataset.designTags),
+        hay:normalizeServiceSearch(item.querySelector('.rd-photo-caption').textContent+' '+item.querySelector('.rd-design-reference').textContent)
+    }));
+    const update=()=>{
+        const words=[...new Set(normalizeServiceSearch(input.value).split(/\s+/).filter(Boolean))];
+        const selected=filters.filter(f=>f.value).map(f=>[f.dataset.galleryFilter,f.value]);
+        let count=0;
+        for (const {item,tags,hay} of items) {
+            const hidden=!words.every(word=>hay.includes(word))||selected.some(([key,value])=>!(tags[key]||[]).includes(value));
+            if(item.hidden!==hidden)item.hidden=hidden;
+            if(!hidden)count++;
+        }
+        status.textContent='الصور المطابقة: '+count;
+        if(empty)empty.hidden=count!==0;
+    };
+    input.addEventListener('input',update);
+    filters.forEach(f=>f.addEventListener('change',update));
+    tools.querySelector('[data-gallery-clear]').addEventListener('click',()=>{input.value='';filters.forEach(f=>f.value='');update();input.focus();});
+    tools.hidden=false;update();
+}
 for(const form of document.querySelectorAll('[data-estimate]')){const service=new URLSearchParams(location.search).get('service');if(service&&Array.from(form.elements.service.options).some(o=>o.value===service))form.elements.service.value=service;}
 
 /* V2: carry the selected gallery reference into the editable quote. */
