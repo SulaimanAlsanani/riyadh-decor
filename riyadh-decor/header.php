@@ -44,7 +44,7 @@
                         <a href="<?php echo esc_url(rd_url('services/' . $slug)); ?>"><?php echo esc_html($nav_services[$slug]['short']); ?></a>
                         <?php endforeach; ?>
                     </div>
-                    <div class="rd-mega-bottom"><a href="<?php echo esc_url(add_query_arg('group', $group_key, rd_url('services'))); ?>">عرض خدمات <?php echo esc_html($label); ?> ←</a><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات ←</a></div>
+                    <div class="rd-mega-bottom"><a href="<?php echo esc_url(add_query_arg('group', $group_key, rd_url('services'))); ?>">عرض القسم ←</a><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات ←</a></div>
                 </div>
             </details>
             <?php endforeach; ?>

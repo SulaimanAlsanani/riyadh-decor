@@ -77,7 +77,7 @@ function rd_heading($title, $intro = '', $link = '', $label = '') {
     <?php
 }
 
-function rd_service_cards($services, $section = 'services') {
+function rd_service_cards($services, $section = 'services', $compact = false) {
     $is_gallery = $section === 'gallery';
     $link_label = $is_gallery ? 'عرض الصور' : 'تفاصيل الخدمة';
     $group_labels = [];
@@ -94,7 +94,7 @@ function rd_service_cards($services, $section = 'services') {
     $total = count($services);
     ?>
     <div data-service-list>
-    <?php if ($total > 1): ?>
+    <?php if ($total > 1 && !$compact): ?>
         <div class="rd-service-filters" data-service-filters hidden>
             <label class="rd-service-search">
                 <span><?php echo $is_gallery ? 'ابحث في المعرض' : 'ابحث عن خدمة'; ?></span>
@@ -120,7 +120,7 @@ function rd_service_cards($services, $section = 'services') {
                     <?php endif; ?>
                     <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($service['card_title'] ?? $service['name']); ?></a></h3>
                     <p><?php echo esc_html($service['intro']); ?></p>
-                    <?php if(!$is_gallery): ?><small class="rd-card-options-v32"><?php echo esc_html(rd_service_specs()[$slug]['types'] ?? ''); ?></small><?php endif; ?>
+                    <?php if(!$is_gallery && !$compact): ?><small class="rd-card-options-v32"><?php echo esc_html(rd_service_specs()[$slug]['types'] ?? ''); ?></small><?php endif; ?>
                     <div class="rd-card-actions">
                         <a class="rd-text-link" href="<?php echo esc_url($url); ?>"><?php echo esc_html($link_label); ?> <span aria-hidden="true">←</span><span class="screen-reader-text">: <?php echo esc_html($service['short']); ?></span></a>
                         <?php if (!$is_gallery): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg('service', $slug, rd_url('contact'))); ?>">طلب سعر<span class="screen-reader-text">: <?php echo esc_html($service['short']); ?></span></a><?php endif; ?>
@@ -129,7 +129,7 @@ function rd_service_cards($services, $section = 'services') {
             </article>
         <?php endforeach; ?>
     </div>
-    <?php if ($total > 1): ?>
+    <?php if ($total > 1 && !$compact): ?>
         <div class="rd-service-empty" data-service-empty hidden>
             <p>لا توجد نتائج مطابقة.</p>
             <button class="rd-button rd-button-line" type="button" data-service-reset>عرض الكل</button>

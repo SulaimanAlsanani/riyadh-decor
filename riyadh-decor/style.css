@@ -1376,3 +1376,27 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  .rd-header-categories .rd-service-category>summary {gap:8px}
  .rd-header-categories .rd-category-tray {padding:10px}
 }
+
+/* Editorial clarity: scoped hierarchy and clean commercial copy. */
+@media screen {
+ .rd-header-categories .rd-navigation {font-weight:500}
+ .rd-header-categories .rd-navigation>details>summary,.rd-header-categories .rd-navigation>a {font-weight:700}
+ .rd-header-categories .rd-category-tray .rd-mega-group a {font-size:.875rem;line-height:1.6;padding:10px 12px}
+ .rd-home-v32-flow .rd-hero-copy h1 {font-size:clamp(1.8rem,3.6vw,3.5rem);line-height:1.4;max-inline-size:23ch}
+ .rd-home-v32-flow .rd-hero-copy>p:not(.rd-kicker) {font-size:clamp(.9375rem,1.3vw,1.125rem);line-height:1.8;max-inline-size:55ch}
+ .rd-home-v32-flow :is(.rd-section-head h2,.rd-home-intro h2,.rd-quick-quote h2,.rd-home-banner-content h2,.rd-home-request h2) {font-size:clamp(1.375rem,2vw,1.875rem);line-height:1.45;text-wrap:balance}
+ .rd-home-v32-flow :is(.rd-section-head,.rd-home-intro,.rd-quick-quote,.rd-home-banner-content)>div>p {font-size:.9375rem;line-height:1.75}
+ .rd-home-v32-flow .rd-section-head h2 {margin-block:0 6px}
+ .rd-home-v32-flow #services .rd-card-body {gap:8px}
+ .rd-home-v32-flow #services .rd-card-body h3 {font-size:clamp(1rem,1.3vw,1.125rem);line-height:1.5}
+ .rd-home-v32-flow #services .rd-card-body>p {font-size:.875rem;line-height:1.7}
+ .rd-home-v32-flow .rd-category-copy strong,.rd-home-v32-flow .rd-gallery-tile strong {font-size:clamp(.875rem,1.25vw,1.0625rem);line-height:1.5}
+ .rd-home-v32-flow .rd-hero-proof {display:none}
+ .rd-footer .rd-footer-lead h2 {font-size:clamp(1.25rem,2vw,1.625rem);line-height:1.5}
+}
+@media screen and (max-width:780px) {
+ .rd-home-v32-flow .rd-hero-copy h1 {font-size:clamp(1.625rem,5.5vw,2.125rem)}
+ .rd-home-v32-flow .rd-hero-copy>p:not(.rd-kicker) {font-size:.9375rem}
+ .rd-home-v32-flow #services .rd-card-body>p {font-size:.875rem}
+ .rd-home-v32-flow .rd-steps li h3 {font-size:1rem}
+}

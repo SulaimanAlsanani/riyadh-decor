@@ -665,6 +665,13 @@ try {
    if(width===390||width===1440)await page.locator('.rd-header').screenshot({path:'qa-report/header-spacing-'+width+'.png'});
  }
  report.interactions.push('Responsive header spacing and overflow checks');
+ await page.goto(base);
+ assert.equal(await page.locator('#services [data-service-filters]').count(),0);
+ assert.equal(await page.locator('#services .rd-card').count(),6);
+ assert.equal(await page.locator('#services .rd-card-options-v32').count(),0);
+ assert.equal(await page.locator('#services .rd-card-quote').count(),6);
+ assert.equal(await page.locator('#rd-gallery-title').textContent(),'معرض التصاميم');
+ report.interactions.push('Concise formal homepage and uncluttered featured services');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
