@@ -14,7 +14,7 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="rd-skip" href="#content">انتقل إلى المحتوى</a>
-<header class="rd-header rd-polished-header rd-header-v13 rd-header-v17 rd-header-v31 rd-header-v35">
+<header class="rd-header rd-polished-header rd-header-v13 rd-header-v17 rd-header-v31 rd-header-v35 rd-header-categories">
     <div class="rd-topbar"><div class="rd-shell"><span>الديكور والتشطيبات الداخلية والخارجية · الرياض</span><div><a href="<?php echo esc_url(rd_tel()); ?>"><bdi><?php echo esc_html(rd_phone()); ?></bdi></a><a href="<?php echo esc_url(rd_wa()); ?>" target="_blank" rel="noopener">واتساب</a></div></div></div>
     <div class="rd-shell rd-header-inner">
         <?php if (has_custom_logo()): ?>
@@ -28,22 +28,34 @@
         <button class="rd-menu-toggle" type="button" aria-expanded="false" aria-controls="rd-navigation"><?php rd_icon('menu'); ?> القائمة</button>
         <nav class="rd-navigation" id="rd-navigation" data-initial-menu aria-label="القائمة الرئيسية">
             <a href="<?php echo esc_url(rd_url()); ?>"<?php if (is_front_page()) echo ' aria-current="page"'; ?>>الرئيسية</a>
-            <details class="rd-service-nav" data-nav-disclosure>
-                <summary>الخدمات</summary>
-                <div class="rd-nav-tray rd-mega">
-                    <?php $nav_services = rd_services(); $nav_seen = []; ?>
-                    <?php foreach (rd_service_groups() as [$label, $slugs]): ?>
-                        <div class="rd-mega-group"><strong><?php echo esc_html($label); ?></strong>
-                        <?php foreach ($slugs as $slug): if (!isset($nav_services[$slug]) || isset($nav_seen[$slug])) continue; $nav_seen[$slug] = true; ?>
-                            <a href="<?php echo esc_url(rd_url('services/' . $slug)); ?>"><?php echo esc_html($nav_services[$slug]['short']); ?></a>
-                        <?php endforeach; ?></div>
-                    <?php endforeach; ?>
-                    <?php if ($remaining = array_diff_key($nav_services, $nav_seen)): ?>
-                        <div class="rd-mega-group"><strong>خدمات أخرى</strong><?php foreach ($remaining as $slug => $service): ?><a href="<?php echo esc_url(rd_url('services/' . $slug)); ?>"><?php echo esc_html($service['short']); ?></a><?php endforeach; ?></div>
-                    <?php endif; ?>
-                    <div class="rd-mega-bottom"><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات ←</a><a href="<?php echo esc_url(rd_url('gallery')); ?>">معرض التصاميم ←</a></div>
+            <?php
+            $nav_services = rd_services();
+            $nav_groups = rd_service_groups();
+            $nav_seen = [];
+            foreach ($nav_groups as $group_key => [$label, $slugs]):
+                $available = array_intersect_key($nav_services, array_fill_keys($slugs, true));
+                if (!$available) continue;
+            ?>
+            <details class="rd-service-nav rd-service-category" data-nav-disclosure data-nav-category="<?php echo esc_attr($group_key); ?>">
+                <summary><?php echo esc_html($label); ?></summary>
+                <div class="rd-nav-tray rd-mega rd-category-tray">
+                    <div class="rd-mega-group">
+                        <?php foreach ($slugs as $slug): if (!isset($available[$slug]) || isset($nav_seen[$slug])) continue; $nav_seen[$slug] = true; ?>
+                        <a href="<?php echo esc_url(rd_url('services/' . $slug)); ?>"><?php echo esc_html($nav_services[$slug]['short']); ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="rd-mega-bottom"><a href="<?php echo esc_url(add_query_arg('group', $group_key, rd_url('services'))); ?>">عرض خدمات <?php echo esc_html($label); ?> ←</a><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات ←</a></div>
                 </div>
             </details>
+            <?php endforeach; ?>
+            <?php if ($remaining = array_diff_key($nav_services, $nav_seen)): ?>
+            <details class="rd-service-nav rd-service-category" data-nav-disclosure data-nav-category="other">
+                <summary>خدمات أخرى</summary>
+                <div class="rd-nav-tray rd-mega rd-category-tray"><div class="rd-mega-group">
+                <?php foreach ($remaining as $slug => $service): ?><a href="<?php echo esc_url(rd_url('services/' . $slug)); ?>"><?php echo esc_html($service['short']); ?></a><?php endforeach; ?>
+                </div><div class="rd-mega-bottom"><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات ←</a></div></div>
+            </details>
+            <?php endif; ?>
             <a href="<?php echo esc_url(rd_url('gallery')); ?>">معرض الأعمال</a>
             <a href="<?php echo esc_url(rd_url('about')); ?>">من نحن</a>
             <form class="rd-search rd-nav-search-v23" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>"><label class="rd-visually-hidden" for="rd-nav-search-input">بحث في الموقع</label><input id="rd-nav-search-input" type="search" name="s" placeholder="بحث" required><button type="submit" aria-label="بحث"><?php rd_icon('zoom'); ?></button></form>

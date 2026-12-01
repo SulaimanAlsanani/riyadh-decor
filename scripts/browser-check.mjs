@@ -45,7 +45,7 @@ try {
      await perf.goto(base,{waitUntil:'load',timeout:60000});
      await perf.waitForTimeout(2000);
      const initial=await perf.evaluate(()=>({lcpMs:window.rdPerf.lcp,cls:window.rdPerf.cls,ttfbMs:performance.getEntriesByType('navigation')[0].responseStart,transferBytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),heroSource:document.querySelector('.rd-hero-image').currentSrc,shifts:window.rdPerf.shifts,heroTiming:performance.getEntriesByName(document.querySelector('.rd-hero-image').currentSrc).map(r=>({start:r.startTime,end:r.responseEnd,bytes:r.transferSize}))}));
-     if(width===390){await perf.locator('.rd-menu-toggle').click();await perf.keyboard.press('Escape');}else{await perf.locator('.rd-service-nav summary').click();await perf.keyboard.press('Escape');}
+     if(width===390){await perf.locator('.rd-menu-toggle').click();await perf.keyboard.press('Escape');}else{await perf.locator('.rd-service-nav summary').first().click();await perf.keyboard.press('Escape');}
      await perf.waitForTimeout(500);
      const eventDuration=await perf.evaluate(()=>window.rdPerf.maxEventDuration);
      if(width===1440) assert.ok(initial.heroSource.endsWith('majlis-desktop-opt.webp'),'desktop optimized hero');
@@ -204,8 +204,20 @@ try {
  await page.waitForFunction(()=>document.querySelector('[data-mobile-quote]').hidden);
  await page.evaluate(()=>window.scrollTo(0,0));
  await page.locator('.rd-menu-toggle').click();
- await page.locator('.rd-service-nav summary').click();
- assert.ok(await page.locator('.rd-mega a:visible').count()>=16);
+ const categoryMenus=page.locator('.rd-service-category');
+ assert.equal(await categoryMenus.count(),4);
+ const categoryLabels=['الديكور الداخلي','الأخشاب والزجاج','التشطيبات والترميم','الأعمال الخارجية'];
+ assert.deepEqual(await categoryMenus.locator('summary').allTextContents(),categoryLabels);
+ const serviceLinks=new Set();
+ for(let i=0;i<categoryLabels.length;i++){
+   const category=categoryMenus.nth(i);
+   await category.locator('summary').click();
+   await page.waitForFunction(()=>document.querySelectorAll('.rd-service-category[open]').length===1);
+   const links=await category.locator('.rd-mega-group a:visible').evaluateAll(es=>es.map(e=>e.href));
+   assert.ok(links.length>0);
+   for(const href of links){assert.ok(!serviceLinks.has(href),'Duplicate category service '+href);serviceLinks.add(href);}
+ }
+ assert.ok(serviceLinks.size>=16);
  report.interactions.push('mobile menu and mega menu');
  await page.goto(base+'gallery/mirrors/');
  assert.ok(await page.locator('.rd-photo-zoom').count()>0);
@@ -644,7 +656,7 @@ try {
      const header=document.querySelector('.rd-header-inner');
      const nav=document.querySelector('.rd-navigation');
      const boxes=elements=>elements.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect()).sort((a,b)=>a.left-b.left);
-     const gaps=rects=>rects.slice(1).map((r,i)=>r.left-rects[i].right);
+     const gaps=rects=>{const values=[];for(let i=0;i<rects.length;i++){const a=rects[i];const next=rects.slice(i+1).find(b=>Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2);if(next)values.push(next.left-a.right);}return values;};
      return {headerGaps:gaps(boxes([...header.children])),navGaps:gaps(boxes([...nav.children])),overflow:document.documentElement.scrollWidth>innerWidth+2};
    });
    assert.equal(geometry.overflow,false,'Header page overflow '+width);
