@@ -404,7 +404,7 @@ try {
    await page.locator('.rd-footer-actions a').first().focus();assert.equal(await page.locator('.rd-footer-actions a').first().evaluate(e=>document.activeElement===e),true);
    report.rc109.push({width,...layout});
  }
- await page.setViewportSize({width:1024,height:900});await page.goto(base);await page.locator('.rd-navigation>a').first().focus();await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>document.activeElement===document.querySelector('.rd-menu-toggle'));
+ await page.setViewportSize({width:1280,height:900});await page.goto(base);await page.locator('.rd-navigation>a').first().focus();await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>document.activeElement===document.querySelector('.rd-menu-toggle'));
  report.interactions.push('RC10.9 compact footer, responsive steps, focus and navigation resize');
  await page.setViewportSize({width:390,height:844});await page.goto(base+'gallery/tv-walls/');
  const firstGalleryLink=page.locator('[data-gallery-image]').first();await firstGalleryLink.click();
@@ -648,7 +648,7 @@ try {
  await page.locator('#rd-search-results').getByText('اكتب كلمة للبحث في الخدمات والأدلة.').waitFor();
  report.interactions.push('RC12.6 duplicate search words, unique results and empty normalized query');
  // Header rhythm: verify separated groups and navigation controls at responsive widths.
- for (const width of [320,390,768,781,820,1024,1101,1280,1440]) {
+ for (const width of [320,390,768,781,820,1024,1101,1199,1200,1280,1440,1920]) {
    await page.setViewportSize({width,height:900});
    await page.goto(base);
    await page.evaluate(()=>document.fonts.ready);
@@ -657,11 +657,11 @@ try {
      const nav=document.querySelector('.rd-navigation');
      const boxes=elements=>elements.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect()).sort((a,b)=>a.left-b.left);
      const gaps=rects=>{const values=[];for(let i=0;i<rects.length;i++){const a=rects[i];const next=rects.slice(i+1).find(b=>Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2);if(next)values.push(next.left-a.right);}return values;};
-     return {headerGaps:gaps(boxes([...header.children])),navGaps:gaps(boxes([...nav.children])),overflow:document.documentElement.scrollWidth>innerWidth+2};
+     const groups=boxes([...header.children]);const controls=boxes([...nav.children]);return {headerGaps:gaps(groups),navGaps:gaps(controls),singleRow:groups.every(r=>Math.min(r.bottom,groups[0].bottom)-Math.max(r.top,groups[0].top)>2),navSingleRow:controls.every(r=>Math.min(r.bottom,controls[0].bottom)-Math.max(r.top,controls[0].top)>2),navFits:nav.scrollWidth<=nav.clientWidth+2,menuVisible:!document.querySelector('.rd-menu-toggle').hidden,overflow:document.documentElement.scrollWidth>innerWidth+2};
    });
    assert.equal(geometry.overflow,false,'Header page overflow '+width);
    assert.ok(geometry.headerGaps.length>=1&&geometry.headerGaps.every(g=>g>=7),'Header group spacing '+width+' '+JSON.stringify(geometry));
-   if(width>780)assert.ok(geometry.navGaps.length>=3&&geometry.navGaps.every(g=>g>=6),'Header navigation spacing '+width+' '+JSON.stringify(geometry));
+   if(width>=1200){assert.ok(geometry.navGaps.length>=6&&geometry.navGaps.every(g=>g>=6),'Header navigation spacing '+width+' '+JSON.stringify(geometry));assert.ok(geometry.singleRow&&geometry.navSingleRow&&geometry.navFits&&!geometry.menuVisible,'Single desktop header row '+width+' '+JSON.stringify(geometry));}else{assert.ok(geometry.menuVisible,'Compact header menu '+width);await page.locator('.rd-menu-toggle').click();assert.equal(await page.locator('.rd-service-category:visible').count(),4);await page.keyboard.press('Escape');}
    if(width===390||width===1440)await page.locator('.rd-header').screenshot({path:'qa-report/header-spacing-'+width+'.png'});
  }
  report.interactions.push('Responsive header spacing and overflow checks');
