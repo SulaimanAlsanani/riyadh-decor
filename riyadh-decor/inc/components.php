@@ -6,7 +6,8 @@ function rd_media_filename($key) {
 }
 
 function rd_hero_desktop_file() {
-    return is_file(get_theme_file_path('assets/majlis-desktop-opt.webp')) ? 'majlis-desktop-opt.webp' : 'majlis.webp';
+    static $filename = null;
+    return $filename ??= is_file(get_theme_file_path('assets/majlis-desktop-opt.webp')) ? 'majlis-desktop-opt.webp' : 'majlis.webp';
 }
 
 function rd_image($key, $attributes = []) {

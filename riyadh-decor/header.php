@@ -21,7 +21,7 @@
             <div class="rd-brand"><?php the_custom_logo(); ?><span>ديكورات الرياض</span></div>
         <?php else: ?>
             <a class="rd-brand" href="<?php echo esc_url(rd_url()); ?>">
-                <img src="<?php echo esc_url(rd_asset('logo.png')); ?>" width="70" height="70" decoding="async" alt="">
+                <img src="<?php echo esc_url(rd_asset('logo.png')); ?>" width="70" height="70" decoding="async" fetchpriority="low" alt="">
                 <span>ديكورات الرياض<small>ديكور وتشطيبات</small></span>
             </a>
         <?php endif; ?>

@@ -15,9 +15,13 @@ add_action('after_setup_theme', function () {
 
 add_action('wp_enqueue_scripts', function () {
     $version = wp_get_theme()->get('Version');
-    wp_enqueue_style('rd-fonts', rd_asset('fonts.css'), [], $version);
-    wp_enqueue_style('riyadh-decor', get_stylesheet_uri(), ['rd-fonts'], $version);
-    wp_enqueue_script('riyadh-decor', rd_asset('site.js'), [], $version, ['in_footer' => true, 'strategy' => 'defer']);
+    $asset_version = static function ($path) use ($version) {
+        $file = get_theme_file_path($path);
+        return is_file($file) ? $version . '-' . filemtime($file) : $version;
+    };
+    wp_enqueue_style('rd-fonts', rd_asset('fonts.css'), [], $asset_version('assets/fonts.css'));
+    wp_enqueue_style('riyadh-decor', get_stylesheet_uri(), ['rd-fonts'], $asset_version('style.css'));
+    wp_enqueue_script('riyadh-decor', rd_asset('site.js'), [], $asset_version('assets/site.js'), ['in_footer' => true, 'strategy' => 'defer']);
 });
 
 add_action('customize_register', function ($customize) {

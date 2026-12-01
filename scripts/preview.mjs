@@ -9,6 +9,7 @@ const repository = process.env.GITHUB_REPOSITORY || 'SulaimanAlsanani/riyadh-dec
 const preview = new URL('https://raw.githack.com/' + repository + '/web-preview/');
 const local = new URL('https://preview.invalid/');
 let verified = 0;
+const checkedFiles = new Set();
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await cp(source, output, { recursive: true });
@@ -19,8 +20,10 @@ async function rewrite(raw, page) {
     if (url.origin !== local.origin) return raw;
     if (url.pathname.endsWith('/')) url.pathname += 'index.html';
     const filename = resolve(root, '.' + decodeURIComponent(url.pathname));
-    if (!filename.startsWith(root + sep) || !(await stat(filename)).isFile()) {
-        throw new Error('Missing preview target: ' + page + ' -> ' + raw);
+    if (!filename.startsWith(root + sep)) throw new Error('Invalid preview target: ' + page + ' -> ' + raw);
+    if (!checkedFiles.has(filename)) {
+        if (!(await stat(filename)).isFile()) throw new Error('Missing preview target: ' + page + ' -> ' + raw);
+        checkedFiles.add(filename);
     }
     verified++;
     return new URL(url.pathname.slice(1) + url.search + url.hash, preview).href;
