@@ -1334,7 +1334,7 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 /* Header spacing: balanced desktop groups and comfortable mobile menu. */
 @media screen and (min-width:1101px) {
  .rd-header-v35 .rd-header-inner {column-gap:clamp(20px,2.5vw,40px)}
- .rd-header-v35 .rd-navigation {column-gap:clamp(16px,1.65vw,26px);min-inline-size:0;justify-content:center}
+ .rd-header-v35 .rd-navigation {column-gap:clamp(20px,2.15vw,32px);min-inline-size:0;justify-content:center}
  .rd-header-v35 .rd-navigation>details>summary,.rd-header-v35 .rd-navigation>a {white-space:nowrap}
  .rd-header-v35 .rd-brand {gap:10px}
  .rd-header-v35 .rd-nav-search-v23 {flex:0 1 126px;min-inline-size:96px}
@@ -1342,7 +1342,7 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 }
 @media screen and (min-width:781px) and (max-width:1100px) {
  .rd-header-v35 .rd-header-inner {column-gap:clamp(10px,1.2vw,14px)}
- .rd-header-v35 .rd-navigation {column-gap:clamp(7px,.85vw,10px);min-inline-size:0}
+ .rd-header-v35 .rd-navigation {column-gap:clamp(8px,1vw,12px);min-inline-size:0}
  .rd-header-v35 .rd-nav-search-v23 {flex:0 1 92px;min-inline-size:70px}
  .rd-header-v35 .rd-header-cta {flex-shrink:0}
 }
