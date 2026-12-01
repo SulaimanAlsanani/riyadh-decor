@@ -627,6 +627,14 @@ try {
    }
  }
  report.interactions.push('RC12.5 stale review, reset and canonical WhatsApp URL across six route-width combinations');
+ await page.goto(base+'search/?s='+encodeURIComponent('مرايا مرايا'));
+ await page.locator('#rd-search-results a').first().waitFor();
+ assert.equal(await page.locator('#rd-search-results').getAttribute('aria-busy'),null);
+ const uniqueSearchLinks=await page.locator('#rd-search-results a').evaluateAll(es=>es.map(e=>e.href));
+ assert.equal(new Set(uniqueSearchLinks).size,uniqueSearchLinks.length);
+ await page.goto(base+'search/?s='+encodeURIComponent('ـــ'));
+ await page.locator('#rd-search-results').getByText('اكتب كلمة للبحث في الخدمات والأدلة.').waitFor();
+ report.interactions.push('RC12.6 duplicate search words, unique results and empty normalized query');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

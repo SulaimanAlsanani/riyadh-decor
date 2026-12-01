@@ -8,6 +8,7 @@ const origin = 'https://test.invalid';
 const mount = '/project';
 const errors = [];
 let checked = 0;
+const verifiedFiles = new Set();
 const security={pages:0,activeResources:0,unsafe:[]};
 const imageAudit={pages:0,images:0,lazy:0,eager:0,missingDimensions:[],missingAlt:[],highPriorityLazy:[],galleryLinks:0,invalidGalleryDescriptions:[]};
 
@@ -43,13 +44,14 @@ async function validate(filename) {
     for(const el of $('a[target="_blank"]').toArray())if(!/\b(noopener|noreferrer)\b/.test($(el).attr('rel')||''))security.unsafe.push(filename+' unsafe external tab');
     const location = mount + '/' + filename.slice(output.length + 1, -'index.html'.length);
     if ($('html').attr('dir') !== 'rtl' || $('h1').length !== 1) errors.push(`Invalid layout: ${filename}`);
+    const ids = new Set($('[id]').toArray().map(item=>$(item).attr('id')));
     for (const element of $('[href],[src],[poster],[action],[srcset],[data-contact]').toArray()) {
         const urls = ['href', 'src', 'poster', 'action','data-contact'].map((attribute) => $(element).attr(attribute));
         const srcset = $(element).attr('srcset');
         if (srcset) urls.push(...srcset.split(',').map((value) => value.trim().split(/\s+/)[0]));
         for (const value of urls.filter(Boolean)) {
             if (value.startsWith('#')) {
-                if (!$('[id]').toArray().some((item) => $(item).attr('id') === value.slice(1))) {
+                if (!ids.has(value.slice(1))) {
                     errors.push(`${filename} → ${value}: missing anchor`);
                 }
                 continue;
@@ -63,7 +65,7 @@ async function validate(filename) {
             const relative = decodeURI(url.pathname.slice(mount.length + 1));
             const local = join(output, url.pathname.endsWith('/') ? join(relative, 'index.html') : relative);
             try {
-                if (!(await stat(local)).isFile()) throw new Error();
+                if (!verifiedFiles.has(local)) { if (!(await stat(local)).isFile()) throw new Error(); verifiedFiles.add(local); }
                 checked++;
             } catch {
                 errors.push(`${filename} → ${value}: missing ${local}`);
