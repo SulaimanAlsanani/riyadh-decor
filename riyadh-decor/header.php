@@ -4,8 +4,8 @@
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <?php if (is_front_page()): ?>
-    <link rel="preload" as="image" href="<?php echo esc_url(rd_asset('majlis-sm.webp')); ?>" media="(max-width: 768px)" fetchpriority="high">
-    <link rel="preload" as="image" href="<?php echo esc_url(rd_asset(rd_hero_desktop_file())); ?>" media="(min-width: 769px)" fetchpriority="high">
+    <?php $hero_desktop = rd_hero_desktop_file(); ?>
+    <link rel="preload" as="image" imagesrcset="<?php echo esc_url(rd_asset('majlis-sm.webp')); ?> 768w, <?php echo esc_url(rd_asset($hero_desktop)); ?> <?php echo $hero_desktop === 'majlis-desktop-opt.webp' ? 1280 : 1440; ?>w" imagesizes="100vw" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo esc_url(rd_asset('almarai-5.woff2')); ?>">
     <?php endif; ?>
     <link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo esc_url(rd_asset('almarai-1.woff2')); ?>">

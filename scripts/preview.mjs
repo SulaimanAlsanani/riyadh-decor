@@ -36,19 +36,21 @@ async function visit(directory) {
         if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
         const page = relative(root, resolve(filename)).split(sep).join('/');
         const $ = load(await readFile(filename, 'utf8'));
-        for (const element of $('[href],[action],[src],[poster],[srcset],[data-contact]').toArray()) {
+        for (const element of $('[href],[action],[src],[poster],[srcset],[imagesrcset],[data-contact]').toArray()) {
             for (const key of ['href', 'action', 'src', 'poster','data-contact']) {
                 const value = $(element).attr(key);
                 if (value) $(element).attr(key, await rewrite(value, page));
             }
-            const srcset = $(element).attr('srcset');
+            for (const attr of ['srcset','imagesrcset']) {
+            const srcset = $(element).attr(attr);
             if (srcset && !srcset.startsWith('data:')) {
                 const items = [];
                 for (const item of srcset.split(',')) {
                     const [url, descriptor] = item.trim().split(/\s+/, 2);
                     items.push([await rewrite(url, page), descriptor].filter(Boolean).join(' '));
                 }
-                $(element).attr('srcset', items.join(', '));
+                $(element).attr(attr, items.join(', '));
+            }
             }
         }
         $('head meta[name="robots"]').remove();

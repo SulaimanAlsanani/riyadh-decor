@@ -160,12 +160,15 @@ for (const [path, source] of routes) {
         }
     });
     $('form.rd-search').attr('action', relative(path, '/search/'));
-    $('[srcset]').each((_, element) => {
-        const value = $(element).attr('srcset');
-        $(element).attr('srcset', value.split(',').map((item) => {
+    $('[srcset],[imagesrcset]').each((_, element) => {
+      for (const attr of ['srcset','imagesrcset']) {
+        const value = $(element).attr(attr);
+        if (!value || value.startsWith('data:')) continue;
+        $(element).attr(attr, value.split(',').map((item) => {
             const [sourceUrl, descriptor] = item.trim().split(/\s+/, 2);
             return [rewrite(sourceUrl, path), descriptor].filter(Boolean).join(' ');
         }).join(', '));
+      }
     });
     $('meta[property^="og:"],meta[name="twitter:image"]').each((_, element) => {
         const value = $(element).attr('content');

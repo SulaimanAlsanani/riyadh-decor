@@ -17,7 +17,10 @@ function rd_image($key, $attributes = []) {
         return;
     }
     $attributes += ['alt' => $photo[0] ?? $media[$key], 'loading' => 'lazy', 'decoding' => 'async', 'fetchpriority' => 'auto'];
-    if ($attributes['loading'] === 'lazy' && $attributes['fetchpriority'] === 'auto') $attributes['fetchpriority'] = 'low';
+    if (!in_array($attributes['loading'], ['lazy','eager'], true)) $attributes['loading'] = 'lazy';
+    if (!in_array($attributes['decoding'], ['async','sync','auto'], true)) $attributes['decoding'] = 'async';
+    if (!in_array($attributes['fetchpriority'], ['high','low','auto'], true)) $attributes['fetchpriority'] = 'auto';
+    if ($attributes['loading'] === 'lazy') $attributes['fetchpriority'] = 'low';
     $dimensions = ['majlis' => [1440, 960], 'painting-service' => [864, 576]];
     [$width, $height] = $photo ? [$photo[1], $photo[2]] : ($dimensions[$key] ?? [504, 504]);
     $hero = $key === 'majlis' && ($attributes['class'] ?? '') === 'rd-hero-image';

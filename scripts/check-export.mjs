@@ -45,10 +45,12 @@ async function validate(filename) {
     const location = mount + '/' + filename.slice(output.length + 1, -'index.html'.length);
     if ($('html').attr('dir') !== 'rtl' || $('h1').length !== 1) errors.push(`Invalid layout: ${filename}`);
     const ids = new Set($('[id]').toArray().map(item=>$(item).attr('id')));
-    for (const element of $('[href],[src],[poster],[action],[srcset],[data-contact]').toArray()) {
+    for (const element of $('[href],[src],[poster],[action],[srcset],[imagesrcset],[data-contact]').toArray()) {
         const urls = ['href', 'src', 'poster', 'action','data-contact'].map((attribute) => $(element).attr(attribute));
-        const srcset = $(element).attr('srcset');
-        if (srcset) urls.push(...srcset.split(',').map((value) => value.trim().split(/\s+/)[0]));
+        for (const attr of ['srcset','imagesrcset']) {
+            const srcset = $(element).attr(attr);
+            if (srcset && !srcset.startsWith('data:')) urls.push(...srcset.split(',').map(value=>value.trim().split(/\s+/)[0]));
+        }
         for (const value of urls.filter(Boolean)) {
             if (value.startsWith('#')) {
                 if (!ids.has(value.slice(1))) {
@@ -140,6 +142,8 @@ for(const entry of seo.entries){
 if(seo.entries.filter(x=>x.types.includes('Article')).length!==64)errors.push('Article structured data incomplete');
 const seoIndex=load(await readFile(join(output,'sitemap-index.xml'),'utf8'),{xml:true});if(seoIndex('sitemap loc').length!==2)errors.push('SEO sitemap index incomplete');
 console.log('V38_SEO_AUDIT '+JSON.stringify({pages:seo.pages,articles:seo.articles,duplicateTitles:seo.duplicateTitles.length,duplicateDescriptions:seo.duplicateDescriptions.length,missingAlt:seo.missingAlt}));
+const heroPreload=home('link[rel=preload][as=image]');
+if(heroPreload.length!==1 || heroPreload.attr('imagesrcset')!==home('.rd-hero-image').attr('srcset') || heroPreload.attr('imagesizes')!==home('.rd-hero-image').attr('sizes'))errors.push('RC12.6 responsive hero preload mismatch');
 const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');
