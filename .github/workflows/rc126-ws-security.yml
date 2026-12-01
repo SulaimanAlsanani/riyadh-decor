@@ -1,0 +1,84 @@
+name: RC12.6 WS Security Verification
+on:
+  push:
+    branches: ['hotfix/rc12.6-ws-security']
+
+concurrency:
+  group: rc126-ws-security
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Generate and verify lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module -e 'import fs from "node:fs"; const l=JSON.parse(fs.readFileSync("package-lock.json","utf8")); for (const [name,version] of [["ws","8.23.0"],["isomorphic-git","1.38.8"]]) { const entries=Object.entries(l.packages).filter(([k])=>k.endsWith("/"+name)); if(!entries.length || entries.some(([,v])=>v.version!==version || !/^sha512-/.test(v.integrity||""))) process.exit(1); }'
+          npm ci --no-audit --no-fund
+          npm ls ws isomorphic-git
+          mkdir -p qa-report
+          cp package.json package-lock.json qa-report/
+          sha256sum package.json package-lock.json > qa-report/dependency-sha256.txt
+      - name: Dependency security audit
+        run: |
+          mkdir -p qa-report
+          npm audit --audit-level=low --json > qa-report/dependency-audit.json
+          cp package-lock.json qa-report/resolved-package-lock.json
+      - name: Install WebP encoder
+        run: sudo apt-get update -qq && sudo apt-get install -y webp
+      - name: Build and validate the site
+        env:
+          PAGES_URL: ${{ vars.PAGES_URL }}
+        run: |
+          if [[ -z "$PAGES_URL" ]]; then
+            owner="${GITHUB_REPOSITORY%%/*}"
+            repo="${GITHUB_REPOSITORY#*/}"
+            PAGES_URL="https://${owner,,}.github.io/$repo/"
+          fi
+          npm run build -- "$PAGES_URL"
+          node scripts/check-export.mjs
+          node scripts/preview.mjs
+          printf '%s\n' "$GITHUB_SHA" > web-preview/revision.txt
+          printf '%s\n' "$GITHUB_SHA" > dist/revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seo-content-audit
+          path: |
+            dist/seo-audit.json
+            dist/content-audit.json
+            dist/sitemap-index.xml
+            dist/sitemap-pages.xml
+            dist/sitemap-articles.xml
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Browser quality gate
+        run: node scripts/browser-check.mjs
+      - name: Validate PDF content and backup restore
+        run: |
+          sudo apt-get install -y poppler-utils
+          python3 scripts/release-evidence.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-quality-report
+          path: qa-report/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-lockfile
+          path: |
+            qa-report/package.json
+            qa-report/package-lock.json
+            qa-report/dependency-sha256.txt
