@@ -635,6 +635,24 @@ try {
  await page.goto(base+'search/?s='+encodeURIComponent('ـــ'));
  await page.locator('#rd-search-results').getByText('اكتب كلمة للبحث في الخدمات والأدلة.').waitFor();
  report.interactions.push('RC12.6 duplicate search words, unique results and empty normalized query');
+ // Header rhythm: verify separated groups and navigation controls at responsive widths.
+ for (const width of [320,390,768,781,820,1024,1101,1280,1440]) {
+   await page.setViewportSize({width,height:900});
+   await page.goto(base);
+   await page.evaluate(()=>document.fonts.ready);
+   const geometry=await page.evaluate(()=>{
+     const header=document.querySelector('.rd-header-inner');
+     const nav=document.querySelector('.rd-navigation');
+     const boxes=elements=>elements.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect()).sort((a,b)=>a.left-b.left);
+     const gaps=rects=>rects.slice(1).map((r,i)=>r.left-rects[i].right);
+     return {headerGaps:gaps(boxes([...header.children])),navGaps:gaps(boxes([...nav.children])),overflow:document.documentElement.scrollWidth>innerWidth+2};
+   });
+   assert.equal(geometry.overflow,false,'Header page overflow '+width);
+   assert.ok(geometry.headerGaps.length>=1&&geometry.headerGaps.every(g=>g>=7),'Header group spacing '+width+' '+JSON.stringify(geometry));
+   if(width>780)assert.ok(geometry.navGaps.length>=3&&geometry.navGaps.every(g=>g>=6),'Header navigation spacing '+width+' '+JSON.stringify(geometry));
+   if(width===390||width===1440)await page.locator('.rd-header').screenshot({path:'qa-report/header-spacing-'+width+'.png'});
+ }
+ report.interactions.push('Responsive header spacing and overflow checks');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
