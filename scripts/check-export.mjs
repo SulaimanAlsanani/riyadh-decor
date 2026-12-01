@@ -142,6 +142,11 @@ const heroOriginal=await readFile('riyadh-decor/assets/majlis.webp');
 const heroOptimized=await readFile('riyadh-decor/assets/majlis-desktop-opt.webp');
 if(heroOptimized.length>=heroOriginal.length)errors.push('Hero optimization did not reduce bytes');
 if(!home('.rd-hero-image').attr('srcset')?.includes('majlis-desktop-opt.webp'))errors.push('Optimized hero not connected');
+const notFound = load(await readFile(join(output,'404.html'),'utf8'));
+if(notFound('html').attr('dir')!=='rtl'||notFound('main h1').length!==1)errors.push('RC12.6 invalid 404 layout');
+if(notFound('meta[name=robots]').attr('content')!=='noindex,follow')errors.push('RC12.6 missing 404 noindex');
+if(notFound('link[rel=stylesheet]').length!==2)errors.push('RC12.6 missing 404 font or theme stylesheet');
+if(notFound('script').length)errors.push('RC12.6 unnecessary 404 script');
 const fonts = await readFile(join(output, 'wp-content/themes/riyadh-decor/assets/fonts.css'), 'utf8');
 for (const match of fonts.matchAll(/url\(([^)]+)\)/g)) {
     const file = match[1].replace(/['"]/g, '');

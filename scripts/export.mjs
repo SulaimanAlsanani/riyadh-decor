@@ -9,6 +9,7 @@ const base = target.pathname.replace(/\/+$/, '');
 const output = resolve('dist');
 const allowedAssets = new Set(['.css', '.js', '.svg', '.gif', '.png', '.webp', '.jpg', '.jpeg', '.woff', '.woff2', '.mp4']);
 const assets = new Set();
+const createdDirectories = new Set();
 const articles = [];
 const seoPages=[];
 const redirects=JSON.parse(await readFile('riyadh-decor/inc/redirects.json','utf8'));
@@ -50,7 +51,11 @@ async function read(path) {
 async function save(path, body) {
     const file = resolve(output, path.replace(/^\//, ''));
     if (!file.startsWith(output + '/')) throw new Error(`Invalid output path: ${path}`);
-    await mkdir(dirname(file), { recursive: true });
+    const directory = dirname(file);
+    if (!createdDirectories.has(directory)) {
+        await mkdir(directory, { recursive: true });
+        createdDirectories.add(directory);
+    }
     await writeFile(file, body);
 }
 
@@ -64,7 +69,7 @@ function destination(url) {
         return number > 1 ? `/guides/page/${number}/` : '/guides/';
     }
     if (url.pathname.startsWith('/wp-includes/') || url.pathname.startsWith('/wp-content/')) {
-        if (allowedAssets.has(url.pathname.slice(url.pathname.lastIndexOf('.')))) {
+        if (allowedAssets.has(url.pathname.slice(url.pathname.lastIndexOf('.')).toLowerCase())) {
             assets.add(url.pathname);
             return url.pathname;
         }
@@ -212,11 +217,11 @@ await save('/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
     [...routes.keys()].filter((path) => path !== '/search/' && !path.startsWith('/guides/page/'))
         .map((path) => '<url><loc>' + xml(absolute(path)) + '</loc></url>').join('') + '</urlset>');
 
-const missing = load(await (await read('/')).text());
+const missing = load('<!doctype html><html lang="ar" dir="rtl"><head></head><body></body></html>');
 missing('meta[name="description"],meta[property^="og:"],link[rel="canonical"]').remove();
 missing('title').text('الصفحة غير موجودة | ديكورات الرياض');
 missing('head').append('<meta name="robots" content="noindex,follow">');
-missing('head').html(`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>الصفحة غير موجودة | ديكورات الرياض</title><link rel="stylesheet" href="${absolute('/wp-content/themes/riyadh-decor/style.css')}">`);
+missing('head').html(`<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>الصفحة غير موجودة | ديكورات الرياض</title><link rel="stylesheet" href="${absolute('/wp-content/themes/riyadh-decor/assets/fonts.css')}"><link rel="stylesheet" href="${absolute('/wp-content/themes/riyadh-decor/style.css')}">`);
 missing('body').html(`<main class="rd-shell rd-section"><h1>الصفحة غير موجودة</h1><p><a href="${absolute('/')}">العودة إلى الرئيسية</a></p></main>`);
 await save('/404.html', missing.html());
 const sitemapGroups={pages:[...editorialPaths].filter(p=>!articlePaths.has(p)),articles:[...articlePaths]};
