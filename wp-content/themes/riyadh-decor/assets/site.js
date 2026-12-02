@@ -1,6 +1,7 @@
 'use strict';
 
 const smallScreen = window.matchMedia('(max-width: 780px)');
+const compactHeader = window.matchMedia('(max-width: 1199px)');
 const menuToggle = document.querySelector('.rd-menu-toggle');
 const navigation = document.querySelector('#rd-navigation');
 const serviceNav = document.querySelector('.rd-service-nav');
@@ -9,22 +10,22 @@ for(const panel of navDisclosures) panel.addEventListener('toggle',()=>{if(panel
 
 if (menuToggle && navigation) {
     const setMenu = (open) => {
-        menuToggle.hidden = !smallScreen.matches;
-        navigation.hidden = smallScreen.matches && !open;
-        menuToggle.setAttribute('aria-expanded', String(smallScreen.matches && open));
+        menuToggle.hidden = !compactHeader.matches;
+        navigation.hidden = compactHeader.matches && !open;
+        menuToggle.setAttribute('aria-expanded', String(compactHeader.matches && open));
         if (!open) for(const panel of navDisclosures)panel.open=false;
     };
 
     setMenu(false);
     navigation.removeAttribute("data-initial-menu");
-    smallScreen.addEventListener('change', () => {
-        const restoreFocus = smallScreen.matches && navigation.contains(document.activeElement);
+    compactHeader.addEventListener('change', () => {
+        const restoreFocus = compactHeader.matches && navigation.contains(document.activeElement);
         setMenu(false);
         if (restoreFocus) menuToggle.focus();
     });
     menuToggle.addEventListener('click', () => setMenu(navigation.hidden));
     navigation.addEventListener('click', (event) => {
-        if (smallScreen.matches && event.target.closest('a[href]')) setMenu(false);
+        if (compactHeader.matches && event.target.closest('a[href]')) setMenu(false);
     });
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || navigation.hidden) return;
@@ -32,7 +33,7 @@ if (menuToggle && navigation) {
         if (activePanel) {
             activePanel.open = false;
             activePanel.querySelector('summary').focus();
-        } else if (smallScreen.matches) {
+        } else if (compactHeader.matches) {
             setMenu(false);
             menuToggle.focus();
         }
