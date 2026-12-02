@@ -127,8 +127,8 @@ function rd_service_cards($services, $section = 'services', $compact = false, $g
                     
                     
                     <div class="rd-card-actions rd-icon-actions" role="group" aria-label="إجراءات الخدمة">
-                        <a class="rd-text-link" href="<?php echo esc_url($url); ?>" title="<?php echo esc_attr($link_label); ?>" aria-label="<?php echo esc_attr($link_label . ': ' . $service['short']); ?>"><?php rd_icon('eye'); ?></a>
-                        <?php if (!$is_gallery): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg('service', $slug, rd_url('contact'))); ?>" title="طلب سعر" aria-label="<?php echo esc_attr('طلب سعر: ' . $service['short']); ?>"><?php rd_icon('quote'); ?></a><?php endif; ?>
+                        <a class="rd-text-link" href="<?php echo esc_url($url); ?>" title="<?php echo esc_attr($link_label); ?>" aria-label="<?php echo esc_attr($link_label . ': ' . $service['short']); ?>"><?php echo esc_html($link_label); ?></a>
+                        <?php if (!$is_gallery): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg('service', $slug, rd_url('contact'))); ?>" title="طلب سعر" aria-label="<?php echo esc_attr('طلب سعر: ' . $service['short']); ?>">طلب سعر</a><?php endif; ?>
                     </div>
                 </div>
             </article>
@@ -158,13 +158,13 @@ function rd_image_gallery($keys, $specialty = '') {
     <div class="rd-photo-grid" data-gallery>
         <?php foreach ($keys as $key): ?>
             <figure class="rd-photo rd-photo-v33" id="<?php echo esc_attr('design-' . sanitize_title($key)); ?>" data-design-tags="<?php echo esc_attr(wp_json_encode(rd_design_tags_v33($media[$key]),JSON_UNESCAPED_UNICODE)); ?>">
-                <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image aria-label="<?php echo esc_attr('تكبير الصورة: ' . $media[$key]); ?>" data-caption="<?php echo esc_attr($media[$key]); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true"><?php rd_icon('zoom'); ?></span></a>
+                <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image aria-label="<?php echo esc_attr('تكبير الصورة: ' . $media[$key]); ?>" data-caption="<?php echo esc_attr($media[$key]); ?>" data-inquiry="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ($service ? ' — ' . $service['name'] : '') . ' (' . $key . ')')); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true">تكبير</span></a>
                 <figcaption>
                     <div class="rd-photo-caption" title="<?php echo esc_attr($media[$key]); ?>"><?php echo esc_html($media[$key]); ?></div>
                     <?php rd_card_description($service['intro'] ?? 'اطّلع على تفاصيل التصميم واستفسر عن الخيارات المناسبة لمشروعك.'); ?><small class="rd-design-reference screen-reader-text">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
                     <div class="rd-photo-actions rd-icon-actions" role="group" aria-label="إجراءات التصميم">
-                    <?php if($service): ?><a class="rd-card-quote" title="طلب سعر التصميم" aria-label="طلب سعر هذا التصميم" href="<?php echo esc_url(add_query_arg(['service'=>$specialty,'design'=>$key],rd_url('contact'))); ?>"><?php rd_icon('quote'); ?></a><?php endif; ?><a class="rd-text-link" title="استفسر عن التصميم عبر واتساب" aria-label="استفسر عن التصميم عبر واتساب" href="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ($service ? ' — ' . $service['name'] : '') . ' (' . $key . ')')); ?>" rel="noopener" target="_blank"><?php rd_icon('eye'); ?></a>
-                    <?php if($service): ?><button type="button" class="rd-favorite-button" data-favorite hidden aria-pressed="false" title="حفظ التصميم" aria-label="حفظ التصميم" data-service="<?php echo esc_attr($specialty); ?>" data-design="<?php echo esc_attr($key); ?>"><?php rd_icon('heart'); ?></button><?php endif; ?><button type="button" class="rd-share-design" data-share-design hidden title="مشاركة التصميم" aria-label="<?php echo esc_attr('مشاركة ' . $media[$key]); ?>"><?php rd_icon('share'); ?></button>
+                    <?php if($service): ?><a class="rd-card-quote" title="طلب سعر التصميم" aria-label="طلب سعر هذا التصميم" href="<?php echo esc_url(add_query_arg(['service'=>$specialty,'design'=>$key],rd_url('contact'))); ?>">طلب سعر</a>
+                    <button type="button" class="rd-favorite-button" data-favorite hidden aria-pressed="false" title="حفظ التصميم" aria-label="حفظ التصميم" data-service="<?php echo esc_attr($specialty); ?>" data-design="<?php echo esc_attr($key); ?>">حفظ</button><?php else: ?><a href="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ' (' . $key . ')')); ?>" aria-label="استفسار عن التصميم" rel="noopener" target="_blank">استفسار</a><?php endif; ?>
                     </div><span class="rd-share-status" role="status"></span>
                 </figcaption>
             </figure>
@@ -185,7 +185,7 @@ function rd_guide_cards($query) {
             <div class="rd-card-body">
                 <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
                 <?php rd_card_description(get_the_excerpt()); ?>
-                <div class="rd-icon-actions" role="group" aria-label="إجراءات المقال"><a href="<?php the_permalink(); ?>" title="عرض المقال" aria-label="<?php echo esc_attr('عرض المقال: ' . get_the_title()); ?>"><?php rd_icon('eye'); ?></a></div>
+                <div class="rd-icon-actions" role="group" aria-label="إجراءات المقال"><a href="<?php the_permalink(); ?>" title="عرض المقال" aria-label="<?php echo esc_attr('عرض المقال: ' . get_the_title()); ?>">قراءة المقال</a></div>
             </div>
         </article>
         <?php
@@ -282,7 +282,7 @@ function rd_related_services($slug, $section = 'services') {
         <?php foreach ($related as $key => $item): ?>
             <a class="rd-related-tile" data-related-service="<?php echo esc_attr($key); ?>" href="<?php echo esc_url(rd_url($section . '/' . $key)); ?>">
                 <?php rd_image($item['image'], ['alt' => '']); ?>
-                <span class="rd-related-copy"><strong><?php echo esc_html($item['short']); ?></strong><?php rd_card_description($item['intro']); ?><span class="rd-card-eye" aria-hidden="true"><?php rd_icon('eye'); ?></span></span>
+                <span class="rd-related-copy"><strong><?php echo esc_html($item['short']); ?></strong><?php rd_card_description($item['intro']); ?><span class="rd-card-eye">عرض التفاصيل</span></span>
             </a>
         <?php endforeach; ?>
         </div>
@@ -294,8 +294,8 @@ function rd_related_services($slug, $section = 'services') {
 function rd_secondary_card_actions($key) {
     ?>
     <div class="rd-icon-actions" role="group" aria-label="إجراءات الخدمة">
-        <a href="<?php echo esc_url(rd_url('services/'.$key)); ?>" title="تفاصيل الخدمة" aria-label="تفاصيل الخدمة"><?php rd_icon('eye'); ?></a>
-        <a href="<?php echo esc_url(rd_url('gallery/'.$key)); ?>" title="معرض الصور" aria-label="معرض الصور"><?php rd_icon('image'); ?></a>
+        <a href="<?php echo esc_url(rd_url('services/'.$key)); ?>" title="تفاصيل الخدمة" aria-label="تفاصيل الخدمة">التفاصيل</a>
+        <a href="<?php echo esc_url(rd_url('gallery/'.$key)); ?>" title="معرض الصور" aria-label="معرض الصور">عرض الصور</a>
     </div>
     <?php
 }

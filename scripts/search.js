@@ -50,12 +50,12 @@ async function search() {
             if(result.origin!==scriptBase.origin||!result.pathname.startsWith(scriptBase.pathname)||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/i.test(entry.path))continue;
             if (location.pathname.endsWith('/index.html')) result.pathname += 'index.html';
             link.href = result.href;
-            link.textContent = entry.title;
-            item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';const heading=document.createElement('h3');heading.append(link);item.append(category,heading);
+            link.textContent = 'عرض التفاصيل';link.setAttribute('aria-label','عرض التفاصيل: '+entry.title);
+            item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';const heading=document.createElement('h3');heading.textContent=entry.title;item.append(category,heading);
             const excerpt = document.createElement('span');
             excerpt.className = 'rd-card-description';
             excerpt.textContent = (typeof entry.excerpt === 'string' && entry.excerpt.trim()) || entry.text.trim();
-            item.append(excerpt);
+            item.append(excerpt);const actions=document.createElement('div');actions.className='rd-icon-actions';actions.append(link);item.append(actions);
             list.append(item);
         }
         for(const [kind,label] of types){const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(kind==='all'));button.addEventListener('click',()=>{for(const other of filters.children)other.setAttribute('aria-pressed',String(other===button));let count=0;for(const item of list.children){item.hidden=kind!=='all'&&item.dataset.kind!==kind;if(!item.hidden)count++;}overview.textContent='النتائج ('+count+')';});filters.append(button);}results.replaceChildren(overview,filters,list);

@@ -182,7 +182,7 @@ try {
  report.interactions.push('gallery design reference to quote');
  await page.goto(base+'services/#service-finder');
  assert.equal(await page.locator('[data-finder-card] .rd-icon-actions').count(),17);
- assert.equal(await page.locator('[data-finder-card] .rd-icon-actions>a svg').count(),34);
+ assert.equal(await page.locator('[data-finder-card] .rd-icon-actions>a').count(),34);
  await page.locator('[data-finder-space]').selectOption('outdoor');
  assert.equal(await page.locator('[data-finder-card]:visible').count(),3);
  await page.goto(base+'contact/#estimate');
@@ -234,7 +234,7 @@ try {
  report.interactions.push('mobile menu and mega menu');
  await page.goto(base+'gallery/mirrors/');
  assert.ok(await page.locator('.rd-photo-zoom').count()>0);
- assert.ok(await page.locator('[data-share-design]:visible').count()>0);
+ assert.equal(await page.locator('.rd-photo-actions [data-share-design]').count(),0);
  await page.locator('[data-gallery-search]').fill('zzzznotfound');
  assert.equal(await page.locator('.rd-photo:visible').count(),0);
  assert.ok(await page.locator('[data-gallery-empty]').isVisible());
@@ -244,8 +244,10 @@ try {
  assert.ok(designId.startsWith('design-'));
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
- await page.locator('[data-share-design]').first().click();
- await page.waitForFunction(()=>document.querySelector('.rd-share-status').textContent.includes('نسخ'));
+ await page.locator('[data-gallery-image]').first().click();
+ await page.locator('dialog[open] [data-share-design]').click();
+ await page.waitForFunction(()=>document.querySelector('.rd-dialog-share-status').textContent.includes('نسخ'));
+ await page.locator('dialog [data-close]').click();
  assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).endsWith('#'+designId));
  report.interactions.push('individual design share link');
  await page.locator('[data-gallery-image]').first().click();
@@ -611,8 +613,8 @@ try {
      });
      assert.equal(geometry.overflow,false,'RC12.3 overflow '+width+' '+route);
      assert.ok(geometry.controls.every(c=>c.height>=44&&!c.clipped),'RC12.3 gallery controls '+width+' '+route);
-     const iconRows=await page.locator('.rd-icon-actions').evaluateAll(rows=>rows.filter(r=>r.getClientRects().length).map(r=>{const items=[...r.children].filter(e=>!e.hidden&&e.getClientRects().length);return {count:items.length,icons:items.every(e=>e.querySelector('svg')&&e.getAttribute('aria-label')),singleLine:items.every(e=>Math.abs(e.getBoundingClientRect().top-items[0].getBoundingClientRect().top)<2),uniform:items.every(e=>Math.abs(e.getBoundingClientRect().height-(innerWidth<=420?44:48))<1),overflow:r.scrollWidth>r.clientWidth+2};}));
-     assert.ok(iconRows.every(r=>r.count>=1&&r.icons&&r.singleLine&&r.uniform&&!r.overflow),'Compact accessible icon actions '+width+' '+route);
+     const iconRows=await page.locator('.rd-icon-actions').evaluateAll(rows=>rows.filter(r=>r.getClientRects().length).map(r=>{const items=[...r.children].filter(e=>!e.hidden&&e.getClientRects().length);return {count:items.length,icons:items.every(e=>!e.querySelector('svg')&&e.textContent.trim()&&e.getAttribute('aria-label')),singleLine:items.every(e=>Math.abs(e.getBoundingClientRect().top-items[0].getBoundingClientRect().top)<2),uniform:items.every(e=>Math.abs(e.getBoundingClientRect().height-(innerWidth<=420?44:48))<1),overflow:r.scrollWidth>r.clientWidth+2};}));
+     assert.ok(iconRows.every(r=>r.count>=1&&r.count<=2&&r.icons&&r.singleLine&&r.uniform&&!r.overflow),'Contextual accessible text actions '+width+' '+route);
      const summaries=await page.locator('.rd-card-description').evaluateAll(nodes=>nodes.filter(e=>e.getClientRects().length).map(e=>{const s=getComputedStyle(e);const r=e.getBoundingClientRect();return {text:e.textContent.trim(),twoLines:Math.abs(r.height-parseFloat(s.lineHeight)*2)<2,overflow:e.scrollWidth>e.clientWidth+2,clamp:s.webkitLineClamp,color:s.color};}));
      assert.ok(summaries.every(d=>d.text&&d.twoLines&&!d.overflow&&d.clamp==='2'&&d.color==='rgb(98, 103, 107)'),'Two-line card description geometry '+width+' '+route);
      if([390,768,1440].includes(width)&&['services/mirrors/','gallery/mirrors/'].includes(route)){

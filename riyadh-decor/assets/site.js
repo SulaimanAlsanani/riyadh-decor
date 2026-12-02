@@ -225,7 +225,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
     lightbox.innerHTML = '<figure><img alt=""><figcaption aria-live="polite" aria-atomic="true"></figcaption></figure>' +
         '<div class="rd-dialog-thumbs" role="group" aria-label="صور المعرض"></div><div class="rd-dialog-controls"><button class="rd-button rd-button-light" type="button" data-prev>السابق</button>' +
         '<button class="rd-button rd-button-light" type="button" data-close>إغلاق</button>' +
-        '<button class="rd-button rd-button-light" type="button" data-next>التالي</button><button class="rd-button rd-button-light" type="button" data-zoom aria-pressed="false">تكبير</button></div><div class="rd-dialog-similar" data-similar></div>';
+        '<button class="rd-button rd-button-light" type="button" data-next>التالي</button><button class="rd-button rd-button-light" type="button" data-zoom aria-pressed="false">تكبير</button><button class="rd-button rd-button-light" type="button" data-share-design>مشاركة</button><a class="rd-button rd-button-light" data-design-inquiry target="_blank" rel="noopener">استفسار</a></div><p class="rd-dialog-share-status" role="status"></p><div class="rd-dialog-similar" data-similar></div>';
     document.body.append(lightbox);
     const image = lightbox.querySelector('img');
     const caption = lightbox.querySelector('figcaption');
@@ -246,6 +246,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
         lightbox.classList.remove('rd-dialog-zoomed');lightbox.querySelector('[data-zoom]').setAttribute('aria-pressed','false');
         const similar=lightbox.querySelector('[data-similar]');similar.replaceChildren();const tags=galleryTags[current]||{};const candidates=galleryTags.map((other,i)=>({i,score:Object.keys(tags).reduce((n,k)=>n+(Array.isArray(tags[k])?tags[k]:[]).filter(t=>Array.isArray(other[k])&&other[k].includes(t)).length,0)})).filter(x=>x.i!==current&&x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);if(candidates.length){const label=document.createElement('strong');label.textContent='تصاميم مشابهة حسب الوصف';similar.append(label);for(const x of candidates){const button=document.createElement('button');button.type='button';button.textContent=items[x.i].dataset.caption;button.addEventListener('click',()=>show(x.i));similar.append(button);}}
         image.alt = items[current].dataset.caption;
+        const inquiry=lightbox.querySelector('[data-design-inquiry]');inquiry.href=items[current].dataset.inquiry;lightbox.querySelector('.rd-dialog-share-status').textContent='';
         for (const [i,button] of Array.from(thumbs.children).entries()) button.setAttribute('aria-pressed',String(i===current));
         caption.textContent = (current + 1).toLocaleString('ar-SA') + ' / ' + items.length.toLocaleString('ar-SA') + ' — ' + items[current].dataset.caption;
     };
@@ -265,6 +266,10 @@ if (typeof HTMLDialogElement !== 'undefined') {
         });
     }
     lightbox.querySelector('[data-zoom]').addEventListener('click',e=>{const active=lightbox.classList.toggle('rd-dialog-zoomed');e.currentTarget.setAttribute('aria-pressed',String(active));});
+    lightbox.querySelector('[data-share-design]').addEventListener('click',async()=>{
+        if(!items[current])return;const figure=items[current].closest('.rd-photo'),url=new URL(location.href),title=items[current].dataset.caption,status=lightbox.querySelector('.rd-dialog-share-status');url.hash=figure.id;
+        try{if(navigator.share){await navigator.share({title,url:url.href});status.textContent='تمت المشاركة.';}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);status.textContent='تم نسخ الرابط.';}else window.prompt('انسخ رابط التصميم',url.href);}catch(error){if(error.name!=='AbortError')window.prompt('انسخ رابط التصميم',url.href);}
+    });
     const clearGallery = () => {
         image.removeAttribute('src');
         image.alt = '';
@@ -408,31 +413,6 @@ if (guideList && guidePages && guideStatus) {
     });
 }
 
-/* Share a stable design anchor, with a copy fallback. */
-for (const button of document.querySelectorAll('[data-share-design]')) {
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-        const figure = button.closest('.rd-photo');
-        const status = figure.querySelector('.rd-share-status');
-        const url = new URL(location.href);
-        url.hash = figure.id;
-        const title = figure.querySelector('.rd-photo-caption').textContent.trim();
-        try {
-            if (navigator.share) {
-                await navigator.share({title,url:url.href});
-                status.textContent = 'تمت المشاركة.';
-            } else if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(url.href);
-                status.textContent = 'تم نسخ الرابط.';
-            } else {
-                window.prompt('انسخ رابط التصميم',url.href);
-            }
-        } catch (error) {
-            if (error.name !== 'AbortError') window.prompt('انسخ رابط التصميم',url.href);
-        }
-    });
-}
-
 /* Mobile quote shortcut: visible only when the actual quote form is off-screen. */
 const quoteShortcut = document.querySelector('[data-mobile-quote]');
 const quoteTarget = document.querySelector('#request');
@@ -551,7 +531,7 @@ function rdWriteFavorites(items){try{localStorage.setItem(rdFavoriteKey,JSON.str
 const rdFavoriteId=x=>x.service+':'+x.design;
 for(const button of document.querySelectorAll('[data-favorite]')){
  const item={service:button.dataset.service,design:button.dataset.design,caption:button.closest('.rd-photo').querySelector('.rd-photo-caption').textContent.trim()};
- const sync=()=>{const saved=rdReadFavorites().some(x=>rdFavoriteId(x)===rdFavoriteId(item));button.setAttribute('aria-pressed',String(saved));const label=saved?'إزالة من المفضلة':'حفظ التصميم';button.setAttribute('aria-label',label);button.title=label;};
+ const sync=()=>{const saved=rdReadFavorites().some(x=>rdFavoriteId(x)===rdFavoriteId(item));button.setAttribute('aria-pressed',String(saved));const label=saved?'إزالة من المفضلة':'حفظ التصميم';button.setAttribute('aria-label',label);button.title=label;button.textContent=saved?'تم الحفظ':'حفظ';};
  button.hidden=false;sync();window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===null)sync();});window.addEventListener('rd-favorites-change',sync);button.addEventListener('click',()=>{let list=rdReadFavorites();const exists=list.some(x=>rdFavoriteId(x)===rdFavoriteId(item));if(!exists&&list.length>=50){button.closest('.rd-photo').querySelector('.rd-share-status').textContent='الحد الأقصى 50 تصميمًا.';return;}list=exists?list.filter(x=>rdFavoriteId(x)!==rdFavoriteId(item)):[...list,item];if(rdWriteFavorites(list))sync();else button.closest('.rd-photo').querySelector('.rd-share-status').textContent='تعذر الحفظ في هذا المتصفح.';});
 }
 for(const panel of document.querySelectorAll('[data-favorites-list]')){
