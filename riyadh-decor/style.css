@@ -1512,3 +1512,24 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content.rd-service-v32 .rd-detail-jump {display:flex;flex-wrap:wrap;gap:8px}
  #content.rd-service-v32 .rd-detail-jump a {flex:1 1 auto;min-block-size:44px}
 }
+
+/* Compact catalog and design cards: one consistent row of icon actions. */
+@media screen {
+ #content .rd-service-card-grid .rd-card-body,#content .rd-photo-v33 figcaption {display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:clamp(7px,1vw,12px)}
+ #content .rd-service-card-grid .rd-card-body h3,#content .rd-photo-v33 .rd-photo-caption {margin:0;min-inline-size:0;line-height:1.45}
+ #content .rd-photo-v33 .rd-photo-caption {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-block-size:2.9em}
+ #content .rd-icon-actions,#content.rd-home-v32-flow #services .rd-icon-actions {display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:stretch;gap:4px;width:100%;min-inline-size:0;margin-block-start:auto}
+ #content .rd-icon-actions>:is(a,button),#content.rd-home-v32-flow #services .rd-icon-actions>a {display:flex;flex:1 1 0;align-items:center;justify-content:center;box-sizing:border-box;min-inline-size:0;width:auto;max-width:none;min-block-size:44px;height:44px;margin:0;padding:0;border:1px solid #c6d8ce;border-radius:8px;background:#eef3ee;color:var(--deep);text-decoration:none}
+ #content .rd-icon-actions>:is(a,button)[hidden] {display:none!important}
+ #content .rd-icon-actions .rd-icon {width:20px;height:20px;flex:none}
+ #content .rd-icon-actions .rd-card-quote {background:var(--deep);color:#fff}
+ #content .rd-icon-actions>:is(a,button):hover {border-color:var(--green);background:#dce9df;color:var(--deep)}
+ #content .rd-icon-actions>:is(a,button):focus-visible {outline:2px solid var(--orange);outline-offset:2px}
+ #content .rd-icon-actions .rd-favorite-button[aria-pressed=true] .rd-icon {fill:currentColor}
+ #content .rd-photo-v33 .rd-design-reference.screen-reader-text {margin:0;padding:0}
+}
+@media screen and (max-width:420px) {
+ #content .rd-photo-v33 figcaption {padding:6px;gap:5px}
+ #content .rd-photo-v33 .rd-icon-actions {gap:3px}
+ #content .rd-photo-v33 .rd-icon-actions .rd-icon {width:18px;height:18px}
+}

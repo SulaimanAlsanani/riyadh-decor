@@ -92,6 +92,7 @@ const expectedHomeGroups=[['decor','الديكور الداخلي',6],['wood-gla
 const expectedHomeOrder=[["mirrors","bedrooms","tv-walls","foam-trim","chipboard-decor","wallpaper"],["wood-partitions","carved-wood","tempered-glass","wardrobes"],["suspended-ceilings","building-finishing","flooring","painting","soundproofing"],["rooftop-annexes","shades-and-screens"]];
 const actualHomeGroups=home('#services [data-home-service-group]').toArray();
 if(home('#services .rd-card .rd-category').length)errors.push('Repeated category badges on grouped homepage');
+if(home('#services .rd-icon-actions').length!==17||home('#services .rd-icon-actions a svg').length!==34)errors.push('Homepage service icons incomplete');
 if(actualHomeGroups.length!==expectedHomeGroups.length)errors.push('Homepage category count mismatch');
 for(const [i,[key,title,count]] of expectedHomeGroups.entries()){
  const section=home(actualHomeGroups[i]);

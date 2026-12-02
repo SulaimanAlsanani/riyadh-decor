@@ -115,15 +115,13 @@ function rd_service_cards($services, $section = 'services', $compact = false, $g
             <article class="rd-card" data-service-card="<?php echo esc_attr($service_groups[$slug] ?? ''); ?>" data-service-name="<?php echo esc_attr($service['name'] . ' ' . $service['short']); ?>">
                 <a class="rd-card-media" aria-label="<?php echo esc_attr($service['short']); ?>" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], $compact ? ['alt' => '', 'sizes' => '(max-width: 639px) 46vw, (max-width: 1199px) 30vw, 290px'] : ['alt' => '']); ?></a>
                 <div class="rd-card-body">
-                    <?php if (!$grouped && isset($service_groups[$slug], $group_labels[$service_groups[$slug]])): ?>
-                        <span class="rd-category"><?php echo esc_html($group_labels[$service_groups[$slug]]); ?></span>
-                    <?php endif; ?>
+                    
                     <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($service['card_title'] ?? $service['name']); ?></a></h3>
-                    <?php if (!$grouped && !$is_gallery): ?><p><?php echo esc_html($service['intro']); ?></p><?php endif; ?>
-                    <?php if(!$is_gallery && !$compact): ?><small class="rd-card-options-v32"><?php echo esc_html(rd_service_specs()[$slug]['types'] ?? ''); ?></small><?php endif; ?>
-                    <div class="rd-card-actions">
-                        <a class="rd-text-link" href="<?php echo esc_url($url); ?>"><?php echo esc_html($link_label); ?> <span aria-hidden="true">←</span><span class="screen-reader-text">: <?php echo esc_html($service['short']); ?></span></a>
-                        <?php if (!$is_gallery): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg('service', $slug, rd_url('contact'))); ?>">طلب سعر<span class="screen-reader-text">: <?php echo esc_html($service['short']); ?></span></a><?php endif; ?>
+                    
+                    
+                    <div class="rd-card-actions rd-icon-actions" role="group" aria-label="إجراءات الخدمة">
+                        <a class="rd-text-link" href="<?php echo esc_url($url); ?>" title="<?php echo esc_attr($link_label); ?>" aria-label="<?php echo esc_attr($link_label . ': ' . $service['short']); ?>"><?php rd_icon('eye'); ?></a>
+                        <?php if (!$is_gallery): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg('service', $slug, rd_url('contact'))); ?>" title="طلب سعر" aria-label="<?php echo esc_attr('طلب سعر: ' . $service['short']); ?>"><?php rd_icon('quote'); ?></a><?php endif; ?>
                     </div>
                 </div>
             </article>
@@ -155,10 +153,10 @@ function rd_image_gallery($keys, $specialty = '') {
             <figure class="rd-photo rd-photo-v33" id="<?php echo esc_attr('design-' . sanitize_title($key)); ?>" data-design-tags="<?php echo esc_attr(wp_json_encode(rd_design_tags_v33($media[$key]),JSON_UNESCAPED_UNICODE)); ?>">
                 <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image aria-label="<?php echo esc_attr('تكبير الصورة: ' . $media[$key]); ?>" data-caption="<?php echo esc_attr($media[$key]); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true"><?php rd_icon('zoom'); ?></span></a>
                 <figcaption>
-                    <div class="rd-photo-caption"><?php echo esc_html($media[$key]); ?></div><div class="rd-design-tags-v33"><?php foreach(array_unique(array_merge(...array_values(rd_design_tags_v33($media[$key])))) as $tag): ?><span><?php echo esc_html($tag); ?></span><?php endforeach; ?></div><small class="rd-design-reference">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
-                    <div class="rd-photo-actions">
-                    <?php if($service): ?><a class="rd-card-quote" href="<?php echo esc_url(add_query_arg(['service'=>$specialty,'design'=>$key],rd_url('contact'))); ?>">اطلب سعر هذا التصميم</a><?php endif; ?><a class="rd-text-link" href="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ($service ? ' — ' . $service['name'] : '') . ' (' . $key . ')')); ?>" rel="noopener" target="_blank">استفسر عن الفكرة <span aria-hidden="true">←</span></a>
-                    <?php if($service): ?><button type="button" class="rd-favorite-button" data-favorite hidden aria-pressed="false" data-service="<?php echo esc_attr($specialty); ?>" data-design="<?php echo esc_attr($key); ?>">حفظ التصميم</button><?php endif; ?><button type="button" class="rd-share-design" data-share-design hidden aria-label="<?php echo esc_attr('مشاركة ' . $media[$key]); ?>"><?php rd_icon('share'); ?><span>مشاركة</span></button>
+                    <div class="rd-photo-caption" title="<?php echo esc_attr($media[$key]); ?>"><?php echo esc_html($media[$key]); ?></div><small class="rd-design-reference screen-reader-text">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
+                    <div class="rd-photo-actions rd-icon-actions" role="group" aria-label="إجراءات التصميم">
+                    <?php if($service): ?><a class="rd-card-quote" title="طلب سعر التصميم" aria-label="طلب سعر هذا التصميم" href="<?php echo esc_url(add_query_arg(['service'=>$specialty,'design'=>$key],rd_url('contact'))); ?>"><?php rd_icon('quote'); ?></a><?php endif; ?><a class="rd-text-link" title="استفسر عن التصميم عبر واتساب" aria-label="استفسر عن التصميم عبر واتساب" href="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ($service ? ' — ' . $service['name'] : '') . ' (' . $key . ')')); ?>" rel="noopener" target="_blank"><?php rd_icon('eye'); ?></a>
+                    <?php if($service): ?><button type="button" class="rd-favorite-button" data-favorite hidden aria-pressed="false" title="حفظ التصميم" aria-label="حفظ التصميم" data-service="<?php echo esc_attr($specialty); ?>" data-design="<?php echo esc_attr($key); ?>"><?php rd_icon('heart'); ?></button><?php endif; ?><button type="button" class="rd-share-design" data-share-design hidden title="مشاركة التصميم" aria-label="<?php echo esc_attr('مشاركة ' . $media[$key]); ?>"><?php rd_icon('share'); ?></button>
                     </div><span class="rd-share-status" role="status"></span>
                 </figcaption>
             </figure>
@@ -291,6 +289,9 @@ function rd_icon($name) {
         'phone' => '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8l-1.2 1.2a14 14 0 0 0 4.7 4.7l1.2-1.2a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2z"/>',
         'message' => '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8z"/>',
         'zoom' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7v7M7 10.5h7"/>',
+        'eye' => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'quote' => '<path d="M6 3h9l3 3v15H6zM14 3v5h4M9 12h6M9 16h6"/>',
+        'heart' => '<path d="M20.8 8.4c0 4.1-8.8 9.8-8.8 9.8s-8.8-5.7-8.8-9.8a4.5 4.5 0 0 1 8.8-1.3 4.5 4.5 0 0 1 8.8 1.3z"/>',
         'share' => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
     ];
     if (!isset($paths[$name])) return;
