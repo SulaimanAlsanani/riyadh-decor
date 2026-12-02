@@ -684,10 +684,14 @@ try {
    await page.setViewportSize({width,height:900});
    for(const [slug,prefix,expected] of [['carved-wood','laser-wood-',18],['soundproofing','soundproofing-',6]]){
      await page.goto(base+'services/'+slug+'/');
-     assert.equal(await page.locator('#service-request option:checked').getAttribute('data-service-key'),slug);
+     assert.equal(await page.locator('#service-request select[name=service] option:checked').getAttribute('data-service-key'),slug);
      assert.equal(await page.locator('#service-designs [data-gallery-image]').count(),expected);
      await page.goto(base+'gallery/'+slug+'/');
      assert.equal(await page.locator('[data-gallery-image]').count(),expected);
+     const quoteLink=page.locator('.rd-photo-actions .rd-card-quote').first();
+     const quoteUrl=new URL(await quoteLink.getAttribute('href'),page.url());
+     assert.equal(quoteUrl.searchParams.get('service'),slug,'Gallery quote retains service');
+     assert.ok(quoteUrl.searchParams.get('design'),'Gallery quote retains design reference');
      const images=await page.locator('[data-gallery-image] img').evaluateAll(async es=>{for(const el of es)el.loading='eager';await Promise.all(es.map(el=>el.decode()));return es.map(el=>({src:el.currentSrc,width:el.naturalWidth}));});
      assert.ok(images.every(x=>x.width>0));
      assert.equal(images.filter(x=>x.src.includes(prefix)).length,slug==='carved-wood'?9:6);
