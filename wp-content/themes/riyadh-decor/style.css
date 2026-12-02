@@ -1533,3 +1533,15 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content .rd-photo-v33 .rd-icon-actions {gap:3px}
  #content .rd-photo-v33 .rd-icon-actions .rd-icon {width:18px;height:18px}
 }
+
+/* Compact secondary cards; preserve whole-card links and accessible action targets. */
+@media screen {
+ #content .rd-article-card .rd-card-body,#content .rd-space-services article>div,#content .rd-finder-grid article>div {display:flex;flex-direction:column;gap:6px;padding:clamp(7px,1vw,12px);min-inline-size:0}
+ #content .rd-article-card h3,#content .rd-space-services h3,#content .rd-finder-grid h3 {margin:0;line-height:1.45}
+ #content .rd-space-card>div {display:flex;align-items:center;gap:8px;justify-content:space-between;padding:clamp(8px,1vw,12px)}
+ #content .rd-space-card h3 {margin:0;min-inline-size:0;line-height:1.45}
+ #content .rd-card-eye,#content .rd-related-tile>span>.rd-icon {flex:none;color:var(--deep)}
+ #content .rd-card-eye {display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#eef3ee}
+ #content .rd-card-eye .rd-icon {width:20px;height:20px}
+ #content .rd-related-tile>span {align-items:center;gap:8px}
+}
