@@ -40,7 +40,13 @@ $services = rd_services();
     </section>
     <section class="rd-shell rd-section" id="services">
         <?php rd_heading('جميع الخدمات', ''); ?>
-        <?php rd_service_cards($services, 'services', true); ?>
+        <?php foreach (rd_service_groups() as $group => [$label, $slugs]): ?>
+            <?php $group_services = array_intersect_key($services, array_flip($slugs)); if (!$group_services) continue; ?>
+            <section class="rd-home-service-group" data-home-service-group="<?php echo esc_attr($group); ?>" aria-labelledby="rd-home-group-<?php echo esc_attr($group); ?>">
+                <h3 class="rd-home-group-title" id="rd-home-group-<?php echo esc_attr($group); ?>"><?php echo esc_html($label); ?></h3>
+                <?php rd_service_cards($group_services, 'services', true); ?>
+            </section>
+        <?php endforeach; ?>
     </section>
 
     <section id="quick-quote" class="rd-shell rd-quick-quote" aria-labelledby="rd-quick-title">

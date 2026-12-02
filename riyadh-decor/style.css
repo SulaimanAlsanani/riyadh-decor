@@ -1487,3 +1487,11 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content.rd-home-v32-flow #services .rd-card-actions {grid-template-columns:1fr;gap:5px}
  #content.rd-home-v32-flow #services .rd-card-actions>a {padding-inline:4px}
 }
+
+/* Homepage catalog: separate category headings and keep existing service cards. */
+@media screen {
+ #content.rd-home-v32-flow #services .rd-home-service-group {min-inline-size:0;margin-block:clamp(18px,2.5vw,34px) 0;scroll-margin-block-start:18px}
+ #content.rd-home-v32-flow #services .rd-home-service-group+.rd-home-service-group {padding-block-start:clamp(16px,2.4vw,30px);border-block-start:1px solid var(--line)}
+ #content.rd-home-v32-flow #services .rd-home-group-title {font-size:clamp(1.125rem,1rem + .55vw,1.625rem);line-height:1.5;font-weight:800;color:var(--deep);margin-block:0 clamp(10px,1.25vw,18px);padding-inline-start:10px;border-inline-start:3px solid var(--green)}
+ #content.rd-home-v32-flow #services .rd-home-service-group .rd-service-card-grid {margin:0}
+}

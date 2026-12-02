@@ -82,6 +82,13 @@ for (const selector of ['.rd-home-intro', '.rd-home-banner img', '#design-galler
 }
 if(home('.rd-home-v31').length!==1||home('.rd-home-tools-v31,.rd-style-grid-v31,.rd-explore-nav,.rd-knowledge-nav').length)errors.push('RC10 homepage not simplified');
 if(home('#services [data-service-card]').length!==17) errors.push('Homepage must contain all seventeen services');
+const expectedHomeGroups=[['decor','الديكور الداخلي',6],['wood-glass','الأخشاب والزجاج',4],['finishing','التشطيبات والترميم',5],['outdoor','الأعمال الخارجية',2]];
+const actualHomeGroups=home('#services [data-home-service-group]').toArray();
+if(actualHomeGroups.length!==expectedHomeGroups.length)errors.push('Homepage category count mismatch');
+for(const [i,[key,title,count]] of expectedHomeGroups.entries()){
+ const section=home(actualHomeGroups[i]);
+ if(section.attr('data-home-service-group')!==key||section.find('.rd-home-group-title').text().trim()!==title||section.find('[data-service-card]').length!==count||section.find('[data-service-card="'+key+'"]').length!==count)errors.push('Homepage category mismatch: '+key);
+}
 const serviceCatalog=load(await readFile(join(output,'services','index.html'),'utf8'));
 if(serviceCatalog('[data-service-card]').length!==17) errors.push('Full service catalog must contain all seventeen services');
 const normalizeServiceLink=(raw,base)=>new URL(raw,origin+base).href;
