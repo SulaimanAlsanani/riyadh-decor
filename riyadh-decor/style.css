@@ -1496,10 +1496,10 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content.rd-home-v32-flow #services .rd-home-service-group .rd-service-card-grid {margin:0}
 }
 
-/* Keep a modest, responsive separation beneath the homepage shortcut bar. */
+/* Generous responsive breathing room above the work areas heading. */
 @media screen {
  #content.rd-home-v32-flow>.rd-jump+.rd-home-intro {
   margin-block-start:0;
-  padding-block-start:clamp(16px,1.5vw,24px);
+  padding-block-start:clamp(48px,6vw,96px);
  }
 }

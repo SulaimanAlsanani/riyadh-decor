@@ -394,8 +394,8 @@ try {
      const heading=intro.querySelector('h2');
      return {padding:parseFloat(getComputedStyle(intro).paddingBlockStart),gap:heading.getBoundingClientRect().top-jump.getBoundingClientRect().bottom};
    });
-   assert.ok(introSpacing.padding>=16&&introSpacing.padding<=24,'Responsive intro top padding '+JSON.stringify(introSpacing));
-   assert.ok(introSpacing.gap>=15&&introSpacing.gap<=55,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
+   assert.ok(introSpacing.padding>=47.9&&introSpacing.padding<=96.1,'Responsive intro top padding '+JSON.stringify(introSpacing));
+   assert.ok(introSpacing.gap>=47&&introSpacing.gap<=128,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
    assert.equal(await page.locator('.rd-navigation a[aria-current=page]').count(),1);
    assert.equal(await page.locator('.rd-banner-actions>a').count(),2);
    assert.equal(await page.locator('.rd-footer-actions>a').count(),2);
