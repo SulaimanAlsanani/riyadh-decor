@@ -27,7 +27,7 @@ $services = rd_services();
     </div></nav>
 
     <section class="rd-shell rd-home-intro" aria-label="مجالات الديكور والتشطيب">
-        <div><h2>مجالات العمل</h2><p>اختر القسم المناسب لمشروعك.</p></div>
+        <div><h2>مجالات العمل</h2></div>
         <div class="rd-home-intro-links rd-visual-categories">
             <?php foreach (rd_service_groups() as $group => [$label, $slugs]): ?>
                 <?php $cover = ['decor'=>'bedrooms','wood-glass'=>'wood-partitions','finishing'=>'flooring','outdoor'=>'shades-and-screens'][$group] ?? $slugs[0]; ?>
@@ -85,11 +85,6 @@ $services = rd_services();
         </div>
     </section>
 
-    <section class="rd-shell rd-home-banner rd-split-banner" aria-labelledby="rd-home-banner-title">
-        <?php rd_image($services['tv-walls']['image'], ['sizes'=>'(max-width: 780px) 95vw, 50vw']); ?>
-        <div class="rd-home-banner-content"><h2 id="rd-home-banner-title">خلفيات التلفزيون</h2><p>تصميم وتنفيذ خلفيات التلفزيون بما يتناسب مع المساحة والخامات المختارة.</p><div class="rd-actions rd-banner-actions"><a class="rd-button rd-button-solid" href="<?php echo esc_url(add_query_arg('service','tv-walls',rd_url('contact'))); ?>">اطلب عرض سعر</a> <a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery/tv-walls')); ?>">عرض التصاميم</a></div></div>
-    </section>
-
     <section class="rd-shell rd-section rd-home-steps" id="steps">
         <?php rd_heading('مراحل تنفيذ المشروع', '', rd_url('project-planning'), 'دليل تجهيز المشروع'); ?>
         <ol class="rd-steps" role="list" aria-label="مراحل تجهيز المشروع">
@@ -104,10 +99,6 @@ $services = rd_services();
         <div>
             <h2>تفاصيل طلب المشروع</h2>
             <p>حدد متطلبات المشروع، وأرفق صور الموقع عند التواصل عبر واتساب.</p>
-            <?php rd_faq([
-                'كيف يتحدد عرض السعر؟' => 'يُراجع المقاس الفعلي وحالة الموقع والخامات ونطاق التجهيز والتوريد والتركيب لكل طلب.',
-                'متى يُعتمد التشطيب؟' => 'بعد مقارنة عينات الخامات والتشطيبات في الإضاءة الفعلية للمكان.',
-            ]); ?>
         </div>
         <?php rd_request_form('', true); ?>
     </section>

@@ -19,7 +19,7 @@ while (have_posts()) :
         <?php if (strlen(trim(get_the_content()))): ?><div class="rd-prose"><?php the_content(); ?></div><?php endif; ?>
         <?php rd_editorial_links($slug); ?>
         <?php rd_related_services($slug, 'gallery'); ?>
-        <?php rd_end_cta('أعجبتك إحدى الأفكار؟', $slug); ?>
+
     </div>
 <?php elseif ($service): ?>
     <?php $commercial=rd_service_commercial_v32()[$slug]; ?>
@@ -30,7 +30,6 @@ while (have_posts()) :
         <small><?php echo esc_html($commercial[0]); ?></small></div><div class="rd-service-hero-photo-v32"><?php if(has_post_thumbnail()){the_post_thumbnail('large',['loading'=>'eager']);}else{rd_image($service['image'],['loading'=>'eager','alt'=>$service['alt']]);} ?><span>نموذج توضيحي للتصميم أو الخامة</span></div></div></section>
     <div class="rd-shell rd-section">
         <?php rd_service_actions($slug); ?>
-        <aside class="rd-service-value rd-service-banner"><div><span class="rd-gallery-kicker">ديكورات الرياض · حسب المقاس</span><h2><?php echo esc_html($spec['headline'] ?? $service['short']); ?></h2><p><?php echo esc_html($spec['types'] ?? $service['intro']); ?></p></div><a class="rd-button rd-button-solid" href="<?php echo esc_url(add_query_arg('service', $slug, rd_url('estimate'))); ?>">جهّز المقاسات</a></aside>
         <nav class="rd-detail-jump" aria-label="أقسام الخدمة"><a href="#service-options">خيارات التشطيب</a><a href="#service-specifications">الخامات والتنفيذ</a><a href="#service-designs">صور التصاميم</a><a href="#service-guide">دليل الاختيار</a><a href="#service-faq">الأسئلة الشائعة</a><a href="#service-request">طلب السعر</a></nav>
         <div class="rd-service-layout rd-detail-layout" id="service-options">
             <div>
@@ -76,7 +75,7 @@ while (have_posts()) :
         <?php $project_guides=array_filter(rd_library_content(),static fn($item)=>in_array($item['parent'],['project-guides','solutions'],true) && in_array($slug,$item['services'],true)); if($project_guides): ?><section class="rd-project-references"><?php rd_heading('أدلة تساعدك في تجهيز هذه الخدمة','مراجعة الخامات والتجهيز والاستلام قبل اعتماد العمل.',rd_url('solutions'),'حلول الديكور'); rd_space_cards(array_slice($project_guides,0,3,true)); ?></section><?php endif; ?>
         <?php rd_related_services($slug); ?>
         <section id="service-request" class="rd-service-request-v32"><div><span class="rd-gallery-kicker">ابدأ مشروعك</span><h2>اطلب عرض سعر لهذه الخدمة</h2><p><?php echo esc_html($commercial[1]); ?>. يمكنك إضافة خدمات أخرى أو كتابة مرجع التصميم في التفاصيل.</p><a href="<?php echo esc_url(rd_url('favorites')); ?>">راجع التصاميم المحفوظة ←</a></div><?php rd_request_form($slug); ?></section>
-        <?php rd_end_cta('تحتاج مراجعة خيارات أخرى؟', $slug); ?>
+
     </div>
 <?php elseif (in_array($section,['property-types','project-guides','solutions'],true) || isset(rd_library_content()[$section])): ?>
     <?php $library=rd_library_content(); $entry=$library[$section]??null; rd_page_top(get_the_title(),$entry?$entry['intro']:($section==='solutions'?'حلول عملية للخصوصية والتخزين والألوان والتشطيبات والأعمال الخارجية في الرياض.':($section==='project-guides'?'أدلة عملية للتجهيز والمقارنة والاستلام والعناية بالتشطيبات في الرياض.':'أفكار وتجهيز العقارات السكنية والتجارية في الرياض ضمن الخدمات المعتمدة.')),$entry?$entry['parent']:'spaces',$entry?rd_sections()[$entry['parent']]:'الديكور حسب المساحة'); ?>
@@ -116,9 +115,10 @@ while (have_posts()) :
         <?php rd_end_cta(); ?>
     </div>
 <?php elseif ($section === 'services'): ?>
-    <?php rd_page_top('الخدمات', 'ست عشرة خدمة متخصصة للديكور والتشطيبات الداخلية والخارجية في الرياض.'); ?>
+    <?php rd_page_top('الخدمات', 'خدمات الديكور والتشطيبات الداخلية والخارجية في الرياض.'); ?>
     <div class="rd-shell rd-section">
-        <section class="rd-services-intro-v32"><div><span class="rd-gallery-kicker">اختر حسب احتياجك</span><h2>من تفاصيل الجدار إلى تجهيز المساحة</h2><p>استكشف الخدمات حسب نوع العمل، أو استخدم مساعد اختيار الخدمة لتحديد الخيارات المرتبطة بمساحتك.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#all-services">استكشف الخدمات</a><a class="rd-button rd-button-light" href="#service-finder">ساعدني في الاختيار</a></div></div><?php rd_image('majlis',['alt'=>'','loading'=>'eager']); ?></section>
+
+        <section id="all-services"><?php rd_service_cards($services); ?></section>
         <section class="rd-prose" id="service-contexts"><details><summary>اختر الخدمة حسب المساحة أو نوع المشروع</summary>
         <?php $contexts = rd_space_content() + rd_library_content(); foreach (rd_legacy_routes() as $old => $destination): $key=trim($old,'/'); if ($destination !== '/services/' || !isset($contexts[$key])) continue; $context=$contexts[$key]; ?>
         <details class="rd-merged-context" data-merged-context="<?php echo esc_attr($key); ?>"><summary><?php echo esc_html($context['title']); ?></summary>
@@ -126,7 +126,7 @@ while (have_posts()) :
             <p><?php echo esc_html($context['intro']); ?></p><ul><?php foreach($context['points'] as $point): ?><li><?php echo esc_html($point); ?></li><?php endforeach; ?></ul>
             <div class="rd-related"><?php foreach($context['services'] as $slug): if(!isset($services[$slug])) continue; ?><a href="<?php echo esc_url(rd_url('services/'.$slug)); ?>"><?php echo esc_html($services[$slug]['short']); ?></a><?php endforeach; ?></div>
         </details><?php endforeach; ?></details></section>
-        <section id="all-services"><?php rd_heading('دليل الخدمات المتكامل','قارن الخيارات وافتح تفاصيل الخدمة أو جهّز طلب السعر مباشرة.'); rd_service_cards($services); ?></section>
+
 <details id="service-finder" class="rd-unified-tool"><summary>مساعد اختيار الخدمة حسب المساحة والاحتياج</summary><section class="rd-tool-panel" data-finder>
             <h2>أين تريد تنفيذ الديكور؟</h2>
             <label>المساحة<select data-finder-space><option value="all">جميع المساحات</option><option value="living">المجلس والصالة</option><option value="bedroom">غرفة النوم</option><option value="outdoor">الحوش والسطح</option><option value="renovation">التشطيب والترميم</option></select></label>
@@ -147,7 +147,8 @@ while (have_posts()) :
 <?php elseif ($section === 'gallery'): ?>
     <?php rd_page_top('معرض التصاميم', 'اختر الخدمة لتصفح صورها ومعاينة تفاصيلها.'); ?>
     <div class="rd-shell rd-section">
-        <section class="rd-services-intro-v32"><div><span class="rd-gallery-kicker">معرض الأفكار</span><h2>اكتشف التفاصيل التي تناسب مساحتك</h2><p>معرض موحد مصنف حسب الخدمة، مع فلاتر للصور ومراجع ثابتة للتصاميم.</p><div class="rd-actions"><a class="rd-button rd-button-solid" href="#gallery-catalog">تصفح المعارض</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('favorites')); ?>">مجموعات تصاميمي</a></div></div><?php rd_image('majlis',['alt'=>'','loading'=>'eager']); ?></section>
+        <div class="rd-related"><a href="<?php echo esc_url(rd_url('favorites')); ?>">التصاميم المفضلة ←</a></div>
+        <section id="gallery-catalog"><?php rd_service_cards($services, 'gallery'); ?></section>
         <section id="gallery-styles" class="rd-prose"><details><summary>استكشف أنماط التصميم</summary>
         <p><?php echo esc_html(rd_space_content()['design-styles']['intro']); ?></p>
         <?php foreach(rd_library_content() as $key=>$style): if($style['parent']!=='design-styles')continue; $facts=rd_style_details_v34()[$key]; ?>
@@ -157,8 +158,7 @@ while (have_posts()) :
             <dl class="rd-editorial-facts-v34"><div><dt>اللغة البصرية</dt><dd><?php echo esc_html($facts[0]); ?></dd></div><div><dt>قرار التصميم</dt><dd><?php echo esc_html($facts[1]); ?></dd></div><div><dt>الألوان والإضاءة</dt><dd>قارن العينات في ضوء النهار والإضاءة المسائية.</dd></div></dl>
             <div class="rd-related"><?php foreach($style['services'] as $slug): if(!isset($services[$slug]))continue; ?><a href="<?php echo esc_url(rd_url('gallery/'.$slug)); ?>"><?php echo esc_html($services[$slug]['short']); ?></a><?php endforeach; ?></div>
         </details><?php endforeach; ?></details></section>
-        <section id="gallery-catalog"><?php rd_heading('المعارض المتخصصة');rd_service_cards($services, 'gallery'); ?></section>
-        <?php rd_end_cta(); ?>
+
     </div>
 <?php elseif ($section === 'guides'): ?>
     <?php rd_page_top('الأدلة والمقالات', 'اقرأ حسب نوع مشروعك، من تجهيز السطح واختيار الخامة إلى مراجعة التركيب.'); ?>

@@ -119,7 +119,7 @@ function rd_service_cards($services, $section = 'services', $compact = false, $g
                         <span class="rd-category"><?php echo esc_html($group_labels[$service_groups[$slug]]); ?></span>
                     <?php endif; ?>
                     <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($service['card_title'] ?? $service['name']); ?></a></h3>
-                    <p><?php echo esc_html($service['intro']); ?></p>
+                    <?php if (!$grouped && !$is_gallery): ?><p><?php echo esc_html($service['intro']); ?></p><?php endif; ?>
                     <?php if(!$is_gallery && !$compact): ?><small class="rd-card-options-v32"><?php echo esc_html(rd_service_specs()[$slug]['types'] ?? ''); ?></small><?php endif; ?>
                     <div class="rd-card-actions">
                         <a class="rd-text-link" href="<?php echo esc_url($url); ?>"><?php echo esc_html($link_label); ?> <span aria-hidden="true">←</span><span class="screen-reader-text">: <?php echo esc_html($service['short']); ?></span></a>

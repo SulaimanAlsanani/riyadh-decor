@@ -397,16 +397,15 @@ try {
    assert.ok(introSpacing.padding>=47.9&&introSpacing.padding<=96.1,'Responsive intro top padding '+JSON.stringify(introSpacing));
    assert.ok(introSpacing.gap>=47&&introSpacing.gap<=128,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
    assert.equal(await page.locator('.rd-navigation a[aria-current=page]').count(),1);
-   assert.equal(await page.locator('.rd-banner-actions>a').count(),2);
+   assert.equal(await page.locator('.rd-home-banner,.rd-banner-actions,#request .rd-faq,#services .rd-card-body>p').count(),0,'No duplicate homepage banners or card descriptions');
    assert.equal(await page.locator('.rd-footer-actions>a').count(),2);
-   assert.ok((await page.locator('.rd-home-banner>img').getAttribute('alt'))?.trim());
    assert.equal(await page.locator('#steps .rd-steps li').count(),4);
-   for(const selector of ['.rd-banner-actions','.rd-footer-actions','.rd-visual-categories']){
+   for(const selector of ['.rd-hero-copy .rd-actions','.rd-footer-actions','.rd-visual-categories']){
      const box=await page.locator(selector).evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
      assert.ok(box.scroll<=box.client+2,selector+' overflow '+width);
    }
  }
- report.interactions.push('RC10.8 grouped banner and footer actions, semantic navigation and responsive geometry');
+ report.interactions.push('Compact homepage: no duplicate banner or card descriptions; responsive primary and footer actions');
  report.rc109=[];
  for(const width of [320,390,768,1024,1440]){
    await page.setViewportSize({width,height:900});await page.goto(base);await page.evaluate(()=>document.fonts.ready);
@@ -538,8 +537,8 @@ try {
    await page.locator('[data-mobile-quote]').waitFor({state:'hidden'});
    assert.equal(await page.locator('[data-mobile-quote]').getAttribute('aria-label'),'الانتقال إلى نموذج طلب عرض السعر');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'RC12 overflow '+width);
-   const actions=await page.locator('.rd-hero-copy .rd-actions>a, .rd-banner-actions>a').evaluateAll(nodes=>nodes.map(n=>({height:n.getBoundingClientRect().height,clipped:n.scrollWidth>n.clientWidth+3})));
-   assert.ok(actions.length>=4&&actions.every(a=>a.height>=44&&!a.clipped),'RC12 action geometry '+width);
+   const actions=await page.locator('.rd-hero-copy .rd-actions>a').evaluateAll(nodes=>nodes.map(n=>({height:n.getBoundingClientRect().height,clipped:n.scrollWidth>n.clientWidth+3})));
+   assert.ok(actions.length===2&&actions.every(a=>a.height>=44&&!a.clipped),'RC12 action geometry '+width);
    await page.screenshot({path:'qa-report/rc12-home-'+width+'.png',fullPage:true});
  }
  report.interactions.push('RC12 seven viewport decoded homepage captures and CTA regression');
@@ -704,6 +703,12 @@ try {
  await page.goto(base+'services/');
  const catalogServiceLinks=await page.locator('[data-service-card] .rd-card-media').evaluateAll(es=>es.map(e=>e.href).sort());
  assert.deepEqual(homeServiceLinks,catalogServiceLinks,'Homepage displays the complete service catalog');
+ assert.equal(await page.locator('.rd-services-intro-v32').count(),0);
+ assert.ok(await page.evaluate(()=>document.querySelector('#all-services').compareDocumentPosition(document.querySelector('#service-contexts'))&Node.DOCUMENT_POSITION_FOLLOWING),'Service catalog precedes optional guides');
+ await page.goto(base+'gallery/');
+ assert.equal(await page.locator('.rd-services-intro-v32').count(),0);
+ assert.equal(await page.locator('#gallery-catalog [data-service-card]').count(),17);
+ assert.ok(await page.evaluate(()=>document.querySelector('#gallery-catalog').compareDocumentPosition(document.querySelector('#gallery-styles'))&Node.DOCUMENT_POSITION_FOLLOWING),'Gallery catalog precedes optional styles');
  report.interactions.push('Complete 17-service homepage catalog in four categories, compact cards and unique service routes');
  for(const width of [390,1440]){
    await page.setViewportSize({width,height:900});

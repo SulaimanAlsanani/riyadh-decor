@@ -77,11 +77,12 @@ async function validate(filename) {
 }
 await visit(output);
 const home = load(await readFile(join(output, 'index.html'), 'utf8'));
-for (const selector of ['.rd-home-intro', '.rd-home-banner img', '#design-gallery', '#request', '.rd-mega']) {
+for (const selector of ['.rd-home-intro', '#design-gallery', '#request', '.rd-mega']) {
     if (!home(selector).length) errors.push('Homepage missing ' + selector);
 }
 if(home('.rd-home-v31').length!==1||home('.rd-home-tools-v31,.rd-style-grid-v31,.rd-explore-nav,.rd-knowledge-nav').length)errors.push('RC10 homepage not simplified');
 if(home('#services [data-service-card]').length!==17) errors.push('Homepage must contain all seventeen services');
+if(home('.rd-home-banner,#request .rd-faq,#services .rd-card-body>p').length)errors.push('Redundant homepage content must not return');
 if(home('.rd-visual-categories a[href*="group=finishing"] img[src*="finishing-renovation-cover.webp"]').length!==1)errors.push('Missing finishing category cover');
 if(home('#services .rd-card-media[href*="building-finishing"] img[src*="finishing-renovation-cover.webp"]').length!==1)errors.push('Missing finishing service cover');
 if(home('#services .rd-card-media[href*="suspended-ceilings"] img[src*="suspended-ceilings-cover.webp"]').length!==1)errors.push('Missing updated suspended ceilings homepage cover');
@@ -100,6 +101,9 @@ for(const [i,[key,title,count]] of expectedHomeGroups.entries()){
 }
 const serviceCatalog=load(await readFile(join(output,'services','index.html'),'utf8'));
 if(serviceCatalog('[data-service-card]').length!==17) errors.push('Full service catalog must contain all seventeen services');
+const galleryCatalog=load(await readFile(join(output,'gallery','index.html'),'utf8'));
+if(serviceCatalog('.rd-services-intro-v32').length||galleryCatalog('.rd-services-intro-v32').length)errors.push('Duplicate catalog introductions must not return');
+if(galleryCatalog('[data-service-card]').length!==17)errors.push('All gallery categories must remain accessible');
 const normalizeServiceLink=(raw,base)=>new URL(raw,origin+base).href;
 const homepageServiceLinks=home('#services [data-service-card] .rd-card-media').map((_,e)=>normalizeServiceLink(home(e).attr('href'),mount+'/')).get().sort();
 const catalogServiceLinks=serviceCatalog('[data-service-card] .rd-card-media').map((_,e)=>normalizeServiceLink(serviceCatalog(e).attr('href'),mount+'/services/')).get().sort();
