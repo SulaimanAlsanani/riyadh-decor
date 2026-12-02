@@ -327,10 +327,8 @@ try {
    await page.evaluate(()=>document.fonts.ready);
    const hero=await page.locator('.rd-hero-image').evaluate(async img=>{await img.decode();const r=img.getBoundingClientRect();const owner=img.closest('.rd-hero');const h=owner.getBoundingClientRect();const style=getComputedStyle(img);return {src:img.currentSrc,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,complete:img.complete,visibility:style.visibility,opacity:style.opacity,display:style.display,objectFit:style.objectFit,width:r.width,height:r.height,heroWidth:h.width,heroHeight:h.height};});
    await page.screenshot({path:'qa-report/rc1071-hero-'+width+'.png'});
-   const groups=page.locator('#services .rd-service-groups');
-   await groups.scrollIntoViewIfNeeded();
-   const filters=await groups.evaluate(el=>{const r=el.getBoundingClientRect();return {width:el.clientWidth,scrollWidth:el.scrollWidth,overflow:getComputedStyle(el).overflowX,buttons:[...el.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect();return {label:b.textContent.trim(),width:q.width,height:q.height,fullyVisible:q.left>=r.left-1&&q.right<=r.right+1};})};});
-   await page.screenshot({path:'qa-report/rc1071-filters-'+width+'.png'});
+   assert.equal(await page.locator('#services [data-service-filters]').count(),0,'Homepage must remain uncluttered '+width);
+   assert.equal(await page.locator('#services [data-service-card]:visible').count(),6);
    const checks=[];
    for(const selector of ['.rd-hero','#services','#quick-quote','#design-gallery','#steps','#request','.rd-footer-bottom']){
      const target=page.locator(selector).first();
@@ -351,6 +349,12 @@ try {
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const focused=await form.locator('[name=customer]').evaluate(el=>{const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return {visible:y>=0&&y<innerHeight,unobstructed:hit===el||el.contains(hit),hit:hit?.className||hit?.tagName||null};});
    await page.screenshot({path:'qa-report/rc1071-form-'+width+'.png'});
+   await page.goto(base+'services/',{waitUntil:'load'});
+   await page.evaluate(()=>document.fonts.ready);
+   const groups=page.locator('[data-service-list] .rd-service-groups');
+   await groups.scrollIntoViewIfNeeded();
+   const filters=await groups.evaluate(el=>{const r=el.getBoundingClientRect();return {width:el.clientWidth,scrollWidth:el.scrollWidth,overflow:getComputedStyle(el).overflowX,buttons:[...el.querySelectorAll('button')].map(b=>{const q=b.getBoundingClientRect();return {label:b.textContent.trim(),width:q.width,height:q.height,fullyVisible:q.left>=r.left-1&&q.right<=r.right+1};})};});
+   await page.screenshot({path:'qa-report/rc1071-filters-'+width+'.png'});
    const filterControls=groups.locator('button');
    for(const button of await filterControls.all()){
      await button.click();
@@ -359,12 +363,12 @@ try {
    }
    await groups.locator('[data-service-group=all]').click();
    assert.equal(await groups.locator('[data-service-group=all]').getAttribute('aria-pressed'),'true');
-   const mobileSearch=page.locator('#services [data-service-search]');
+   const mobileSearch=page.locator('[data-service-list] [data-service-search]');
    await mobileSearch.fill('RC108-no-match');
-   assert.equal(await page.locator('#services [data-service-card]:visible').count(),0);
+   assert.equal(await page.locator('[data-service-list] [data-service-card]:visible').count(),0);
    await mobileSearch.press('Escape');
    assert.equal(await mobileSearch.inputValue(),'');
-   assert.equal(await page.locator('#services [data-service-card]:visible').count(),6);
+   assert.ok(await page.locator('[data-service-list] [data-service-card]:visible').count()>=16);
    report.mobileVisual.push({width,hero,filters,checks,focused});
  }
  console.log('RC1071_MOBILE_DIAGNOSTICS '+JSON.stringify(report.mobileVisual));
