@@ -388,6 +388,14 @@ try {
    await page.setViewportSize({width,height:844});
    await page.goto(base); await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.locator('nav.rd-jump[aria-label]').count(),1);
+   const introSpacing=await page.evaluate(()=>{
+     const jump=document.querySelector('.rd-jump');
+     const intro=document.querySelector('.rd-home-intro');
+     const heading=intro.querySelector('h2');
+     return {padding:parseFloat(getComputedStyle(intro).paddingBlockStart),gap:heading.getBoundingClientRect().top-jump.getBoundingClientRect().bottom};
+   });
+   assert.ok(introSpacing.padding>=16&&introSpacing.padding<=24,'Responsive intro top padding '+JSON.stringify(introSpacing));
+   assert.ok(introSpacing.gap>=15&&introSpacing.gap<=55,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
    assert.equal(await page.locator('.rd-navigation a[aria-current=page]').count(),1);
    assert.equal(await page.locator('.rd-banner-actions>a').count(),2);
    assert.equal(await page.locator('.rd-footer-actions>a').count(),2);
