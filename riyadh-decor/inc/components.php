@@ -21,7 +21,7 @@ function rd_image($key, $attributes = []) {
     if (!in_array($attributes['decoding'], ['async','sync','auto'], true)) $attributes['decoding'] = 'async';
     if (!in_array($attributes['fetchpriority'], ['high','low','auto'], true)) $attributes['fetchpriority'] = 'auto';
     if ($attributes['loading'] === 'lazy') $attributes['fetchpriority'] = 'low';
-    $dimensions = ['majlis' => [1440, 960], 'painting-service' => [864, 576]];
+    $dimensions = ['majlis' => [1440, 960], 'painting-service' => [864, 576], 'finishing-renovation-cover' => [480, 360]];
     [$width, $height] = $photo ? [$photo[1], $photo[2]] : ($dimensions[$key] ?? [504, 504]);
     $hero = $key === 'majlis' && ($attributes['class'] ?? '') === 'rd-hero-image';
     $desktop = $hero ? rd_hero_desktop_file() : 'majlis.webp';

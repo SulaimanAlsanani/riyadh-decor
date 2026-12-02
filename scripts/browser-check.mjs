@@ -686,6 +686,9 @@ try {
  assert.equal(await page.locator('#services .rd-card').count(),17);
  assert.equal(await page.locator('#services .rd-card-options-v32').count(),0);
  assert.equal(await page.locator('#services .rd-card-quote').count(),17);
+ const renovationCovers=page.locator('.rd-visual-categories a[href*="group=finishing"] img[src*="finishing-renovation-cover.webp"], #services .rd-card-media[href*="building-finishing"] img[src*="finishing-renovation-cover.webp"]');
+ assert.equal(await renovationCovers.count(),2,'Updated finishing covers on homepage');
+ assert.ok(await renovationCovers.evaluateAll(async imgs=>{for(const i of imgs){i.loading='eager';await i.decode();}return imgs.every(i=>i.naturalWidth===480&&i.naturalHeight===360);}), 'Renovation covers decode at registered dimensions');
  assert.equal(await page.locator('#rd-gallery-title').textContent(),'معرض التصاميم');
  const homeGroups=await page.locator('#services [data-home-service-group]').evaluateAll(es=>es.map(e=>({key:e.dataset.homeServiceGroup,title:e.querySelector('.rd-home-group-title').textContent.trim(),count:e.querySelectorAll('[data-service-card]').length,correct:[...e.querySelectorAll('[data-service-card]')].every(c=>c.dataset.serviceCard===e.dataset.homeServiceGroup)})));
  assert.deepEqual(homeGroups,[{key:'decor',title:'الديكور الداخلي',count:6,correct:true},{key:'wood-glass',title:'الأخشاب والزجاج',count:4,correct:true},{key:'finishing',title:'التشطيبات والترميم',count:5,correct:true},{key:'outdoor',title:'الأعمال الخارجية',count:2,correct:true}]);

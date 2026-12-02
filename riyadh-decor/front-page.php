@@ -32,7 +32,7 @@ $services = rd_services();
             <?php foreach (rd_service_groups() as $group => [$label, $slugs]): ?>
                 <?php $cover = ['decor'=>'bedrooms','wood-glass'=>'wood-partitions','finishing'=>'flooring','outdoor'=>'shades-and-screens'][$group] ?? $slugs[0]; ?>
                 <a href="<?php echo esc_url(add_query_arg('group', $group, rd_url('services'))); ?>">
-                    <?php rd_image($services[$cover]['image'], ['alt'=>'', 'sizes'=>'(max-width: 780px) 45vw, 25vw']); ?>
+                    <?php rd_image($group === 'finishing' ? 'finishing-renovation-cover' : $services[$cover]['image'], ['alt'=>'', 'sizes'=>'(max-width: 780px) 45vw, 25vw']); ?>
                     <span class="rd-category-copy"><strong><?php echo esc_html($label); ?></strong><small><?php echo esc_html(number_format_i18n(count(array_intersect($slugs,array_keys($services))))); ?> خدمات <span aria-hidden="true">←</span></small></span>
                 </a>
             <?php endforeach; ?>
@@ -48,6 +48,7 @@ $services = rd_services();
                 }
                 if (!$group_services) continue;
                 if (isset($group_services['mirrors'])) $group_services['mirrors']['card_title'] = 'تفصيل المرايا العادية والمعتّقة';
+                if (isset($group_services['building-finishing'])) $group_services['building-finishing']['image'] = 'finishing-renovation-cover';
             ?>
             <section class="rd-home-service-group" data-home-service-group="<?php echo esc_attr($group); ?>" aria-labelledby="rd-home-group-<?php echo esc_attr($group); ?>">
                 <h3 class="rd-home-group-title" id="rd-home-group-<?php echo esc_attr($group); ?>"><?php echo esc_html($label); ?></h3>
