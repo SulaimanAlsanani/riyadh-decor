@@ -32,7 +32,7 @@ function rd_additional_services() {
         'suspended-ceilings' => [
             'name' => 'تركيب جبس بورد وسمنت بورد وأسقف مستعارة',
             'short' => 'الجبس والأسقف المستعارة',
-            'image' => 'suspended-ceilings-01.jpg',
+            'image' => 'suspended-ceilings-cover',
             'alt' => 'سقف مستعار بخطوط إضاءة وتفاصيل هندسية',
             'gallery_title' => 'صور الجبس والأسقف المستعارة',
             'intro' => 'تركيب ألواح الجبس بورد والسمنت بورد والأسقف المستعارة حسب استخدام المساحة وتوزيع الإنارة.',

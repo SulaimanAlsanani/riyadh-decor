@@ -84,6 +84,9 @@ if(home('.rd-home-v31').length!==1||home('.rd-home-tools-v31,.rd-style-grid-v31,
 if(home('#services [data-service-card]').length!==17) errors.push('Homepage must contain all seventeen services');
 if(home('.rd-visual-categories a[href*="group=finishing"] img[src*="finishing-renovation-cover.webp"]').length!==1)errors.push('Missing finishing category cover');
 if(home('#services .rd-card-media[href*="building-finishing"] img[src*="finishing-renovation-cover.webp"]').length!==1)errors.push('Missing finishing service cover');
+if(home('#services .rd-card-media[href*="suspended-ceilings"] img[src*="suspended-ceilings-cover.webp"]').length!==1)errors.push('Missing updated suspended ceilings homepage cover');
+const ceilingDetail=load(await readFile(join(output,'services','suspended-ceilings','index.html'),'utf8'));
+if(ceilingDetail('.rd-service-hero-photo-v32 img[src*="suspended-ceilings-cover.webp"]').length!==1)errors.push('Missing updated suspended ceilings service hero');
 const expectedHomeGroups=[['decor','الديكور الداخلي',6],['wood-glass','الأخشاب والزجاج',4],['finishing','التشطيبات والترميم',5],['outdoor','الأعمال الخارجية',2]];
 const expectedHomeOrder=[["mirrors","bedrooms","tv-walls","foam-trim","chipboard-decor","wallpaper"],["wood-partitions","carved-wood","tempered-glass","wardrobes"],["suspended-ceilings","building-finishing","flooring","painting","soundproofing"],["rooftop-annexes","shades-and-screens"]];
 const actualHomeGroups=home('#services [data-home-service-group]').toArray();

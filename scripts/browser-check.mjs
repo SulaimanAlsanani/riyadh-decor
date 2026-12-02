@@ -688,6 +688,9 @@ try {
  assert.equal(await page.locator('#services .rd-card-quote').count(),17);
  const renovationCovers=page.locator('.rd-visual-categories a[href*="group=finishing"] img[src*="finishing-renovation-cover.webp"], #services .rd-card-media[href*="building-finishing"] img[src*="finishing-renovation-cover.webp"]');
  assert.equal(await renovationCovers.count(),2,'Updated finishing covers on homepage');
+ const ceilingCover=page.locator('#services .rd-card-media[href*="suspended-ceilings"] img[src*="suspended-ceilings-cover.webp"]');
+ assert.equal(await ceilingCover.count(),1,'Updated suspended ceilings homepage cover');
+ assert.ok(await ceilingCover.evaluate(async i=>{i.loading='eager';await i.decode();return i.naturalWidth===480&&i.naturalHeight===653;}),'Suspended ceilings cover decodes at registered dimensions');
  assert.ok(await renovationCovers.evaluateAll(async imgs=>{for(const i of imgs){i.loading='eager';await i.decode();}return imgs.every(i=>i.naturalWidth===480&&i.naturalHeight===360);}), 'Renovation covers decode at registered dimensions');
  assert.equal(await page.locator('#rd-gallery-title').textContent(),'معرض التصاميم');
  const homeGroups=await page.locator('#services [data-home-service-group]').evaluateAll(es=>es.map(e=>({key:e.dataset.homeServiceGroup,title:e.querySelector('.rd-home-group-title').textContent.trim(),count:e.querySelectorAll('[data-service-card]').length,correct:[...e.querySelectorAll('[data-service-card]')].every(c=>c.dataset.serviceCard===e.dataset.homeServiceGroup)})));
