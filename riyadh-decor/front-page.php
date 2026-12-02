@@ -33,7 +33,7 @@ $services = rd_services();
                 <?php $cover = ['decor'=>'bedrooms','wood-glass'=>'wood-partitions','finishing'=>'flooring','outdoor'=>'shades-and-screens'][$group] ?? $slugs[0]; ?>
                 <a href="<?php echo esc_url(add_query_arg('group', $group, rd_url('services'))); ?>">
                     <?php rd_image($group === 'finishing' ? 'finishing-renovation-cover' : $services[$cover]['image'], ['alt'=>'', 'sizes'=>'(max-width: 780px) 45vw, 25vw']); ?>
-                    <span class="rd-category-copy"><strong><?php echo esc_html($label); ?></strong><small><?php echo esc_html(number_format_i18n(count(array_intersect($slugs,array_keys($services))))); ?> خدمات <span aria-hidden="true">←</span></small></span>
+                    <span class="rd-category-copy"><strong><?php echo esc_html($label); ?></strong><small><?php echo esc_html(number_format_i18n(count(array_intersect($slugs,array_keys($services))))); ?> خدمات</small><span class="rd-card-eye" aria-hidden="true"><?php rd_icon('eye'); ?></span></span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -78,7 +78,7 @@ $services = rd_services();
                     ?>
                     <a class="rd-gallery-tile" href="<?php echo esc_url(rd_url('gallery/' . $slug)); ?>">
                         <?php rd_image($picture, ['alt' => '', 'sizes'=>'(max-width: 780px) 48vw, 33vw']); ?>
-                        <span><strong><?php echo esc_html($service['short']); ?></strong><small>استكشف التصاميم <span aria-hidden="true">←</span></small></span>
+                        <span><strong><?php echo esc_html($service['short']); ?></strong><span class="rd-card-eye" aria-hidden="true"><?php rd_icon('eye'); ?></span></span>
                     </a>
                 <?php endforeach; ?>
             </div>

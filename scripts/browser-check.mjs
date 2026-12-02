@@ -609,8 +609,8 @@ try {
      });
      assert.equal(geometry.overflow,false,'RC12.3 overflow '+width+' '+route);
      assert.ok(geometry.controls.every(c=>c.height>=44&&!c.clipped),'RC12.3 gallery controls '+width+' '+route);
-     const iconRows=await page.locator('.rd-icon-actions').evaluateAll(rows=>rows.filter(r=>r.getClientRects().length).map(r=>{const items=[...r.children].filter(e=>!e.hidden&&e.getClientRects().length);return {count:items.length,icons:items.every(e=>e.querySelector('svg')&&e.getAttribute('aria-label')),singleLine:items.every(e=>Math.abs(e.getBoundingClientRect().top-items[0].getBoundingClientRect().top)<2),overflow:r.scrollWidth>r.clientWidth+2};}));
-     assert.ok(iconRows.every(r=>r.count>=1&&r.icons&&r.singleLine&&!r.overflow),'Compact accessible icon actions '+width+' '+route);
+     const iconRows=await page.locator('.rd-icon-actions').evaluateAll(rows=>rows.filter(r=>r.getClientRects().length).map(r=>{const items=[...r.children].filter(e=>!e.hidden&&e.getClientRects().length);return {count:items.length,icons:items.every(e=>e.querySelector('svg')&&e.getAttribute('aria-label')),singleLine:items.every(e=>Math.abs(e.getBoundingClientRect().top-items[0].getBoundingClientRect().top)<2),uniform:items.every(e=>Math.abs(e.getBoundingClientRect().height-(innerWidth<=420?44:48))<1),overflow:r.scrollWidth>r.clientWidth+2};}));
+     assert.ok(iconRows.every(r=>r.count>=1&&r.icons&&r.singleLine&&r.uniform&&!r.overflow),'Compact accessible icon actions '+width+' '+route);
      if([390,768,1440].includes(width)&&['services/mirrors/','gallery/mirrors/'].includes(route)){
        await page.evaluate(async()=>{for(const img of document.images)if(img.getAttribute('src'))img.loading='eager';await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});
        await page.screenshot({path:'qa-report/rc123-'+width+'-'+route.replace(/[^a-z0-9]/gi,'-')+'.png',fullPage:true});
