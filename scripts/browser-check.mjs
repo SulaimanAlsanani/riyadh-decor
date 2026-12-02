@@ -405,7 +405,8 @@ try {
    assert.ok(introSpacing.padding>=47.9&&introSpacing.padding<=96.1,'Responsive intro top padding '+JSON.stringify(introSpacing));
    assert.ok(introSpacing.gap>=47&&introSpacing.gap<=128,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
    assert.equal(await page.locator('.rd-navigation a[aria-current=page]').count(),1);
-   assert.equal(await page.locator('.rd-home-banner,.rd-banner-actions,#request .rd-faq,#services .rd-card-body>p').count(),0,'No duplicate homepage banners or card descriptions');
+   assert.equal(await page.locator('.rd-home-banner,.rd-banner-actions,#request .rd-faq,#services .rd-card-body>p').count(),0,'No duplicate homepage banners or long card paragraphs');
+   assert.equal(await page.locator('#services .rd-card-description').count(),17,'Every homepage service has a compact description');
    assert.equal(await page.locator('.rd-footer-actions>a').count(),2);
    assert.equal(await page.locator('#steps .rd-steps li').count(),4);
    for(const selector of ['.rd-hero-copy .rd-actions','.rd-footer-actions','.rd-visual-categories']){
@@ -413,7 +414,7 @@ try {
      assert.ok(box.scroll<=box.client+2,selector+' overflow '+width);
    }
  }
- report.interactions.push('Compact homepage: no duplicate banner or card descriptions; responsive primary and footer actions');
+ report.interactions.push('Compact homepage: no duplicate banner, two-line card descriptions, responsive primary and footer actions');
  report.rc109=[];
  for(const width of [320,390,768,1024,1440]){
    await page.setViewportSize({width,height:900});await page.goto(base);await page.evaluate(()=>document.fonts.ready);
@@ -611,6 +612,8 @@ try {
      assert.ok(geometry.controls.every(c=>c.height>=44&&!c.clipped),'RC12.3 gallery controls '+width+' '+route);
      const iconRows=await page.locator('.rd-icon-actions').evaluateAll(rows=>rows.filter(r=>r.getClientRects().length).map(r=>{const items=[...r.children].filter(e=>!e.hidden&&e.getClientRects().length);return {count:items.length,icons:items.every(e=>e.querySelector('svg')&&e.getAttribute('aria-label')),singleLine:items.every(e=>Math.abs(e.getBoundingClientRect().top-items[0].getBoundingClientRect().top)<2),uniform:items.every(e=>Math.abs(e.getBoundingClientRect().height-(innerWidth<=420?44:48))<1),overflow:r.scrollWidth>r.clientWidth+2};}));
      assert.ok(iconRows.every(r=>r.count>=1&&r.icons&&r.singleLine&&r.uniform&&!r.overflow),'Compact accessible icon actions '+width+' '+route);
+     const summaries=await page.locator('.rd-card-description').evaluateAll(nodes=>nodes.filter(e=>e.getClientRects().length).map(e=>{const s=getComputedStyle(e);const r=e.getBoundingClientRect();return {text:e.textContent.trim(),twoLines:Math.abs(r.height-parseFloat(s.lineHeight)*2)<2,overflow:e.scrollWidth>e.clientWidth+2,clamp:s.webkitLineClamp};}));
+     assert.ok(summaries.every(d=>d.text&&d.twoLines&&!d.overflow&&d.clamp==='2'),'Two-line card description geometry '+width+' '+route);
      if([390,768,1440].includes(width)&&['services/mirrors/','gallery/mirrors/'].includes(route)){
        await page.evaluate(async()=>{for(const img of document.images)if(img.getAttribute('src'))img.loading='eager';await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});
        await page.screenshot({path:'qa-report/rc123-'+width+'-'+route.replace(/[^a-z0-9]/gi,'-')+'.png',fullPage:true});
