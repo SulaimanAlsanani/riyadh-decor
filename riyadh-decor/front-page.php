@@ -41,10 +41,17 @@ $services = rd_services();
     <section class="rd-shell rd-section" id="services">
         <?php rd_heading('جميع الخدمات', ''); ?>
         <?php foreach (rd_service_groups() as $group => [$label, $slugs]): ?>
-            <?php $group_services = array_intersect_key($services, array_flip($slugs)); if (!$group_services) continue; ?>
+            <?php
+                $group_services = [];
+                foreach ($slugs as $slug) {
+                    if (isset($services[$slug])) $group_services[$slug] = $services[$slug];
+                }
+                if (!$group_services) continue;
+                if (isset($group_services['mirrors'])) $group_services['mirrors']['card_title'] = 'تفصيل المرايا العادية والمعتّقة';
+            ?>
             <section class="rd-home-service-group" data-home-service-group="<?php echo esc_attr($group); ?>" aria-labelledby="rd-home-group-<?php echo esc_attr($group); ?>">
                 <h3 class="rd-home-group-title" id="rd-home-group-<?php echo esc_attr($group); ?>"><?php echo esc_html($label); ?></h3>
-                <?php rd_service_cards($group_services, 'services', true); ?>
+                <?php rd_service_cards($group_services, 'services', true, true); ?>
             </section>
         <?php endforeach; ?>
     </section>

@@ -83,10 +83,14 @@ for (const selector of ['.rd-home-intro', '.rd-home-banner img', '#design-galler
 if(home('.rd-home-v31').length!==1||home('.rd-home-tools-v31,.rd-style-grid-v31,.rd-explore-nav,.rd-knowledge-nav').length)errors.push('RC10 homepage not simplified');
 if(home('#services [data-service-card]').length!==17) errors.push('Homepage must contain all seventeen services');
 const expectedHomeGroups=[['decor','الديكور الداخلي',6],['wood-glass','الأخشاب والزجاج',4],['finishing','التشطيبات والترميم',5],['outdoor','الأعمال الخارجية',2]];
+const expectedHomeOrder=[["mirrors","bedrooms","tv-walls","foam-trim","chipboard-decor","wallpaper"],["wood-partitions","carved-wood","tempered-glass","wardrobes"],["suspended-ceilings","building-finishing","flooring","painting","soundproofing"],["rooftop-annexes","shades-and-screens"]];
 const actualHomeGroups=home('#services [data-home-service-group]').toArray();
+if(home('#services .rd-card .rd-category').length)errors.push('Repeated category badges on grouped homepage');
 if(actualHomeGroups.length!==expectedHomeGroups.length)errors.push('Homepage category count mismatch');
 for(const [i,[key,title,count]] of expectedHomeGroups.entries()){
  const section=home(actualHomeGroups[i]);
+ const orderedSlugs=section.find('.rd-card-media').map((_,e)=>new URL(home(e).attr('href'),origin+mount+'/').pathname.split('/').filter(Boolean).pop()).get();
+ if(JSON.stringify(orderedSlugs)!==JSON.stringify(expectedHomeOrder[i]))errors.push('Homepage category service order mismatch: '+key);
  if(section.attr('data-home-service-group')!==key||section.find('.rd-home-group-title').text().trim()!==title||section.find('[data-service-card]').length!==count||section.find('[data-service-card="'+key+'"]').length!==count)errors.push('Homepage category mismatch: '+key);
 }
 const serviceCatalog=load(await readFile(join(output,'services','index.html'),'utf8'));

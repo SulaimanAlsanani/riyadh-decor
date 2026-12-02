@@ -681,6 +681,10 @@ try {
  assert.equal(await page.locator('#rd-gallery-title').textContent(),'معرض التصاميم');
  const homeGroups=await page.locator('#services [data-home-service-group]').evaluateAll(es=>es.map(e=>({key:e.dataset.homeServiceGroup,title:e.querySelector('.rd-home-group-title').textContent.trim(),count:e.querySelectorAll('[data-service-card]').length,correct:[...e.querySelectorAll('[data-service-card]')].every(c=>c.dataset.serviceCard===e.dataset.homeServiceGroup)})));
  assert.deepEqual(homeGroups,[{key:'decor',title:'الديكور الداخلي',count:6,correct:true},{key:'wood-glass',title:'الأخشاب والزجاج',count:4,correct:true},{key:'finishing',title:'التشطيبات والترميم',count:5,correct:true},{key:'outdoor',title:'الأعمال الخارجية',count:2,correct:true}]);
+ assert.equal(await page.locator('#services .rd-card .rd-category').count(),0,'Group titles replace repeated category badges');
+ const orderedHomeGroups=await page.locator('#services [data-home-service-group]').evaluateAll(es=>es.map(e=>[...e.querySelectorAll('.rd-card-media')].map(a=>new URL(a.href).pathname.split('/').filter(Boolean).pop())));
+ assert.deepEqual(orderedHomeGroups,[["mirrors","bedrooms","tv-walls","foam-trim","chipboard-decor","wallpaper"],["wood-partitions","carved-wood","tempered-glass","wardrobes"],["suspended-ceilings","building-finishing","flooring","painting","soundproofing"],["rooftop-annexes","shades-and-screens"]],'Requested service order inside each group');
+ assert.equal(await page.locator('#services .rd-card h3').first().textContent(),'تفصيل المرايا العادية والمعتّقة');
  const homeServiceLinks=await page.locator('#services .rd-card-media').evaluateAll(es=>es.map(e=>e.href).sort());
  assert.equal(new Set(homeServiceLinks).size,17,'No duplicate homepage services');
  await page.goto(base+'services/');
