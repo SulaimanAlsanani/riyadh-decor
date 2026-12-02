@@ -193,7 +193,7 @@ try {
  await page.locator('[data-service-search]').fill('zzzznotfound');
  assert.equal(await page.locator('[data-service-card]:visible').count(),0);
  await page.locator('[data-service-reset]').click();
- assert.ok(await page.locator('[data-service-card]:visible').count()>=16);
+ assert.equal(await page.locator('[data-service-card]:visible').count(),17);
  assert.ok((await page.locator('.rd-card-quote').first().getAttribute('href')).includes('service='));
  report.interactions.push('category filters, search, clear, reset and contextual quote links');
  await page.setViewportSize({width:390,height:844});
@@ -217,7 +217,7 @@ try {
    assert.ok(links.length>0);
    for(const href of links){assert.ok(!serviceLinks.has(href),'Duplicate category service '+href);serviceLinks.add(href);}
  }
- assert.ok(serviceLinks.size>=16);
+ assert.equal(serviceLinks.size,17);
  report.interactions.push('mobile menu and mega menu');
  await page.goto(base+'gallery/mirrors/');
  assert.ok(await page.locator('.rd-photo-zoom').count()>0);
@@ -368,7 +368,7 @@ try {
    assert.equal(await page.locator('[data-service-list] [data-service-card]:visible').count(),0);
    await mobileSearch.press('Escape');
    assert.equal(await mobileSearch.inputValue(),'');
-   assert.ok(await page.locator('[data-service-list] [data-service-card]:visible').count()>=16);
+   assert.equal(await page.locator('[data-service-list] [data-service-card]:visible').count(),17);
    report.mobileVisual.push({width,hero,filters,checks,focused});
  }
  console.log('RC1071_MOBILE_DIAGNOSTICS '+JSON.stringify(report.mobileVisual));
@@ -676,6 +676,21 @@ try {
  assert.equal(await page.locator('#services .rd-card-quote').count(),6);
  assert.equal(await page.locator('#rd-gallery-title').textContent(),'معرض التصاميم');
  report.interactions.push('Concise formal homepage and uncluttered featured services');
+ for(const width of [390,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const [slug,prefix,expected] of [['carved-wood','laser-wood-',18],['soundproofing','soundproofing-',6]]){
+     await page.goto(base+'services/'+slug+'/');
+     assert.equal(await page.locator('#service-request option:checked').getAttribute('data-service-key'),slug);
+     assert.equal(await page.locator('#service-designs [data-gallery-image]').count(),expected);
+     await page.goto(base+'gallery/'+slug+'/');
+     assert.equal(await page.locator('[data-gallery-image]').count(),expected);
+     const images=await page.locator('[data-gallery-image] img').evaluateAll(async es=>{for(const el of es)el.loading='eager';await Promise.all(es.map(el=>el.decode()));return es.map(el=>({src:el.currentSrc,width:el.naturalWidth}));});
+     assert.ok(images.every(x=>x.width>0));
+     assert.equal(images.filter(x=>x.src.includes(prefix)).length,slug==='carved-wood'?9:6);
+     await page.screenshot({path:'qa-report/'+slug+'-'+width+'.png',fullPage:true});
+   }
+ }
+ report.interactions.push('Laser-cut wood and acoustic service galleries, original images and contextual quote');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

@@ -72,7 +72,7 @@ function rd_service_groups() {
     return [
         'decor' => ['الديكور الداخلي', ['mirrors', 'bedrooms', 'tv-walls', 'foam-trim', 'chipboard-decor', 'wallpaper']],
         'wood-glass' => ['الأخشاب والزجاج', ['wood-partitions', 'carved-wood', 'tempered-glass', 'wardrobes']],
-        'finishing' => ['التشطيبات والترميم', ['suspended-ceilings', 'building-finishing', 'flooring', 'painting']],
+        'finishing' => ['التشطيبات والترميم', ['suspended-ceilings', 'building-finishing', 'flooring', 'painting', 'soundproofing']],
         'outdoor' => ['الأعمال الخارجية', ['rooftop-annexes', 'shades-and-screens']],
     ];
 }
