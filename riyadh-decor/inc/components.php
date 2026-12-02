@@ -175,9 +175,8 @@ function rd_guide_cards($query) {
                 <?php if (has_post_thumbnail()) { the_post_thumbnail('medium_large', ['loading' => 'lazy', 'alt' => '']); } else { rd_image($service['image'] ?? 'majlis', ['alt' => '']); } ?>
             </a>
             <div class="rd-card-body">
-                <?php if ($service): ?><span class="rd-category"><?php echo esc_html($service['short']); ?></span><?php endif; ?>
                 <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
-                <p><?php echo esc_html(wp_trim_words(get_the_excerpt(), 18, '…')); ?></p>
+                <div class="rd-icon-actions" role="group" aria-label="إجراءات المقال"><a href="<?php the_permalink(); ?>" title="عرض المقال" aria-label="<?php echo esc_attr('عرض المقال: ' . get_the_title()); ?>"><?php rd_icon('eye'); ?></a></div>
             </div>
         </article>
         <?php
@@ -274,11 +273,21 @@ function rd_related_services($slug, $section = 'services') {
         <?php foreach ($related as $key => $item): ?>
             <a class="rd-related-tile" data-related-service="<?php echo esc_attr($key); ?>" href="<?php echo esc_url(rd_url($section . '/' . $key)); ?>">
                 <?php rd_image($item['image'], ['alt' => '']); ?>
-                <span><?php echo esc_html($item['short']); ?> <span aria-hidden="true">←</span></span>
+                <span><?php echo esc_html($item['short']); ?> <?php rd_icon('eye'); ?></span>
             </a>
         <?php endforeach; ?>
         </div>
     </section>
+    <?php
+}
+
+/** Compact service links shared by secondary catalog cards. */
+function rd_secondary_card_actions($key) {
+    ?>
+    <div class="rd-icon-actions" role="group" aria-label="إجراءات الخدمة">
+        <a href="<?php echo esc_url(rd_url('services/'.$key)); ?>" title="تفاصيل الخدمة" aria-label="تفاصيل الخدمة"><?php rd_icon('eye'); ?></a>
+        <a href="<?php echo esc_url(rd_url('gallery/'.$key)); ?>" title="معرض الصور" aria-label="معرض الصور"><?php rd_icon('image'); ?></a>
+    </div>
     <?php
 }
 
@@ -289,6 +298,7 @@ function rd_icon($name) {
         'phone' => '<path d="M22 16.9v3a2 2 0 0 1-2.2 2A18 18 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8l-1.2 1.2a14 14 0 0 0 4.7 4.7l1.2-1.2a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2z"/>',
         'message' => '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8z"/>',
         'zoom' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7v7M7 10.5h7"/>',
+        'image' => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>',
         'eye' => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
         'quote' => '<path d="M6 3h9l3 3v15H6zM14 3v5h4M9 12h6M9 16h6"/>',
         'heart' => '<path d="M20.8 8.4c0 4.1-8.8 9.8-8.8 9.8s-8.8-5.7-8.8-9.8a4.5 4.5 0 0 1 8.8-1.3 4.5 4.5 0 0 1 8.8 1.3z"/>',

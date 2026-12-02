@@ -180,6 +180,8 @@ try {
  assert.equal(await page.locator('[data-request] select[name=service] option:checked').getAttribute('data-service-key'),'mirrors');
  report.interactions.push('gallery design reference to quote');
  await page.goto(base+'services/#service-finder');
+ assert.equal(await page.locator('[data-finder-card] .rd-icon-actions').count(),17);
+ assert.equal(await page.locator('[data-finder-card] .rd-icon-actions>a svg').count(),34);
  await page.locator('[data-finder-space]').selectOption('outdoor');
  assert.equal(await page.locator('[data-finder-card]:visible').count(),3);
  await page.goto(base+'contact/#estimate');
