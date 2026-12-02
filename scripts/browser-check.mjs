@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises';
 import { resolve, join, extname, sep } from 'node:path';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 
 const root = resolve('dist');
 const prefix = '/project/';
@@ -771,6 +772,41 @@ try {
    }
  }
  report.interactions.push('Unified responsive typography and touch target sizing across 45 page-width combinations');
+ // Shared spacing regression: every card family, seven requested viewports.
+ report.cardSpacing=[];
+ for(const width of [320,390,640,768,1024,1440,1920]){
+   await page.setViewportSize({width,height:900});
+   for(const route of ['', 'services/', 'gallery/', 'gallery/wardrobes/', 'services/wardrobes/', 'spaces/', 'guides/', 'service-finder/', 'search/?s='+encodeURIComponent('مرايا')]){
+     await page.goto(base+route);
+     if(route.startsWith('search/'))await page.locator('.rd-search-card').first().waitFor();
+     await page.evaluate(()=>document.fonts.ready);
+     const cards=await page.locator('.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a,.rd-search-card').evaluateAll(es=>es.filter(e=>e.getClientRects().length&&e.clientWidth>0).map(e=>{
+       const title=e.querySelector(':scope > h3,:scope > strong,:scope > .rd-photo-caption'),desc=e.querySelector(':scope > .rd-card-description'),actions=e.querySelector(':scope > .rd-icon-actions,:scope > .rd-card-eye');
+       const s=getComputedStyle(e),r=e.getBoundingClientRect(),d=desc?.getBoundingClientRect(),t=title?.getBoundingClientRect(),a=actions?.getBoundingClientRect(),ds=desc&&getComputedStyle(desc);
+       return {title:title?.textContent.trim().slice(0,60),padTop:parseFloat(s.paddingTop),padInline:parseFloat(s.paddingInlineStart),padBottom:parseFloat(s.paddingBottom),titleGap:d&&t?d.top-t.bottom:0,actionGap:a&&d?a.top-d.bottom:null,actionInset:a?r.bottom-a.bottom:null,summary:!!desc&&!!desc.textContent.trim()&&ds.color==='rgb(98, 103, 107)'&&ds.webkitLineClamp==='2'&&Math.abs(d.height-2*parseFloat(ds.lineHeight))<2,overflow:e.scrollWidth>e.clientWidth+3};
+     }));
+     assert.ok(cards.length>0,'Missing cards '+route);
+     const mobile=width<=780;
+     const failed=cards.filter(c=>!c.title||!c.summary||c.overflow||c.padTop<(mobile?20:28)-.5||c.padInline<(mobile?14:24)-.5||c.padBottom<(mobile?18:24)-.5||c.titleGap<(mobile?14:20)-1||(c.actionGap!==null&&c.actionGap<(mobile?18:24)-1)||(c.actionInset!==null&&c.actionInset<(mobile?18:24)-1));
+     assert.deepEqual(failed,[],'Card spacing '+width+' '+route);
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'Card page overflow '+width+' '+route);
+     report.cardSpacing.push({width,route,count:cards.length});
+   }
+ }
+ // Capture the same wardrobe card using the parent stylesheet and current stylesheet.
+ const parentCss=execFileSync('git',['show','HEAD^:riyadh-decor/style.css'],{encoding:'utf8',maxBuffer:5*1024*1024});
+ for(const width of [390,1440]){
+   await page.setViewportSize({width,height:900});
+   const route='gallery/wardrobes/';
+   const cssRoute=async r=>r.fulfill({status:200,contentType:'text/css',body:parentCss});
+   await page.route('**/riyadh-decor/style.css*',cssRoute);
+   await page.goto(base+route);await page.evaluate(()=>document.fonts.ready);
+   await page.locator('.rd-photo-v33').first().screenshot({path:'qa-report/card-spacing-before-'+width+'.png'});
+   await page.unroute('**/riyadh-decor/style.css*',cssRoute);
+   await page.reload();await page.evaluate(()=>document.fonts.ready);
+   await page.locator('.rd-photo-v33').first().screenshot({path:'qa-report/card-spacing-after-'+width+'.png'});
+ }
+ report.interactions.push('Card spacing: seven viewports, nine routes, parent/current wardrobe card captures');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {

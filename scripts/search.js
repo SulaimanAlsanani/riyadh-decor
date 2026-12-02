@@ -44,18 +44,18 @@ async function search() {
         const filters=document.createElement('div');filters.className='rd-search-filters';const types=[['all','الكل'],['service','الخدمات'],['guide','الأدلة'],['article','المقالات']];const list = document.createElement('ul');
         for (const entry of entries) {
             const item = document.createElement('li');
+            item.className='rd-search-card';
             const link = document.createElement('a');
             const result = new URL(entry.path.replace(/^\//, ''), scriptBase);
             if(result.origin!==scriptBase.origin||!result.pathname.startsWith(scriptBase.pathname)||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/i.test(entry.path))continue;
             if (location.pathname.endsWith('/index.html')) result.pathname += 'index.html';
             link.href = result.href;
             link.textContent = entry.title;
-            item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';item.append(category,link);
-            if (typeof entry.excerpt === 'string' && entry.excerpt) {
-                const excerpt = document.createElement('p');
-                excerpt.textContent = entry.excerpt;
-                item.append(excerpt);
-            }
+            item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';const heading=document.createElement('h3');heading.append(link);item.append(category,heading);
+            const excerpt = document.createElement('span');
+            excerpt.className = 'rd-card-description';
+            excerpt.textContent = (typeof entry.excerpt === 'string' && entry.excerpt.trim()) || entry.text.trim();
+            item.append(excerpt);
             list.append(item);
         }
         for(const [kind,label] of types){const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(kind==='all'));button.addEventListener('click',()=>{for(const other of filters.children)other.setAttribute('aria-pressed',String(other===button));let count=0;for(const item of list.children){item.hidden=kind!=='all'&&item.dataset.kind!==kind;if(!item.hidden)count++;}overview.textContent='النتائج ('+count+')';});filters.append(button);}results.replaceChildren(overview,filters,list);
