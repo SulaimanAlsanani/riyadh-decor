@@ -134,7 +134,7 @@ try {
  report.interactions.push('space catalog and complementary links');
  await page.goto(base);
  assert.equal(await page.locator('.rd-split-banner img').count(),1);
- assert.equal(await page.locator('#services [data-service-card]').count(),6);
+ assert.equal(await page.locator('#services [data-service-card]').count(),17);
  assert.equal(await page.locator('#quick-quote').count(),1);
  assert.equal(await page.locator('.rd-home-v20').count(),1);
  assert.equal(await page.locator('.rd-home-v31').count(),1);
@@ -320,7 +320,7 @@ try {
  report.interactions.push('RC5 responsive typography at five viewport sizes');
  report.homeFlow=[];
  for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);await page.evaluate(async()=>{for(const img of document.images)if(img.getAttribute('src'))img.loading='eager';await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});const imageState=await page.evaluate(()=>({total:[...document.images].filter(i=>i.getAttribute('src')).length,missing:[...document.images].filter(i=>i.getAttribute('src')&&(!i.complete||!i.naturalWidth)).map(i=>i.currentSrc||i.src)}));assert.deepEqual(imageState.missing,[],'Undecoded homepage images '+width);const actions=await page.evaluate(()=>[...document.querySelectorAll('#services .rd-card-actions>a')].filter(e=>e.getClientRects().length).map(e=>({text:e.textContent.trim(),width:e.clientWidth,height:e.clientHeight,scrollWidth:e.scrollWidth})));assert.ok(actions.length>0&&actions.every(x=>x.width>=60&&x.height<=96&&x.scrollWidth<=x.width+3),'Narrow or wrapped card actions '+width+' '+JSON.stringify(actions));const flow=await page.evaluate(()=>{const sections=[...document.querySelectorAll('.rd-home-v32-flow>section:not(.rd-hero)')];return sections.slice(1).map((e,i)=>({previous:sections[i].id||sections[i].className,next:e.id||e.className,gap:Math.round(e.getBoundingClientRect().top-sections[i].getBoundingClientRect().bottom)}));});assert.ok(flow.every(x=>x.gap>=24),'Homepage chapter spacing '+width+' '+JSON.stringify(flow));report.homeFlow.push({width,flow,imageState,actions});await page.screenshot({path:'qa-report/home-flow-'+width+'.png',fullPage:true});}
- for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);const compact=page.locator('.rd-quote-compact-rc107');assert.equal(await compact.count(),1);assert.equal(await compact.locator('.rd-quote-optional-rc107[open]').count(),0);assert.equal(await compact.locator('[name=customer]').isVisible(),true);assert.equal(await compact.locator('[name=details]').isVisible(),true);const dimensions=await page.evaluate(()=>({height:document.documentElement.scrollHeight,columns:getComputedStyle(document.querySelector('#services .rd-service-card-grid')).gridTemplateColumns.split(' ').length}));assert.ok(dimensions.columns>=2,'compact service grid '+width);assert.ok(dimensions.height<({320:10134,390:8578,768:8510,1024:6748,1440:7141})[width],'homepage must be shorter '+width+' '+dimensions.height);report.homeFlow.push({width,compactHeight:dimensions.height,columns:dimensions.columns});await compact.locator('.rd-quote-optional-rc107>summary').first().click();assert.equal(await compact.locator('[name=contact_time]').isVisible(),true);await compact.locator('.rd-quote-optional-rc107>summary').last().click();assert.equal(await compact.locator('[data-quote-save]').isVisible(),true);}
+ for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);const compact=page.locator('.rd-quote-compact-rc107');assert.equal(await compact.count(),1);assert.equal(await compact.locator('.rd-quote-optional-rc107[open]').count(),0);assert.equal(await compact.locator('[name=customer]').isVisible(),true);assert.equal(await compact.locator('[name=details]').isVisible(),true);const dimensions=await page.evaluate(()=>({height:document.documentElement.scrollHeight,gridHeight:document.querySelector('#services .rd-service-card-grid').getBoundingClientRect().height,columns:getComputedStyle(document.querySelector('#services .rd-service-card-grid')).gridTemplateColumns.split(' ').length}));assert.ok(dimensions.columns>=2,'compact service grid '+width);assert.ok(dimensions.height-dimensions.gridHeight<({320:10134,390:8578,768:8510,1024:6748,1440:7141})[width],'Non-catalog homepage layout budget '+width+' '+dimensions.height);assert.ok(dimensions.gridHeight/Math.ceil(17/dimensions.columns)<=450,'Compact service grid row budget '+width+' '+dimensions.gridHeight);report.homeFlow.push({width,compactHeight:dimensions.height,columns:dimensions.columns});await compact.locator('.rd-quote-optional-rc107>summary').first().click();assert.equal(await compact.locator('[name=contact_time]').isVisible(),true);await compact.locator('.rd-quote-optional-rc107>summary').last().click();assert.equal(await compact.locator('[data-quote-save]').isVisible(),true);}
  report.interactions.push('RC7 homepage section spacing and editorial flow');
  report.interactions.push('RC10.7 compact homepage layout and expandable optional quote fields');
  // RC10.7.1 diagnostic reproduction, preserving baseline behavior until evidence is collected.
@@ -332,7 +332,7 @@ try {
    const hero=await page.locator('.rd-hero-image').evaluate(async img=>{await img.decode();const r=img.getBoundingClientRect();const owner=img.closest('.rd-hero');const h=owner.getBoundingClientRect();const style=getComputedStyle(img);return {src:img.currentSrc,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,complete:img.complete,visibility:style.visibility,opacity:style.opacity,display:style.display,objectFit:style.objectFit,width:r.width,height:r.height,heroWidth:h.width,heroHeight:h.height};});
    await page.screenshot({path:'qa-report/rc1071-hero-'+width+'.png'});
    assert.equal(await page.locator('#services [data-service-filters]').count(),0,'Homepage must remain uncluttered '+width);
-   assert.equal(await page.locator('#services [data-service-card]:visible').count(),6);
+   assert.equal(await page.locator('#services [data-service-card]:visible').count(),17);
    const checks=[];
    for(const selector of ['.rd-hero','#services','#quick-quote','#design-gallery','#steps','#request','.rd-footer-bottom']){
      const target=page.locator(selector).first();
@@ -548,9 +548,9 @@ try {
      const visible=e=>Boolean(e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
      return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,actions:actions.map(a=>({height:a.getBoundingClientRect().height,clipped:a.scrollWidth>a.clientWidth+3})),dock:visible(dock),floating:visible(floating),overflow:document.documentElement.scrollWidth>innerWidth+2};
    });
-   assert.ok(metrics.actions.length>=12&&metrics.actions.every(a=>a.height>=44&&!a.clipped),'RC12.1 card touch targets '+width);
+   assert.ok(metrics.actions.length===34&&metrics.actions.every(a=>a.height>=44&&!a.clipped),'RC12.1 card touch targets '+width);
    assert.equal(metrics.overflow,false,'RC12.1 viewport overflow '+width);
-   if(width>=640&&width<=780)assert.equal(metrics.columns,3,'RC12.1 tablet service density '+width);
+   assert.equal(metrics.columns,width<640?2:width<1200?3:4,'Homepage service grid density '+width);
    if(metrics.dock)assert.equal(metrics.floating,false,'RC12.1 duplicate floating contact '+width);
  }
  report.interactions.push('RC12.1 ten viewport card targets, tablet density and contact dock regressions');
@@ -675,11 +675,16 @@ try {
  report.interactions.push('Responsive header spacing and overflow checks');
  await page.goto(base);
  assert.equal(await page.locator('#services [data-service-filters]').count(),0);
- assert.equal(await page.locator('#services .rd-card').count(),6);
+ assert.equal(await page.locator('#services .rd-card').count(),17);
  assert.equal(await page.locator('#services .rd-card-options-v32').count(),0);
- assert.equal(await page.locator('#services .rd-card-quote').count(),6);
+ assert.equal(await page.locator('#services .rd-card-quote').count(),17);
  assert.equal(await page.locator('#rd-gallery-title').textContent(),'معرض التصاميم');
- report.interactions.push('Concise formal homepage and uncluttered featured services');
+ const homeServiceLinks=await page.locator('#services .rd-card-media').evaluateAll(es=>es.map(e=>e.href).sort());
+ assert.equal(new Set(homeServiceLinks).size,17,'No duplicate homepage services');
+ await page.goto(base+'services/');
+ const catalogServiceLinks=await page.locator('[data-service-card] .rd-card-media').evaluateAll(es=>es.map(e=>e.href).sort());
+ assert.deepEqual(homeServiceLinks,catalogServiceLinks,'Homepage displays the complete service catalog');
+ report.interactions.push('Complete 17-service homepage catalog, compact cards and unique service routes');
  for(const width of [390,1440]){
    await page.setViewportSize({width,height:900});
    for(const [slug,prefix,expected] of [['carved-wood','laser-wood-',18],['soundproofing','soundproofing-',6]]){

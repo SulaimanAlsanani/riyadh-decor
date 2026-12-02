@@ -39,8 +39,8 @@ $services = rd_services();
         </div>
     </section>
     <section class="rd-shell rd-section" id="services">
-        <?php rd_heading('الخدمات الرئيسية', '', rd_url('services'), 'جميع الخدمات'); ?>
-        <?php rd_service_cards(array_intersect_key($services,array_flip(['mirrors','bedrooms','tv-walls','wood-partitions','flooring','painting'])), 'services', true); ?>
+        <?php rd_heading('جميع الخدمات', ''); ?>
+        <?php rd_service_cards($services, 'services', true); ?>
     </section>
 
     <section id="quick-quote" class="rd-shell rd-quick-quote" aria-labelledby="rd-quick-title">

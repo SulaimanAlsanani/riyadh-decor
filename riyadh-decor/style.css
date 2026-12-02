@@ -1467,3 +1467,23 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  .rd-header-categories .rd-navigation>details>summary,.rd-header-categories .rd-navigation>a:not(.rd-mobile-contact) {min-block-size:44px}
  .rd-header-categories .rd-nav-search-v23 input {min-block-size:44px}
 }
+
+/* Homepage: all catalog services in a single responsive grid. */
+@media screen {
+ #content.rd-home-v32-flow #services .rd-service-card-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,18px);align-items:stretch}
+ #content.rd-home-v32-flow #services .rd-card-media img {aspect-ratio:16/10;object-fit:cover}
+ #content.rd-home-v32-flow #services .rd-card-body {gap:6px;padding:clamp(8px,1vw,14px)}
+ #content.rd-home-v32-flow #services .rd-card-body h3 {font-size:clamp(.875rem,calc(.73rem + 1.5cqi),1.125rem);line-height:1.5}
+ #content.rd-home-v32-flow #services .rd-card-body>p {font-size:clamp(.8125rem,calc(.72rem + .85cqi),.9375rem);line-height:1.65}
+ #content.rd-home-v32-flow #services .rd-card-actions {margin-block-start:auto}
+}
+@media screen and (min-width:640px) and (max-width:1199px) {
+ #content.rd-home-v32-flow #services .rd-service-card-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #content.rd-home-v32-flow #services .rd-card-actions {grid-template-columns:1fr}
+}
+@media screen and (max-width:639px) {
+ #content.rd-home-v32-flow #services .rd-service-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+ #content.rd-home-v32-flow #services .rd-card-body {padding:8px;gap:5px}
+ #content.rd-home-v32-flow #services .rd-card-actions {grid-template-columns:1fr;gap:5px}
+ #content.rd-home-v32-flow #services .rd-card-actions>a {padding-inline:4px}
+}

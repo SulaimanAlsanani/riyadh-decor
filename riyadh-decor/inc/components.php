@@ -113,7 +113,7 @@ function rd_service_cards($services, $section = 'services', $compact = false) {
         <?php foreach ($services as $slug => $service): ?>
             <?php $url = rd_url($section . '/' . $slug); ?>
             <article class="rd-card" data-service-card="<?php echo esc_attr($service_groups[$slug] ?? ''); ?>" data-service-name="<?php echo esc_attr($service['name'] . ' ' . $service['short']); ?>">
-                <a class="rd-card-media" aria-label="<?php echo esc_attr($service['short']); ?>" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], ['alt' => '']); ?></a>
+                <a class="rd-card-media" aria-label="<?php echo esc_attr($service['short']); ?>" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], $compact ? ['alt' => '', 'sizes' => '(max-width: 639px) 46vw, (max-width: 1199px) 30vw, 290px'] : ['alt' => '']); ?></a>
                 <div class="rd-card-body">
                     <?php if (isset($service_groups[$slug], $group_labels[$service_groups[$slug]])): ?>
                         <span class="rd-category"><?php echo esc_html($group_labels[$service_groups[$slug]]); ?></span>

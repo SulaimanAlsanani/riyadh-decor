@@ -81,9 +81,12 @@ for (const selector of ['.rd-home-intro', '.rd-home-banner img', '#design-galler
     if (!home(selector).length) errors.push('Homepage missing ' + selector);
 }
 if(home('.rd-home-v31').length!==1||home('.rd-home-tools-v31,.rd-style-grid-v31,.rd-explore-nav,.rd-knowledge-nav').length)errors.push('RC10 homepage not simplified');
-if(home('#services [data-service-card]').length!==6) errors.push('Homepage must contain six featured services');
+if(home('#services [data-service-card]').length!==17) errors.push('Homepage must contain all seventeen services');
 const serviceCatalog=load(await readFile(join(output,'services','index.html'),'utf8'));
 if(serviceCatalog('[data-service-card]').length!==17) errors.push('Full service catalog must contain all seventeen services');
+const homepageServiceLinks=home('#services [data-service-card] .rd-card-media').map((_,e)=>home(e).attr('href')).get().sort();
+const catalogServiceLinks=serviceCatalog('[data-service-card] .rd-card-media').map((_,e)=>serviceCatalog(e).attr('href')).get().sort();
+if(new Set(homepageServiceLinks).size!==17||JSON.stringify(homepageServiceLinks)!==JSON.stringify(catalogServiceLinks))errors.push('Homepage service routes must exactly match catalog');
 const index = JSON.parse(await readFile(join(output,'search-index.json'),'utf8'));
 if(index.filter(x=>/guide-1\/$/.test(x.path)).length < 16) errors.push('Missing specialist articles');
 
