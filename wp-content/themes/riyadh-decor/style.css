@@ -1495,3 +1495,11 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content.rd-home-v32-flow #services .rd-home-group-title {font-size:clamp(1.125rem,1rem + .55vw,1.625rem);line-height:1.5;font-weight:800;color:var(--deep);margin-block:0 clamp(10px,1.25vw,18px);padding-inline-start:10px;border-inline-start:3px solid var(--green)}
  #content.rd-home-v32-flow #services .rd-home-service-group .rd-service-card-grid {margin:0}
 }
+
+/* Keep a modest, responsive separation beneath the homepage shortcut bar. */
+@media screen {
+ #content.rd-home-v32-flow>.rd-jump+.rd-home-intro {
+  margin-block-start:0;
+  padding-block-start:clamp(16px,1.5vw,24px);
+ }
+}
