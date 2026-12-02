@@ -157,7 +157,11 @@ try {
  const tokens=await page.evaluate(()=>({control:getComputedStyle(document.documentElement).getPropertyValue('--rd-control-height').trim(),radius:getComputedStyle(document.documentElement).getPropertyValue('--rd-card-radius').trim()}));
  assert.equal(tokens.control,'44px');assert.equal(tokens.radius,'14px');
  await page.goto(base);
- assert.equal(await page.locator('#rd-quick-service option').count(),17);
+ const quickServiceValues=await page.locator('#rd-quick-service option').evaluateAll(es=>es.map(e=>e.value));
+ assert.equal(quickServiceValues[0],'','Quick quote placeholder');
+ assert.equal(quickServiceValues.length,18,'17 services plus placeholder');
+ assert.equal(new Set(quickServiceValues.slice(1)).size,17);
+ assert.ok(quickServiceValues.includes('soundproofing')&&quickServiceValues.includes('carved-wood'),'Both added service choices');
  await page.locator('#rd-quick-service').selectOption('mirrors');
  await Promise.all([page.waitForURL('**/contact/?service=mirrors'),page.locator('[data-quick-quote] button').click()]);
  assert.equal(await page.locator('[data-request] select[name=service] option:checked').getAttribute('data-service-key'),'mirrors');
