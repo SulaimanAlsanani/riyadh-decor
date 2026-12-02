@@ -551,7 +551,7 @@ function rdWriteFavorites(items){try{localStorage.setItem(rdFavoriteKey,JSON.str
 const rdFavoriteId=x=>x.service+':'+x.design;
 for(const button of document.querySelectorAll('[data-favorite]')){
  const item={service:button.dataset.service,design:button.dataset.design,caption:button.closest('.rd-photo').querySelector('.rd-photo-caption').textContent.trim()};
- const sync=()=>{const saved=rdReadFavorites().some(x=>rdFavoriteId(x)===rdFavoriteId(item));button.setAttribute('aria-pressed',String(saved));button.textContent=saved?'إزالة من المفضلة':'حفظ التصميم';};
+ const sync=()=>{const saved=rdReadFavorites().some(x=>rdFavoriteId(x)===rdFavoriteId(item));button.setAttribute('aria-pressed',String(saved));const label=saved?'إزالة من المفضلة':'حفظ التصميم';button.setAttribute('aria-label',label);button.title=label;};
  button.hidden=false;sync();window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===null)sync();});window.addEventListener('rd-favorites-change',sync);button.addEventListener('click',()=>{let list=rdReadFavorites();const exists=list.some(x=>rdFavoriteId(x)===rdFavoriteId(item));if(!exists&&list.length>=50){button.closest('.rd-photo').querySelector('.rd-share-status').textContent='الحد الأقصى 50 تصميمًا.';return;}list=exists?list.filter(x=>rdFavoriteId(x)!==rdFavoriteId(item)):[...list,item];if(rdWriteFavorites(list))sync();else button.closest('.rd-photo').querySelector('.rd-share-status').textContent='تعذر الحفظ في هذا المتصفح.';});
 }
 for(const panel of document.querySelectorAll('[data-favorites-list]')){
