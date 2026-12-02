@@ -23,6 +23,11 @@ async function visit(path) {
 async function validate(filename) {
     const document = await readFile(filename, 'utf8');
     const $ = load(document);
+    // Every exported card must have exactly one nonempty summary between its title and actions.
+    for(const el of $('.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a').toArray()){
+        const body=$(el),title=body.children('h3,strong,.rd-photo-caption').first(),description=body.children('.rd-card-description'),actions=body.children('.rd-icon-actions,.rd-card-eye').first();
+        if(!title.length||description.length!==1||!description.text().trim()||!actions.length||title.index()>=description.index()||description.index()>=actions.index())errors.push('Card contract violation: '+filename+' '+title.text().trim());
+    }
     security.pages++;
     imageAudit.pages++;
     for(const el of $('img').toArray()){
