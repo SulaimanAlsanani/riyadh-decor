@@ -695,6 +695,34 @@ try {
    }
  }
  report.interactions.push('Laser-cut wood and acoustic service galleries, original images and contextual quote');
+ // Validate the shared responsive scale across representative page templates.
+ report.responsiveSizing=[];
+ for(const width of [320,390,430,640,768,1024,1200,1440,1920]){
+   await page.setViewportSize({width,height:900});
+   for(const route of ['', 'services/', 'services/soundproofing/', 'gallery/carved-wood/', 'contact/']){
+     await page.goto(base+route);
+     await page.evaluate(()=>document.fonts.ready);
+     const sizing=await page.evaluate(()=>{
+       const main=document.querySelector('#content');
+       const visible=el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&el.clientWidth>0;
+       const px=el=>parseFloat(getComputedStyle(el).fontSize);
+       const headings=[...main.querySelectorAll('h1,h2,h3')].filter(visible);
+       const controls=[...main.querySelectorAll('.rd-button,.rd-card-quote,.rd-service-groups button')].filter(visible);
+       return {h1:px(main.querySelector('h1')),body:px(document.body),overflow:document.documentElement.scrollWidth>innerWidth+2,
+         clipped:headings.filter(e=>e.scrollWidth>e.clientWidth+3).map(e=>e.textContent.trim().slice(0,80)),
+         headingSizes:headings.map(e=>({tag:e.tagName,size:px(e)})),
+         controls:controls.map(e=>({height:e.getBoundingClientRect().height,clipped:e.scrollWidth>e.clientWidth+3,text:e.textContent.trim().slice(0,50)}))};
+     });
+     assert.ok(sizing.h1>=26&&sizing.h1<=52,'Responsive title scale '+width+' '+route);
+     assert.ok(sizing.body>=15&&sizing.body<=17,'Responsive body scale '+width+' '+route);
+     assert.equal(sizing.overflow,false,'Responsive sizing overflow '+width+' '+route);
+     assert.deepEqual(sizing.clipped,[],'Clipped heading '+width+' '+route);
+     assert.ok(sizing.controls.every(c=>c.height>=43.5&&!c.clipped),'Control sizing '+width+' '+route+' '+JSON.stringify(sizing.controls.filter(c=>c.height<43.5||c.clipped)));
+     report.responsiveSizing.push({width,route,...sizing});
+     if([390,768,1440].includes(width))await page.screenshot({path:'qa-report/responsive-sizing-'+width+'-'+(route.replace(/[^a-z0-9]/g,'-')||'home')+'.png'});
+   }
+ }
+ report.interactions.push('Unified responsive typography and touch target sizing across 45 page-width combinations');
  assert.deepEqual(report.errors,[]);
 } catch(e){report.errors.push(String(e.stack||e));process.exitCode=1;}
 finally {
