@@ -1503,3 +1503,12 @@ body{font-size:var(--rd-type-body);line-height:1.75}
   padding-block-start:clamp(48px,6vw,96px);
  }
 }
+
+/* Focused service journey: designs and quote first, optional reference details on demand. */
+@media screen {
+ #content.rd-service-v32 .rd-service-more {border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,24px);margin-block:24px;min-inline-size:0;scroll-margin-block-start:90px}
+ #content.rd-service-v32 .rd-service-more>summary {cursor:pointer;font-weight:800;color:var(--deep);font-size:clamp(1rem,1.2vw,1.25rem);padding:10px 4px;min-block-size:44px}
+ #content.rd-service-v32 .rd-service-more[open]>summary {margin-block-end:20px;border-block-end:1px solid var(--line)}
+ #content.rd-service-v32 .rd-detail-jump {display:flex;flex-wrap:wrap;gap:8px}
+ #content.rd-service-v32 .rd-detail-jump a {flex:1 1 auto;min-block-size:44px}
+}

@@ -70,7 +70,13 @@ try {
    if (result.broken.length || result.overflow || result.h1 !== 1) await page.screenshot({path:'qa-report/failure-'+width+'-'+(path.replace(/[^a-z0-9]/gi,'-')||'home')+'.png',fullPage:true});
    assert.equal(result.h1,1,path);
    if(/^services\/[^/]+\/$/.test(path)){assert.equal(await page.locator('.rd-service-hero-v32 h1').count(),1,path+' service hero');assert.equal(await page.locator('#service-request [data-request]').count(),1,path+' contextual quote');assert.equal(await page.locator('.rd-service-brief-v32').count(),1,path+' service handover');}
-   if(/^services\/[^/]+\/$/.test(path)) assert.equal(await page.locator('[data-related-service]').count(),3,path+' complementary services');
+   if(/^services\/[^/]+\/$/.test(path)) {
+     assert.equal(await page.locator('[data-related-service]').count(),3,path+' complementary services');
+     assert.equal(await page.locator('.rd-detail-actions,.rd-project-references').count(),0,path+' no duplicate navigation');
+     assert.equal(await page.locator('.rd-detail-jump a').count(),3,path+' focused service links');
+     assert.equal(await page.locator('.rd-service-more[open]').count(),0,path+' optional details collapsed');
+     assert.ok(await page.evaluate(()=>{const designs=document.querySelector('#service-designs'),request=document.querySelector('#service-request'),more=document.querySelector('.rd-service-more');return Boolean(designs.compareDocumentPosition(request)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(request.compareDocumentPosition(more)&Node.DOCUMENT_POSITION_FOLLOWING);}),path+' gallery and quote precede optional details');
+   }
    if(/^services\/[^/]+\/$/.test(path)) assert.equal(await page.locator('.rd-service-advice article').count(),4,path+' content guide');
    if(/^services\/[^/]+\/$/.test(path)){assert.equal(await page.locator('.rd-spec-grid article').count(),2,path+' specifications');assert.equal(await page.locator('.rd-spec-steps li').count(),3,path+' implementation stages');}
    if(/^gallery\/[^/]+\/$/.test(path))assert.ok(await page.locator('.rd-design-reference').count()>0,path+' gallery references');
@@ -614,6 +620,7 @@ try {
    for(const route of ['services/mirrors/','services/bedrooms/','services/tv-walls/','services/flooring/','services/suspended-ceilings/','gallery/mirrors/']){
      await page.goto(base+route);
      await page.evaluate(()=>document.fonts.ready);
+     if(await page.locator('.rd-service-more').count())await page.locator('.rd-service-more>summary').click();
      const layout=await page.evaluate(()=>{
        const grids=[...document.querySelectorAll('.rd-service-v32 .rd-spec-grid,.rd-service-v32 .rd-spec-steps')].map(e=>({steps:e.classList.contains('rd-spec-steps'),columns:getComputedStyle(e).gridTemplateColumns.split(' ').length}));
        return {overflow:document.documentElement.scrollWidth>innerWidth+2,grids};
