@@ -12,7 +12,7 @@
       "description": "ديكورات الرياض للديكور والتشطيبات الداخلية والخارجية. تصفح الخدمات ونماذج التصاميم واطلب عرض سعر.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/",
       "h1": "الديكور والتشطيبات في الرياض",
-      "images": 29,
+      "images": 28,
       "missingAlt": 0,
       "decorativeAlt": 28,
       "types": [
@@ -934,9 +934,9 @@
       "description": "خدمات الديكور والتشطيبات في الرياض، من المرايا وديكورات الجدران إلى الأرضيات والأسقف والمظلات.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/services/",
       "h1": "الخدمات",
-      "images": 68,
+      "images": 67,
       "missingAlt": 0,
-      "decorativeAlt": 68,
+      "decorativeAlt": 67,
       "types": [
         "BreadcrumbList"
       ]
@@ -947,9 +947,9 @@
       "description": "معرض صور لخدمات الديكور والتشطيبات الداخلية والخارجية في الرياض.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/gallery/",
       "h1": "معرض التصاميم",
-      "images": 24,
+      "images": 23,
       "missingAlt": 0,
-      "decorativeAlt": 24,
+      "decorativeAlt": 23,
       "types": [
         "BreadcrumbList"
       ]
