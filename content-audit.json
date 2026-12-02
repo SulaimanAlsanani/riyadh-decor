@@ -1,9 +1,9 @@
 {
-  "editorialPages": 105,
+  "editorialPages": 107,
   "articleCount": 64,
   "redirectCount": 83,
   "technicalRoutes": 35,
-  "exportedRoutes": 140,
+  "exportedRoutes": 142,
   "editorialPaths": [
     "/",
     "/mirrors-guide-1/",
@@ -94,6 +94,8 @@
     "/gallery/building-finishing/",
     "/services/carved-wood/",
     "/gallery/carved-wood/",
+    "/services/soundproofing/",
+    "/gallery/soundproofing/",
     "/services/tempered-glass/",
     "/gallery/tempered-glass/",
     "/services/flooring/",

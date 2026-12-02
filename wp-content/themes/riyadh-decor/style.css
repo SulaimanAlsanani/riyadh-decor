@@ -1411,3 +1411,59 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  .rd-home-v32-flow #services .rd-card-body>p {font-size:.875rem}
  .rd-home-v32-flow .rd-steps li h3 {font-size:1rem}
 }
+
+/* Responsive sizing contract — unified type, control and component scale. */
+@media screen {
+ :root {
+  --rd-type-body:clamp(.9375rem,.89rem + .18vw,1.0625rem);
+  --rd-type-section:clamp(1.3125rem,1.12rem + .85vw,1.875rem);
+  --rd-type-card:clamp(.9375rem,.83rem + .32vw,1.1875rem);
+  --rd-type-caption:clamp(.75rem,.72rem + .16vw,.875rem);
+  --rd-type-page-title:clamp(1.625rem,1.12rem + 1.8vw,3rem);
+  --rd-type-hero-title:clamp(1.75rem,1.08rem + 2.35vw,3.25rem);
+  --rd-type-action:clamp(.8125rem,.76rem + .18vw,.9375rem);
+  --rd-fluid-card-padding:clamp(10px,1.25vw,18px);
+  --rd-fluid-grid-gap:clamp(10px,1.4vw,22px);
+  --rd-fluid-detail-padding:clamp(14px,1.65vw,24px);
+ }
+ body {font-size:var(--rd-type-body);line-height:1.75}
+ #content h1 {font-size:var(--rd-type-page-title);line-height:1.4;word-break:normal;overflow-wrap:break-word;text-wrap:balance}
+ #content .rd-hero-copy h1 {font-size:var(--rd-type-hero-title);line-height:1.35;max-inline-size:23ch}
+ #content h2,#content .rd-service-brief-v32 h2,#content .rd-quick-quote h2 {font-size:var(--rd-type-section);line-height:1.45;word-break:normal;overflow-wrap:break-word}
+ #content h3 {font-size:var(--rd-type-card);line-height:1.5;word-break:normal;overflow-wrap:break-word}
+ #content .rd-card-body h3,#content .rd-space-card h3,#content .rd-category-copy strong,#content .rd-photo-caption,#content .rd-knowledge-grid>a strong {font-size:clamp(.875rem,calc(.73rem + 1.5cqi),1.125rem);line-height:1.5}
+ #content .rd-card-body>p,#content .rd-space-card p {font-size:clamp(.8125rem,calc(.72rem + .85cqi),1rem);line-height:1.7}
+ #content .rd-category-copy small,#content .rd-design-reference,#content .rd-card-options-v32,#content .rd-design-tags-v33 span {font-size:var(--rd-type-caption);line-height:1.55}
+ #content :is(.rd-page-top p,.rd-service-hero-grid-v32 p,.rd-section-head p,.rd-home-intro>div>p,.rd-quick-quote>div>p,.rd-home-banner-content>p,.rd-home-request>div>p) {font-size:var(--rd-type-body);line-height:1.75;max-inline-size:65ch}
+ #content .rd-hero-copy>p:not(.rd-kicker) {font-size:clamp(.9375rem,.88rem + .35vw,1.125rem);line-height:1.75;max-inline-size:55ch}
+ #content .rd-article-body-v34 {font-size:clamp(1rem,.94rem + .25vw,1.125rem);line-height:1.85}
+ #content .rd-article-body-v34 p {max-inline-size:76ch}
+ #content :is(.rd-button,.rd-card-quote,.rd-share-design,.rd-detail-jump a,.rd-service-groups button),.rd-footer .rd-button {font-size:var(--rd-type-action);line-height:1.45;min-block-size:44px;max-inline-size:100%;text-align:center}
+ #content :is(.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy) {padding:var(--rd-fluid-card-padding);min-inline-size:0}
+ #content :is(.rd-service-card-grid,.rd-photo-grid,.rd-related-grid,.rd-editorial-gallery,.rd-visual-categories) {gap:var(--rd-fluid-grid-gap)}
+ #content :is(.rd-service-brief-v32,.rd-spec-grid article,.rd-spec-steps li,.rd-gallery-context) {padding:var(--rd-fluid-detail-padding)}
+ #content :is(.rd-form,.rd-project-workspace-v36,.rd-gallery-tools-v33) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {font-size:1rem;min-inline-size:0;max-inline-size:100%}
+ #content .rd-form label,.rd-footer .rd-footer-grid a,.rd-footer .rd-footer-grid p {font-size:var(--rd-type-body);line-height:1.65}
+ .rd-footer .rd-footer-grid h2 {font-size:var(--rd-type-card);line-height:1.5}
+ .rd-header-categories .rd-header-cta {min-block-size:44px}
+ .rd-header-categories .rd-nav-search-v23 button {min-block-size:44px;min-inline-size:32px}
+}
+@media screen and (max-width:639px) {
+ :root {--rd-fluid-card-padding:10px;--rd-fluid-grid-gap:10px;--rd-fluid-detail-padding:14px}
+ #content .rd-home-v32-flow {min-inline-size:0}
+ #content.rd-home-v32-flow #services .rd-card-body {padding:8px;gap:6px}
+ #content.rd-home-v32-flow .rd-category-copy {padding:10px 8px}
+ #content.rd-home-v32-flow .rd-hero-copy h1 {max-inline-size:100%}
+ #content .rd-page-top {padding-block:18px 24px}
+ .rd-header-categories .rd-brand span {font-size:clamp(.875rem,3.3vw,1rem)}
+ .rd-header-categories .rd-menu-toggle {font-size:.875rem}
+ .rd-header-categories .rd-nav-search-v23 input {font-size:1rem}
+}
+@media screen and (min-width:640px) and (max-width:780px) {
+ #content.rd-home-v32-flow #services .rd-card-body {padding:10px;gap:6px}
+ #content.rd-home-v32-flow .rd-category-copy {padding:10px 8px}
+}
+@media screen and (min-width:1200px) {
+ .rd-header-categories .rd-navigation>details>summary,.rd-header-categories .rd-navigation>a:not(.rd-mobile-contact) {min-block-size:44px}
+ .rd-header-categories .rd-nav-search-v23 input {min-block-size:44px}
+}
