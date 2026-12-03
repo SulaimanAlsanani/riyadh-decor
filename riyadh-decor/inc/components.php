@@ -242,6 +242,8 @@ function rd_request_form($selected = '', $compact = false) {
             <h3>راجع طلبك قبل الإرسال</h3><p>لم يتم إرسال أي رسالة بعد.</p>
             <p class="rd-message" data-request-message></p>
             <a class="rd-button rd-button-green" data-request-send rel="noopener" target="_blank">فتح واتساب</a>
+            <button class="rd-button rd-button-line" type="button" data-request-copy>نسخ الرسالة</button>
+            <p role="status" data-request-copy-status></p>
             <button class="rd-button rd-button-line" type="button" data-request-edit>تعديل البيانات</button>
         </div>
     </form>

@@ -116,16 +116,36 @@ for (const form of document.querySelectorAll('[data-request]')) {
     const detailsCount = form.querySelector('[data-details-count]');
     const errorStatus = form.querySelector('[data-request-error]');
     const messageNode = form.querySelector('[data-request-message]');
+    const copyStatus = form.querySelector('[data-request-copy-status]');
     let reviewedSnapshot=null;
+    let reviewRevision = 0;
     const snapshot=()=>JSON.stringify([...new FormData(form)].filter(([key])=>key!=='quote_consent'));
     const setProgress=step=>{form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="'+step+'"]')?.setAttribute('aria-current','step');};
-    const invalidateReview = () => { reviewedSnapshot=null;review.hidden=true;send.removeAttribute('href');messageNode.textContent='';if(form.querySelector('[data-quote-progress="3"][aria-current]'))setProgress('1'); };
+    const invalidateReview = () => { reviewRevision++;copyStatus.textContent='';reviewedSnapshot=null;review.hidden=true;send.removeAttribute('href');messageNode.textContent='';if(form.querySelector('[data-quote-progress="3"][aria-current]'))setProgress('1'); };
     const verifyReview=event=>{
         if(reviewedSnapshot===null||snapshot()!==reviewedSnapshot){event.preventDefault();event.stopImmediatePropagation();showError('تغيرت بيانات الطلب. راجع الطلب مجددًا قبل الإرسال.');submit.focus();return;}
         const available=new Set(rdReadFavorites().map(rdFavoriteId));
         if(new FormData(form).getAll('selected_design').some(id=>!available.has(id))){event.preventDefault();event.stopImmediatePropagation();showError('تغيرت التصاميم المختارة. راجع الطلب مجددًا.');submit.focus();}
     };
     send.addEventListener('click',verifyReview,true);
+    form.querySelector('[data-request-copy]').addEventListener('click', async event => {
+        verifyReview(event);
+        if (event.defaultPrevented) return;
+
+        const revision = reviewRevision;
+        try {
+            await navigator.clipboard.writeText(messageNode.textContent);
+            if (revision === reviewRevision) copyStatus.textContent = 'تم نسخ الرسالة.';
+        } catch {
+            if (revision !== reviewRevision) return;
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(messageNode);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            copyStatus.textContent = 'تم تحديد نص الرسالة. استخدم أمر النسخ في جهازك.';
+        }
+    });
     const showError = text => { invalidateReview(); if(errorStatus){errorStatus.textContent=text;errorStatus.hidden=false;} };
     const clearError = () => { if(errorStatus){errorStatus.textContent='';errorStatus.hidden=true;} };
     const localDate = () => new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);

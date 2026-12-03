@@ -688,6 +688,20 @@ try {
      assert.equal(await f.locator('[data-request-message]').textContent(),'');
      await f.evaluate(el=>{const u=new URL(el.dataset.whatsapp);u.searchParams.set('unexpected','1');u.hash='fragment';el.dataset.whatsapp=u.href;});
      await prepare();
+     await page.evaluate(() => {
+       Object.defineProperty(navigator, 'clipboard', { configurable:true, value:{
+         writeText: async text => { window.rdCopiedQuote = text; }
+       }});
+     });
+     await f.locator('[data-request-copy]').click();
+     assert.equal(await f.locator('[data-request-copy-status]').textContent(),'تم نسخ الرسالة.');
+     assert.equal(await page.evaluate(() => window.rdCopiedQuote),await f.locator('[data-request-message]').textContent());
+     await page.evaluate(() => {
+       navigator.clipboard.writeText = async () => { throw Error('Clipboard unavailable'); };
+     });
+     await f.locator('[data-request-copy]').click();
+     await f.locator('[data-request-copy-status]').getByText('تم تحديد نص الرسالة.',{exact:false}).waitFor();
+     assert.equal(await page.evaluate(() => window.getSelection().toString()),await f.locator('[data-request-message]').textContent());
      const url=new URL(await f.locator('[data-request-send]').getAttribute('href'));
      assert.equal(url.searchParams.has('unexpected'),false);
      assert.equal(url.hash,'');
