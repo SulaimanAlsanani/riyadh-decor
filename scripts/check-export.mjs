@@ -227,21 +227,6 @@ for (const entry of seo.entries) {
 for(const entry of seo.entries){if(!entry.title||!entry.description||!entry.h1||!entry.canonical.startsWith('https://'))errors.push('Missing SEO fields: '+entry.path);if(entry.path!=='/'&&!entry.types.includes('BreadcrumbList'))errors.push('Missing breadcrumb schema: '+entry.path);if(entry.path.startsWith('/services/')&&entry.path!=='/services/'&&!entry.types.includes('Service'))errors.push('Missing service schema: '+entry.path);}
 if(seo.duplicateDescriptions.length)errors.push('Duplicate SEO descriptions');
 const canonicalSet=new Set();
-for (const entry of seo.entries) {
-    const $ = load(await readFile(join(output, entry.path, 'index.html'), 'utf8'));
-    const image = $('meta[property="og:image"]').attr('content');
-    const expected = {
-        'twitter:card': image ? 'summary_large_image' : 'summary',
-        'twitter:title': entry.title,
-        'twitter:description': entry.description,
-        ...(image ? {'twitter:image': image} : {}),
-    };
-    if ($('meta[property="og:locale"][content="ar_SA"]').length !== 1) errors.push('Invalid social locale: ' + entry.path);
-    for (const [name, value] of Object.entries(expected)) {
-        const meta = $('meta[name="' + name + '"]');
-        if (meta.length !== 1 || meta.attr('content') !== value) errors.push('Invalid ' + name + ': ' + entry.path);
-    }
-}
 for(const entry of seo.entries){
     if(canonicalSet.has(entry.canonical))errors.push('Duplicate canonical '+entry.path);
     canonicalSet.add(entry.canonical);

@@ -1,7 +1,24 @@
-import hashlib,json,pathlib,subprocess,tempfile,tarfile
+import hashlib,json,os,pathlib,re,subprocess,tempfile,tarfile
 root=pathlib.Path('dist')
 out=pathlib.Path('qa-report')
 report={}
+expected_revision=os.environ.get('GITHUB_SHA')
+if expected_revision:
+    if not re.fullmatch(r'[0-9a-f]{40}', expected_revision):
+        raise ValueError('Expected a full Git commit SHA')
+    for directory in (root, pathlib.Path('web-preview')):
+        revision=(directory/'revision.txt').read_text()
+        if revision != expected_revision+'\n':
+            raise ValueError(f'Revision mismatch in {directory}')
+    report['revision']=expected_revision
+
+content=json.loads((root/'content-audit.json').read_text())
+report['content']={
+    'editorialPages':content['editorialPages'],
+    'documentedEditorialTarget':178,
+    'editorialTargetMet':content['editorialPages']>=178,
+    'articles':content['articleCount'],
+}
 for name in ['project-print.pdf','project-print-long.pdf']:
     path=out/name
     info=subprocess.check_output(['pdfinfo',str(path)],text=True)

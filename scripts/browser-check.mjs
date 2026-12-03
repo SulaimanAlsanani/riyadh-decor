@@ -831,7 +831,7 @@ try {
      if(route.startsWith('search/'))await page.locator('.rd-search-card').first().waitFor();
      await page.evaluate(()=>document.fonts.ready);
      const cards=await page.locator('.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a,.rd-search-card').evaluateAll(es=>es.filter(e=>e.getClientRects().length&&e.clientWidth>0).map(e=>{
-       const title=e.querySelector(':scope > h3,:scope > strong,:scope > .rd-photo-caption'),desc=e.querySelector(':scope > .rd-card-description'),actions=e.querySelector(':scope > .rd-icon-actions,:scope > .rd-card-eye');
+       const title=e.querySelector(':scope > h2,:scope > h3,:scope > strong,:scope > .rd-photo-caption'),desc=e.querySelector(':scope > .rd-card-description'),actions=e.querySelector(':scope > .rd-icon-actions,:scope > .rd-card-eye');
        const s=getComputedStyle(e),r=e.getBoundingClientRect(),d=desc?.getBoundingClientRect(),t=title?.getBoundingClientRect(),a=actions?.getBoundingClientRect(),ds=desc&&getComputedStyle(desc);
        return {title:title?.textContent.trim().slice(0,60),padTop:parseFloat(s.paddingTop),padInline:parseFloat(s.paddingInlineStart),padBottom:parseFloat(s.paddingBottom),titleGap:d&&t?d.top-t.bottom:0,actionGap:a&&d?a.top-d.bottom:null,actionInset:a?r.bottom-a.bottom:null,summary:!!desc&&!!desc.textContent.trim()&&ds.color==='rgb(98, 103, 107)'&&ds.webkitLineClamp==='2'&&Math.abs(d.height-2*parseFloat(ds.lineHeight))<2,overflow:e.scrollWidth>e.clientWidth+3};
      }));
