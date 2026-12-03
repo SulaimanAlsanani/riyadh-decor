@@ -77,8 +77,8 @@ $services = rd_services();
                     $picture = $pictures[0] ?? $service['image'];
                     ?>
                     <a class="rd-gallery-tile" href="<?php echo esc_url(rd_url('gallery/' . $slug)); ?>">
-                        <?php rd_image($picture, ['alt' => '', 'sizes'=>'(max-width: 780px) 48vw, 33vw']); ?>
-                        <span><strong><?php echo esc_html($service['short']); ?></strong><?php rd_card_description($service['intro']); ?><span class="rd-card-eye">عرض التصاميم</span></span>
+                        <?php rd_image($picture, ['alt' => '', 'sizes'=>'(max-width: 639px) 46vw, 33vw']); ?>
+                        <span><?php rd_service_card_badge($slug); ?><strong><?php echo esc_html($service['short']); ?></strong><?php rd_card_description($service['intro']); ?><span class="rd-card-eye">عرض التصاميم</span></span>
                     </a>
                 <?php endforeach; ?>
             </div>

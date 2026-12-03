@@ -87,6 +87,19 @@ function rd_card_description($text) {
     if ($text !== '') echo '<span class="rd-card-description">' . esc_html($text) . '</span>';
 }
 
+function rd_service_card_badge($slug) {
+    static $labels = null;
+    if ($labels === null) {
+        $labels = [];
+        foreach (rd_service_groups() as [$label, $services]) {
+            foreach ($services as $service) $labels[$service] = $label;
+        }
+    }
+    if (isset($labels[$slug])) {
+        printf('<span class="rd-card-badge">%s</span>', esc_html($labels[$slug]));
+    }
+}
+
 function rd_service_cards($services, $section = 'services', $compact = false, $grouped = false) {
     $is_gallery = $section === 'gallery';
     $link_label = $is_gallery ? 'عرض الصور' : 'تفاصيل الخدمة';
@@ -123,9 +136,9 @@ function rd_service_cards($services, $section = 'services', $compact = false, $g
         <?php foreach ($services as $slug => $service): ?>
             <?php $url = rd_url($section . '/' . $slug); ?>
             <article class="rd-card" data-service-card="<?php echo esc_attr($service_groups[$slug] ?? ''); ?>" data-service-name="<?php echo esc_attr($service['name'] . ' ' . $service['short']); ?>">
-                <a class="rd-card-media" aria-label="<?php echo esc_attr($service['short']); ?>" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], $compact ? ['alt' => '', 'sizes' => '(max-width: 639px) 46vw, (max-width: 1199px) 30vw, 290px'] : ['alt' => '']); ?></a>
+                <a class="rd-card-media" aria-label="<?php echo esc_attr($service['short']); ?>" href="<?php echo esc_url($url); ?>"><?php rd_image($service['image'], $compact ? ['alt' => '', 'sizes' => '(max-width: 639px) 46vw, (max-width: 1199px) 30vw, 400px'] : ['alt' => '']); ?></a>
                 <div class="rd-card-body">
-                    
+                    <?php rd_service_card_badge($slug); ?>
                     <h3><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($service['card_title'] ?? $service['name']); ?></a></h3>
                     <?php rd_card_description($service['intro']); ?>
                     
@@ -164,6 +177,7 @@ function rd_image_gallery($keys, $specialty = '') {
             <figure class="rd-photo rd-photo-v33" id="<?php echo esc_attr('design-' . sanitize_title($key)); ?>" data-design-tags="<?php echo esc_attr(wp_json_encode(rd_design_tags_v33($media[$key]),JSON_UNESCAPED_UNICODE)); ?>">
                 <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image aria-label="<?php echo esc_attr('تكبير الصورة: ' . $media[$key]); ?>" data-caption="<?php echo esc_attr($media[$key]); ?>" data-inquiry="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: ' . $media[$key] . ($service ? ' — ' . $service['name'] : '') . ' (' . $key . ')')); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true">تكبير</span></a>
                 <figcaption>
+                    <?php rd_service_card_badge($specialty); ?>
                     <div class="rd-photo-caption" title="<?php echo esc_attr($media[$key]); ?>"><?php echo esc_html($media[$key]); ?></div>
                     <?php rd_card_description($service['intro'] ?? 'اطّلع على تفاصيل التصميم واستفسر عن الخيارات المناسبة لمشروعك.'); ?><small class="rd-design-reference screen-reader-text">مرجع التصميم: <bdi><?php echo esc_html($key); ?></bdi></small>
                     <div class="rd-photo-actions rd-icon-actions" role="group" aria-label="إجراءات التصميم">
@@ -180,13 +194,15 @@ function rd_image_gallery($keys, $specialty = '') {
 function rd_guide_cards($query) {
     while ($query->have_posts()) {
         $query->the_post();
-        $service = rd_services()[rd_service_for_post(get_the_ID())] ?? null;
+        $slug = rd_service_for_post(get_the_ID());
+        $service = rd_services()[$slug] ?? null;
         ?>
         <article class="rd-card rd-article-card">
             <a class="rd-card-media" aria-label="<?php echo esc_attr(get_the_title()); ?>" href="<?php the_permalink(); ?>">
                 <?php if (has_post_thumbnail()) { the_post_thumbnail('medium_large', ['loading' => 'lazy', 'alt' => '']); } else { rd_image($service['image'] ?? 'majlis', ['alt' => '']); } ?>
             </a>
             <div class="rd-card-body">
+                <?php rd_service_card_badge($slug); ?>
                 <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
                 <?php rd_card_description(get_the_excerpt()); ?>
                 <div class="rd-icon-actions" role="group" aria-label="إجراءات المقال"><a href="<?php the_permalink(); ?>" title="عرض المقال" aria-label="<?php echo esc_attr('عرض المقال: ' . get_the_title()); ?>">قراءة المقال</a></div>
@@ -288,7 +304,7 @@ function rd_related_services($slug, $section = 'services') {
         <?php foreach ($related as $key => $item): ?>
             <a class="rd-related-tile" data-related-service="<?php echo esc_attr($key); ?>" href="<?php echo esc_url(rd_url($section . '/' . $key)); ?>">
                 <?php rd_image($item['image'], ['alt' => '']); ?>
-                <span class="rd-related-copy"><strong><?php echo esc_html($item['short']); ?></strong><?php rd_card_description($item['intro']); ?><span class="rd-card-eye">عرض التفاصيل</span></span>
+                <span class="rd-related-copy"><?php rd_service_card_badge($key); ?><strong><?php echo esc_html($item['short']); ?></strong><?php rd_card_description($item['intro']); ?><span class="rd-card-eye">عرض التفاصيل</span></span>
             </a>
         <?php endforeach; ?>
         </div>

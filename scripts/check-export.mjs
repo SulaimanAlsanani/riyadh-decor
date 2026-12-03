@@ -128,7 +128,7 @@ if(ceilingDetail('.rd-service-hero-photo-v32 img[src*="suspended-ceilings-cover.
 const expectedHomeGroups=[['decor','الديكور الداخلي',6],['wood-glass','الأخشاب والزجاج',4],['finishing','التشطيبات والترميم',5],['outdoor','الأعمال الخارجية',2]];
 const expectedHomeOrder=[["mirrors","bedrooms","tv-walls","foam-trim","chipboard-decor","wallpaper"],["wood-partitions","carved-wood","tempered-glass","wardrobes"],["suspended-ceilings","building-finishing","flooring","painting","soundproofing"],["rooftop-annexes","shades-and-screens"]];
 const actualHomeGroups=home('#services [data-home-service-group]').toArray();
-if(home('#services .rd-card .rd-category').length)errors.push('Repeated category badges on grouped homepage');
+if(home('#services [data-service-card] .rd-card-badge').length!==17)errors.push('Homepage service category badges incomplete');
 if(home('#services .rd-icon-actions').length!==17||home('#services .rd-icon-actions a').length!==34||home('#services .rd-icon-actions a svg').length!==0)errors.push('Homepage service icons incomplete');
 if(home('#services .rd-card-description').length!==17||home('.rd-category-copy .rd-card-description').length!==4||home('.rd-gallery-tile .rd-card-description').length!==6)errors.push('Homepage card descriptions incomplete');
 if(actualHomeGroups.length!==expectedHomeGroups.length)errors.push('Homepage category count mismatch');
@@ -200,7 +200,7 @@ console.log('V34_EDITORIAL_REVIEW '+JSON.stringify({pages:editorialAudit.editori
 if(home('.rd-mobile-nav-v35 a').length!==5||home('meta[name=viewport]').attr('content')?.includes('viewport-fit=cover')!==true)errors.push('V3.5 mobile navigation missing');
 if(serviceCatalog('[data-finder]').length!==1||serviceCatalog('[data-finder-card]').length!==17)errors.push('Unified service finder missing');
 for(const [name,$] of [['services',serviceCatalog],['gallery',galleryCatalog]]){
- if($('[data-service-card] .rd-icon-actions').length!==17||$('[data-service-card] .rd-card-description').length!==17||$('[data-service-card] .rd-card-body>p,[data-service-card] .rd-card-options-v32,[data-service-card] .rd-card-body>.rd-category').length)errors.push(name+' compact catalog regression');
+ if($('[data-service-card] .rd-card-badge').length!==17||$('[data-service-card] .rd-icon-actions').length!==17||$('[data-service-card] .rd-card-description').length!==17||$('[data-service-card] .rd-card-body>p,[data-service-card] .rd-card-options-v32,[data-service-card] .rd-card-body>.rd-category').length)errors.push(name+' compact catalog regression');
  if($('[data-service-card] .rd-icon-actions>a').toArray().some(e=>!$(e).attr('aria-label')||$(e).find('svg').length!==0||!$(e).text().trim()))errors.push(name+' text actions regression');
 }
 if(serviceCatalog('[data-finder-card] .rd-icon-actions>a').length!==34||serviceCatalog('[data-finder-card] .rd-icon-actions>a svg').length!==0||serviceCatalog('[data-finder-card] .rd-card-description').length!==17||serviceCatalog('[data-finder-card] .rd-related').length)errors.push('Finder compact actions regression');
