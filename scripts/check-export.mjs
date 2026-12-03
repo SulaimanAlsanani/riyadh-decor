@@ -209,9 +209,39 @@ const planner=load(await readFile(join(output,'contact','index.html'),'utf8'));i
 for(const slug of ["lighting-planning","wall-preparation","budget-planning","handover-checklist","maintenance-guide","small-space-planning","contractor-selection","quotation-review","measurement-planning","renovation-sequence","contract-scope","sample-approval","site-readiness","aftercare-planning"])if(planner('[data-merged-project-guide="'+slug+'"]').length!==1)errors.push('Missing consolidated project guide '+slug);
 const contactV37=load(await readFile(join(output,'contact','index.html'),'utf8'));if(contactV37('[data-quote-step]').length!==2||contactV37('[data-quote-progress]').length!==3||contactV37('[name=request_type] option').length!==2||contactV37('[data-quote-consent]').length!==1)errors.push('V3.7 commercial request form incomplete');
 const seo=JSON.parse(await readFile(join(output,'seo-audit.json'),'utf8'));if(seo.pages!==audit.editorialPages||seo.articles!==64||seo.duplicateTitles.length||seo.missingAlt)errors.push('V3.8 SEO completeness failure');
+for (const entry of seo.entries) {
+    const $ = load(await readFile(join(output, entry.path, 'index.html'), 'utf8'));
+    const image = $('meta[property="og:image"]').attr('content');
+    const expected = {
+        'twitter:card': image ? 'summary_large_image' : 'summary',
+        'twitter:title': entry.title,
+        'twitter:description': entry.description,
+        ...(image ? {'twitter:image': image} : {}),
+    };
+    if ($('meta[property="og:locale"][content="ar_SA"]').length !== 1) errors.push('Invalid social locale: ' + entry.path);
+    for (const [name, value] of Object.entries(expected)) {
+        const meta = $('meta[name="' + name + '"]');
+        if (meta.length !== 1 || meta.attr('content') !== value) errors.push('Invalid ' + name + ': ' + entry.path);
+    }
+}
 for(const entry of seo.entries){if(!entry.title||!entry.description||!entry.h1||!entry.canonical.startsWith('https://'))errors.push('Missing SEO fields: '+entry.path);if(entry.path!=='/'&&!entry.types.includes('BreadcrumbList'))errors.push('Missing breadcrumb schema: '+entry.path);if(entry.path.startsWith('/services/')&&entry.path!=='/services/'&&!entry.types.includes('Service'))errors.push('Missing service schema: '+entry.path);}
 if(seo.duplicateDescriptions.length)errors.push('Duplicate SEO descriptions');
 const canonicalSet=new Set();
+for (const entry of seo.entries) {
+    const $ = load(await readFile(join(output, entry.path, 'index.html'), 'utf8'));
+    const image = $('meta[property="og:image"]').attr('content');
+    const expected = {
+        'twitter:card': image ? 'summary_large_image' : 'summary',
+        'twitter:title': entry.title,
+        'twitter:description': entry.description,
+        ...(image ? {'twitter:image': image} : {}),
+    };
+    if ($('meta[property="og:locale"][content="ar_SA"]').length !== 1) errors.push('Invalid social locale: ' + entry.path);
+    for (const [name, value] of Object.entries(expected)) {
+        const meta = $('meta[name="' + name + '"]');
+        if (meta.length !== 1 || meta.attr('content') !== value) errors.push('Invalid ' + name + ': ' + entry.path);
+    }
+}
 for(const entry of seo.entries){
     if(canonicalSet.has(entry.canonical))errors.push('Duplicate canonical '+entry.path);
     canonicalSet.add(entry.canonical);

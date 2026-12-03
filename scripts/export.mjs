@@ -190,6 +190,18 @@ for (const [path, source] of routes) {
         $('meta[name=description],link[rel=canonical]').remove();
         $('head').append($('<meta name="description">').attr('content',description),$('<link rel="canonical">').attr('href',absolute(path)));
         for(const [property,value] of Object.entries({'og:title':title,'og:description':description,'og:url':absolute(path)})){ $('meta[property="'+property+'"]').remove();$('head').append($('<meta>').attr('property',property).attr('content',value)); }
+        const socialImage = $('meta[property="og:image"]').first().attr('content');
+        const socialMetadata = {
+            'twitter:card': socialImage ? 'summary_large_image' : 'summary',
+            'twitter:title': title,
+            'twitter:description': description,
+            ...(socialImage ? {'twitter:image': socialImage} : {}),
+        };
+        $('meta[property="og:locale"],meta[name^="twitter:"]').remove();
+        $('head').append($('<meta property="og:locale" content="ar_SA">'));
+        for (const [name, content] of Object.entries(socialMetadata)) {
+            $('head').append($('<meta>').attr({ name, content }));
+        }
         const images=$('#content img').toArray(),missingAlt=images.filter(e=>$(e).attr('alt')===undefined).length;
         const types=[];for(const e of $('script[type="application/ld+json"]').toArray()){const data=JSON.parse($(e).text());for(const item of data['@graph']||[data])if(item['@type'])types.push(item['@type']);}
         seoPages.push({path,title,description,canonical:absolute(path),h1,images:images.length,missingAlt,decorativeAlt:images.filter(e=>$(e).attr('alt')==='').length,types});
