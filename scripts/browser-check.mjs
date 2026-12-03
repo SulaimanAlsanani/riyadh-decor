@@ -702,9 +702,17 @@ try {
  assert.equal(await page.locator('#rd-search-results').getAttribute('aria-busy'),null);
  const uniqueSearchLinks=await page.locator('#rd-search-results a').evaluateAll(es=>es.map(e=>e.href));
  assert.equal(new Set(uniqueSearchLinks).size,uniqueSearchLinks.length);
+ const indexRequests = [];
+ const trackIndex = request => { if (request.url().endsWith('/search-index.json')) indexRequests.push(request.url()); };
+ page.on('request', trackIndex);
  await page.goto(base+'search/?s='+encodeURIComponent('ـــ'));
  await page.locator('#rd-search-results').getByText('اكتب كلمة للبحث في الخدمات والأدلة.').waitFor();
- report.interactions.push('RC12.6 duplicate search words, unique results and empty normalized query');
+ page.off('request', trackIndex);
+ assert.deepEqual(indexRequests, []);
+ await page.goto(base+'search/?s='+encodeURIComponent('كلمةاختباربدوننتيجة'));
+ await page.locator('#rd-search-results').getByText('ما وجدنا نتائج مطابقة.').waitFor();
+ assert.equal(await page.locator('.rd-search-filters').count(),0);
+ report.interactions.push('Search results are unique, normalized blank queries avoid fetch, and empty results omit filters');
  // Header rhythm: verify separated groups and navigation controls at responsive widths.
  for (const width of [320,390,768,781,820,1024,1101,1199,1200,1280,1440,1920]) {
    await page.setViewportSize({width,height:900});
