@@ -15,9 +15,9 @@ if expected_revision:
 content=json.loads((root/'content-audit.json').read_text())
 report['content']={
     'editorialPages':content['editorialPages'],
-    'documentedEditorialTarget':178,
-    'editorialTargetMet':content['editorialPages']>=178,
     'articles':content['articleCount'],
+    'redirects':content['redirectCount'],
+    'technicalRoutes':content['technicalRoutes'],
 }
 for name in ['project-print.pdf','project-print-long.pdf']:
     path=out/name

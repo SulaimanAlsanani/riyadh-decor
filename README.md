@@ -31,7 +31,7 @@ python3 -m http.server 8080 --directory dist
 
 ## خطة المحتوى المعتمدة V3.0
 
-المستهدف 178 صفحة محتوى تحريرية (لا يشمل صفحات الترقيم والتصنيفات التقنية). العدد النهائي يُراجع حسب عدم التكرار وملاءمة نطاق الخدمات. المراحل:
+كان المستهدف الأولي 178 صفحة تحريرية. اعتمدت مرحلة RC10 دمج الصفحات المتداخلة في صفحات الخدمات والمعارض والتواصل مع تحويل الروابط القديمة. تعتمد المراجعة الحالية على سلامة المحتوى والروابط وعدم تكرار الصفحات. المراحل:
 
 | الإصدار | النطاق |
 |---|---|
@@ -50,7 +50,7 @@ python3 -m http.server 8080 --directory dist
 The export logs published page/post routes separately from category archives, guide pagination and search. The target 178 is editorial, not raw export routes; preserving existing useful pages takes precedence over deleting pages to match the target. The knowledge center preserves 16 existing specialist article URLs and adds 48 unique articles under 8 editorial topics, while retaining specialty categories.
 
 ## V3.0 release candidate
-Approval requires successful export and browser quality gates, content-audit.json (at least 178 editorial routes, 64 articles, eight topics of eight), original asset integrity and matching web-preview/revision.txt. The release candidate is not a declaration of visual approval or production deployment. Almarai is bundled; DIN Next Arabic is a CSS preference only unless a licensed font is installed. WhatsApp messages are prepared locally and not sent by automated tests.
+Approval requires successful export and browser quality gates, content-audit.json (unique editorial routes, 64 articles across eight topics, and validated legacy redirects), original asset integrity and matching web-preview/revision.txt. The release candidate is not a declaration of visual approval or production deployment. Almarai is bundled; DIN Next Arabic is a CSS preference only unless a licensed font is installed. WhatsApp messages are prepared locally and not sent by automated tests.
 
 ## V4.0 development roadmap — V3.1
 Homepage and navigation are redesigned in the existing green/orange identity using original assets. Existing editorial URLs and the 64-article gate remain intact. V3.1 adds style discovery and direct planning tools, preserves all quote and gallery interactions, and reduces mobile contact obstruction. Production GitHub Pages still requires repository setup; preview publication is not production approval.
