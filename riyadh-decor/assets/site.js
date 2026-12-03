@@ -222,14 +222,21 @@ if (typeof HTMLDialogElement !== 'undefined') {
     const lightbox = document.createElement('dialog');
     lightbox.className = 'rd-dialog';
     lightbox.setAttribute('aria-label', 'عارض صور المعرض');
-    lightbox.innerHTML = '<figure><img alt=""><figcaption aria-live="polite" aria-atomic="true"></figcaption></figure>' +
+    lightbox.innerHTML = '<figure><img alt=""><figcaption aria-live="polite" aria-atomic="true"></figcaption></figure><p class="rd-dialog-image-status" role="status" hidden></p>' +
         '<div class="rd-dialog-thumbs" role="group" aria-label="صور المعرض"></div><div class="rd-dialog-controls"><button class="rd-button rd-button-light" type="button" data-prev>السابق</button>' +
         '<button class="rd-button rd-button-light" type="button" data-close>إغلاق</button>' +
         '<button class="rd-button rd-button-light" type="button" data-next>التالي</button><button class="rd-button rd-button-light" type="button" data-zoom aria-pressed="false">تكبير</button><button class="rd-button rd-button-light" type="button" data-share-design>مشاركة</button><a class="rd-button rd-button-light" data-design-inquiry target="_blank" rel="noopener">استفسار</a></div><p class="rd-dialog-share-status" role="status"></p><div class="rd-dialog-similar" data-similar></div>';
     document.body.append(lightbox);
     const image = lightbox.querySelector('img');
     const caption = lightbox.querySelector('figcaption');
+    const imageStatus = lightbox.querySelector('.rd-dialog-image-status');
     const close = lightbox.querySelector('[data-close]');
+    image.addEventListener('load', () => { imageStatus.hidden = true; });
+    image.addEventListener('error', () => {
+        if (!lightbox.open) return;
+        imageStatus.textContent = 'تعذّر تحميل الصورة. يمكنك الانتقال إلى صورة أخرى أو إعادة فتحها.';
+        imageStatus.hidden = false;
+    });
     const thumbs = lightbox.querySelector('.rd-dialog-thumbs');
     let items = [];
     let current = 0;
@@ -240,6 +247,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
     const show = (index) => {
         if (!items.length) return;
         current = (index + items.length) % items.length;
+        imageStatus.hidden = true;
         image.decoding = 'async';
         image.src = items[current].href;
         for (const button of lightbox.querySelectorAll('[data-prev],[data-next]')) button.disabled = items.length < 2;
@@ -259,7 +267,23 @@ if (typeof HTMLDialogElement !== 'undefined') {
             source = link;
             items = Array.from(gallery.querySelectorAll('[data-gallery-image]')).filter(item=>!item.closest('.rd-photo')?.hidden);
             galleryTags = items.map(readTags);
-            thumbs.replaceChildren(...items.map((item,index)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',item.dataset.caption);const thumb=document.createElement('img');thumb.src=item.querySelector('img').currentSrc || item.href;thumb.loading='lazy';thumb.decoding='async';thumb.width=48;thumb.height=48;thumb.alt='';b.append(thumb);b.addEventListener('click',()=>show(index));return b;}));
+            thumbs.replaceChildren(...items.map((item, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('aria-label', item.dataset.caption);
+                const thumbnail = document.createElement('img');
+                const tile = item.querySelector('img');
+                const smallCandidate = tile.getAttribute('srcset')?.split(',')[0].trim();
+                thumbnail.loading = 'lazy';
+                thumbnail.decoding = 'async';
+                thumbnail.width = thumbnail.height = 48;
+                thumbnail.alt = '';
+                thumbnail.src = smallCandidate?.endsWith(' 480w')
+                    ? smallCandidate.slice(0, -5) : tile.currentSrc || item.href;
+                button.append(thumbnail);
+                button.addEventListener('click', () => show(index));
+                return button;
+            }));
             show(items.indexOf(link));
             lightbox.showModal();
             close.focus();
@@ -274,6 +298,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
         image.removeAttribute('src');
         image.alt = '';
         caption.textContent = '';
+        imageStatus.hidden = true;
         thumbs.replaceChildren();
         lightbox.querySelector('[data-similar]').replaceChildren();
         lightbox.classList.remove('rd-dialog-zoomed');

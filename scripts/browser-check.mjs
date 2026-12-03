@@ -59,6 +59,32 @@ try {
    } finally {await perf.close();}
  }
  console.log('LAB_PERFORMANCE '+JSON.stringify(report.performance));
+ const delivery = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+ try {
+   await delivery.goto(base+'gallery/mirrors/');
+   const tile = delivery.locator('[data-gallery-image]:has(img[srcset*="gallery-optimized"])').first();
+   const previewImage = tile.locator('img');
+   await tile.scrollIntoViewIfNeeded();
+   await previewImage.evaluate(img => img.decode());
+   const previewSource = await previewImage.evaluate(img => img.currentSrc);
+   assert.match(previewSource, /\/gallery-optimized\/[^/]+-480\.webp$/);
+   const originalUrl = await tile.evaluate(link => link.href);
+   await delivery.route(originalUrl, route => route.abort());
+   await tile.click();
+   const viewer = delivery.locator('dialog[open]');
+   await viewer.locator('.rd-dialog-image-status').waitFor({state:'visible'});
+   assert.equal(await viewer.locator('figure img').evaluate(img => img.src),originalUrl);
+   assert.equal(await viewer.locator('.rd-dialog-thumbs button[aria-pressed="true"] img').evaluate(img => img.src),previewSource);
+   await viewer.locator('[data-next]').click();
+   await viewer.locator('figure img').evaluate(img => img.decode());
+   await viewer.locator('.rd-dialog-image-status').waitFor({state:'hidden'});
+   await delivery.keyboard.press('Escape');
+   assert.equal(await tile.evaluate(link => link === document.activeElement),true);
+   report.interactions.push('Responsive gallery delivery, lightweight thumbnails, full-size viewer and recovery after a failed original');
+ } finally {
+   await delivery.close();
+ }
+
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)report.errors.push(r.status()+' '+r.url());});
  async function verify(path, width, height, capture=false){

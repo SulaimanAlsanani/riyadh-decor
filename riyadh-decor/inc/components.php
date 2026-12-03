@@ -23,6 +23,7 @@ function rd_image($key, $attributes = []) {
     if ($attributes['loading'] === 'lazy') $attributes['fetchpriority'] = 'low';
     $dimensions = ['majlis' => [1440, 960], 'painting-service' => [864, 576], 'finishing-renovation-cover' => [480, 360], 'suspended-ceilings-cover' => [480, 653]];
     [$width, $height] = $photo ? [$photo[1], $photo[2]] : ($dimensions[$key] ?? [504, 504]);
+    $variant = $photo && $width > 480 ? 'gallery-optimized/' . substr($key, 0, -4) . '-480.webp' : '';
     $hero = $key === 'majlis' && ($attributes['class'] ?? '') === 'rd-hero-image';
     $desktop = $hero ? rd_hero_desktop_file() : 'majlis.webp';
     printf('<img src="%s" width="%d" height="%d"', esc_url(rd_asset($hero ? $desktop : rd_media_filename($key))), $width, $height);
@@ -32,6 +33,9 @@ function rd_image($key, $attributes = []) {
         } else {
             printf(' srcset="%s 768w, %s 1440w" sizes="%s"', esc_url(rd_asset('majlis-sm.webp')), esc_url(rd_asset('majlis.webp')), esc_attr($attributes['sizes'] ?? '(max-width: 740px) 95vw, 50vw'));
         }
+    }
+    if ($variant && is_file(get_theme_file_path('assets/' . $variant))) {
+        printf(' srcset="%s 480w, %s %dw" sizes="%s"', esc_url(rd_asset($variant)), esc_url(rd_asset($key)), $width, esc_attr($attributes['sizes'] ?? '(max-width: 740px) 46vw, (max-width: 1000px) 31vw, 300px'));
     }
     foreach (['alt','loading','decoding','fetchpriority','class'] as $attribute) {
         if (isset($attributes[$attribute])) {

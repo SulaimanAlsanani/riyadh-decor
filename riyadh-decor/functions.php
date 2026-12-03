@@ -17,7 +17,8 @@ add_action('wp_enqueue_scripts', function () {
     $version = wp_get_theme()->get('Version');
     $asset_version = static function ($path) use ($version) {
         $file = get_theme_file_path($path);
-        return is_file($file) ? $version . '-' . filemtime($file) : $version;
+        $digest = is_file($file) ? hash_file('sha256', $file) : false;
+        return $digest ? $version . '-' . substr($digest, 0, 12) : $version;
     };
     wp_enqueue_style('rd-fonts', rd_asset('fonts.css'), [], $asset_version('assets/fonts.css'));
     wp_enqueue_style('riyadh-decor', get_stylesheet_uri(), ['rd-fonts'], $asset_version('style.css'));

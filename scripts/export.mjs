@@ -1,5 +1,5 @@
-import { mkdir, rm, writeFile, copyFile, readdir, readFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { mkdir, rm, writeFile, cp, readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { load } from 'cheerio';
 
 const [localAddress, publicAddress] = process.argv.slice(2);
@@ -199,10 +199,7 @@ for (const [path, source] of routes) {
 
 const themeAssets = '/wp-content/themes/riyadh-decor/assets/';
 const themeFolder = resolve('riyadh-decor/assets');
-await mkdir(resolve(output, '.' + themeAssets), { recursive: true });
-for (const name of await readdir(themeFolder)) {
-    await copyFile(join(themeFolder, name), resolve(output, '.' + themeAssets, name));
-}
+await cp(themeFolder, resolve(output, '.' + themeAssets), { recursive: true });
 for (const path of assets) {
     if (path.startsWith(themeAssets)) continue;
     const response = await read(path);

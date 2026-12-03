@@ -8,6 +8,7 @@ const origin = 'https://test.invalid';
 const mount = '/project';
 const errors = [];
 let checked = 0;
+const galleryVariants = new Map();
 const verifiedFiles = new Set();
 const security={pages:0,activeResources:0,unsafe:[]};
 const imageAudit={pages:0,images:0,lazy:0,eager:0,missingDimensions:[],missingAlt:[],highPriorityLazy:[],galleryLinks:0,invalidGalleryDescriptions:[]};
@@ -36,6 +37,20 @@ async function validate(filename) {
         if(img.attr('loading')==='lazy')imageAudit.lazy++;
         if(img.attr('loading')==='eager')imageAudit.eager++;
         const label=filename+' '+(img.attr('src')||'');
+        const srcset = img.attr('srcset') || '';
+        if (srcset.includes('gallery-optimized/')) {
+            const route = origin + mount + '/' + filename.slice(output.length + 1, -'index.html'.length);
+            const [first, second, ...extra] = srcset.split(',').map(value => value.trim().split(/\s+/));
+            const variant = new URL(first[0], route);
+            const original = new URL(img.attr('src'), route);
+            const originalName = original.pathname.split('/').pop();
+            if (extra.length || first[1] !== '480w' || second?.[0] !== img.attr('src') ||
+                second?.[1] !== img.attr('width') + 'w' || Number(img.attr('width')) <= 480 ||
+                !img.attr('sizes') || variant.pathname.split('/').pop() !== originalName.replace(/\.jpg$/, '-480.webp')) {
+                errors.push('Invalid gallery variant: ' + label);
+            }
+            galleryVariants.set(variant.pathname.slice(mount.length + 1), original.pathname.slice(mount.length + 1));
+        }
         if(!(Number(img.attr('width'))>0&&Number(img.attr('height'))>0))imageAudit.missingDimensions.push(label);
         if(img.attr('alt')===undefined)imageAudit.missingAlt.push(label);
         if(img.attr('loading')==='lazy'&&img.attr('fetchpriority')==='high')imageAudit.highPriorityLazy.push(label);
@@ -82,6 +97,22 @@ async function validate(filename) {
     }
 }
 await visit(output);
+const optimizedImages = [];
+for (const [variant, original] of galleryVariants) {
+    try {
+        const [webp, reference] = await Promise.all([readFile(join(output, variant)), stat(join(output, original))]);
+        if (webp.toString('ascii', 0, 4) !== 'RIFF' || webp.toString('ascii', 8, 12) !== 'WEBP' || webp.length >= reference.size) {
+            errors.push('Invalid or oversized gallery WebP: ' + variant);
+        }
+        optimizedImages.push({ original, variant, originalBytes: reference.size, variantBytes: webp.length });
+    } catch (error) {
+        errors.push('Gallery asset unavailable: ' + error.message);
+    }
+}
+if (optimizedImages.length < 100) errors.push('Expected at least 100 independently optimized gallery images');
+await mkdir('qa-report', { recursive: true });
+await writeFile('qa-report/gallery-optimization.json', JSON.stringify(optimizedImages, null, 2));
+
 const home = load(await readFile(join(output, 'index.html'), 'utf8'));
 for (const selector of ['.rd-home-intro', '#design-gallery', '#request', '.rd-mega']) {
     if (!home(selector).length) errors.push('Homepage missing ' + selector);
