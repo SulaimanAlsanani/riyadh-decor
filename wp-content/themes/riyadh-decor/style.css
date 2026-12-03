@@ -1530,7 +1530,7 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content .rd-gallery-tile::after {content:none}
  #content .rd-gallery-tile img {position:static;aspect-ratio:16/10;height:auto;z-index:auto}
  #content .rd-gallery-tile>span {width:auto;background:var(--white)}
- #content :is(.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a,.rd-search-card)>:is(h3,strong,.rd-photo-caption),#content.rd-home-v32-flow #services .rd-card-body h3 {
+ #content :is(.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a,.rd-search-card)>:is(h2,h3,strong,.rd-photo-caption),#content.rd-home-v32-flow #services .rd-card-body h3 {
   font-size:clamp(.875rem,calc(.73rem + 1.5cqi),1.125rem);font-weight:700;line-height:1.45;
   margin:0;min-inline-size:0;max-inline-size:100%;text-align:start;overflow-wrap:anywhere;color:var(--deep);
  }

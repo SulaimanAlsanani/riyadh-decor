@@ -13,7 +13,8 @@ function normalize(value) {
 }
 
 async function search() {
-    if (!query) {
+    const words = [...new Set(normalize(query).split(/\s+/).filter(Boolean))];
+    if (!words.length) {
         results.textContent = 'اكتب كلمة للبحث في الخدمات والأدلة.';
         return;
     }
@@ -22,8 +23,6 @@ async function search() {
     try {
         const response = await fetch(searchIndex, {signal: AbortSignal.timeout(15000)});
         if (!response.ok) throw new Error();
-        const words = [...new Set(normalize(query).split(/\s+/).filter(Boolean))];
-        if (!words.length) { results.textContent = 'اكتب كلمة للبحث في الخدمات والأدلة.'; return; }
         const payload = await response.json();
         if (!Array.isArray(payload)) throw new Error('Invalid search index');
         const entries = [];
@@ -41,7 +40,14 @@ async function search() {
         entries.sort((a,b)=>b.score-a.score);
         const overview = document.createElement('p');
         overview.textContent = entries.length ? `النتائج (${entries.length})` : 'ما وجدنا نتائج مطابقة.';
-        const filters=document.createElement('div');filters.className='rd-search-filters';const types=[['all','الكل'],['service','الخدمات'],['guide','الأدلة'],['article','المقالات']];const list = document.createElement('ul');
+        if (!entries.length) {
+            results.replaceChildren(overview);
+            return;
+        }
+        const filters=document.createElement('div');filters.className='rd-search-filters';
+        filters.setAttribute('role', 'group');
+        filters.setAttribute('aria-label', 'تصفية نتائج البحث');
+const types=[['all','الكل'],['service','الخدمات'],['guide','الأدلة'],['article','المقالات']];const list = document.createElement('ul');
         for (const entry of entries) {
             const item = document.createElement('li');
             item.className='rd-search-card';
@@ -51,7 +57,7 @@ async function search() {
             if (location.pathname.endsWith('/index.html')) result.pathname += 'index.html';
             link.href = result.href;
             link.textContent = 'عرض التفاصيل';link.setAttribute('aria-label','عرض التفاصيل: '+entry.title);
-            item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';const heading=document.createElement('h3');heading.textContent=entry.title;item.append(category,heading);
+            item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';const heading=document.createElement('h2');heading.textContent=entry.title;item.append(category,heading);
             const excerpt = document.createElement('span');
             excerpt.className = 'rd-card-description';
             excerpt.textContent = (typeof entry.excerpt === 'string' && entry.excerpt.trim()) || entry.text.trim();
@@ -61,7 +67,12 @@ async function search() {
         for(const [kind,label] of types){const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(kind==='all'));button.addEventListener('click',()=>{for(const other of filters.children)other.setAttribute('aria-pressed',String(other===button));let count=0;for(const item of list.children){item.hidden=kind!=='all'&&item.dataset.kind!==kind;if(!item.hidden)count++;}overview.textContent='النتائج ('+count+')';});filters.append(button);}results.replaceChildren(overview,filters,list);
     } catch {
         results.textContent = 'تعذّر تحميل نتائج البحث. أعد المحاولة.';
-        const retry = document.createElement('button'); retry.type='button'; retry.textContent='إعادة المحاولة'; retry.addEventListener('click',search,{once:true}); results.append(retry);
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'rd-button rd-button-line';
+        retry.textContent = 'إعادة المحاولة';
+        retry.addEventListener('click', search, { once: true });
+        results.append(retry);
     } finally { results.removeAttribute('aria-busy'); }
 }
 
