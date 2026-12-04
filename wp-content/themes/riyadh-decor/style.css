@@ -1680,3 +1680,10 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen and (max-width:639px) {
  #content .rd-home-tool-grid {grid-template-columns:minmax(0,1fr)}
 }
+
+@media screen and (min-width:1400px) {
+ #content > :is(#services,.rd-home-discovery),
+ #content > .rd-shell:has(> :is(#all-services,#gallery-catalog)) {
+  width:min(1560px,calc(100% - 96px));
+ }
+}
