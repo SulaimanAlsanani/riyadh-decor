@@ -1646,3 +1646,37 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 @media screen and (max-width:780px) {
  #content {--rd-card-pad-inline:10px;--rd-card-pad-top:10px;--rd-card-pad-bottom:10px}
 }
+
+/* Cards retain their own content height and use three distinct text sizes. */
+@media screen {
+ #content {
+  --rd-card-title-size:clamp(.8125rem,.75rem + .32vw,1.0625rem);
+  --rd-card-summary-size:clamp(.75rem,.69rem + .26vw,.9375rem);
+  --rd-card-action-size:clamp(.75rem,.68rem + .33vw,1rem);
+ }
+ #content :is(.rd-card,.rd-photo-v33,.rd-visual-categories>a,.rd-gallery-tile,.rd-related-tile,.rd-space-card,.rd-space-services article,.rd-finder-grid article,.rd-knowledge-grid>a,.rd-search-card) {
+  align-self:start;height:auto;
+ }
+ #content :is(.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a,.rd-search-card)>:is(h2,h3,strong,.rd-photo-caption),
+ #content.rd-home-v32-flow #services .rd-card-body h3 {
+  font-size:var(--rd-card-title-size);line-height:1.5;overflow-wrap:break-word;
+ }
+ #content .rd-card-description {font-size:var(--rd-card-summary-size);line-height:1.7;overflow-wrap:break-word}
+ #content .rd-card-badge {align-self:flex-start;inline-size:fit-content;max-inline-size:100%;white-space:normal}
+ #content .rd-icon-actions,#content.rd-home-v32-flow #services .rd-icon-actions,
+ #content .rd-card-eye {margin-block-start:0}
+ #content .rd-icon-actions>:is(a,button),#content.rd-home-v32-flow #services .rd-icon-actions>a,
+ #content .rd-card-eye {font-size:var(--rd-card-action-size);line-height:1.35}
+ #content .rd-home-tool-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rd-fluid-grid-gap)}
+ #content .rd-home-tool-grid>a {
+  display:grid;align-content:start;gap:6px;min-width:0;padding:14px;border-radius:16px;
+  background:#fff;border:1px solid #dddcd4;border-inline-start:3px solid var(--green);
+  color:var(--deep);text-decoration:none;overflow-wrap:break-word;
+ }
+ #content .rd-home-tool-grid strong {font-size:var(--rd-card-title-size)}
+ #content .rd-home-tool-grid span {font-size:var(--rd-card-summary-size);color:var(--dim)}
+ #content .rd-home-tool-grid>a:hover {background:var(--soft);border-color:var(--green)}
+}
+@media screen and (max-width:639px) {
+ #content .rd-home-tool-grid {grid-template-columns:minmax(0,1fr)}
+}

@@ -670,5 +670,5 @@ for(const form of document.querySelectorAll('.rd-quote-v37')){
 }
 
 /* RC10.4: open optional tools on deep links without changing local draft storage. */
-function rdOpenUnifiedTool(){const id=location.hash.slice(1);if(!id)return;const target=document.getElementById(id);if(!target)return;for(let el=target;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;if(target.closest('.rd-unified-tool'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}
+function rdOpenUnifiedTool(){const id=location.hash.slice(1);if(!id)return;const target=document.getElementById(id);if(!target)return;for(let el=target;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;if(target.closest('.rd-unified-tool,.rd-merged-context'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}
 rdOpenUnifiedTool();window.addEventListener('hashchange',rdOpenUnifiedTool);
