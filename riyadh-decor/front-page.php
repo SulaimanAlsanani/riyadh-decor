@@ -61,6 +61,16 @@ $category_summaries = [
         <?php endforeach; ?>
     </section>
 
+    <section class="rd-shell rd-section rd-home-discovery" id="choose-by-space">
+        <?php rd_heading('ابدأ من المساحة التي تريد تطويرها'); ?>
+        <?php
+        $spaces = rd_space_content();
+        rd_space_cards(array_intersect_key($spaces, array_flip([
+            'entrance-decor', 'outdoor-decor', 'home-renovation',
+        ])));
+        ?>
+    </section>
+
     <section id="quick-quote" class="rd-shell rd-quick-quote" aria-labelledby="rd-quick-title">
 <div><h2 id="rd-quick-title">طلب عرض سعر</h2></div>
 <form action="<?php echo esc_url(rd_url('contact')); ?>" method="get" class="rd-quick-form" data-quick-quote>
@@ -88,6 +98,32 @@ $category_summaries = [
             </div>
         </div>
     </section>
+
+    <section class="rd-shell rd-section rd-home-discovery" id="project-tools">
+        <?php rd_heading('أدوات تجهيز المشروع'); ?>
+        <div class="rd-home-tool-grid">
+            <a href="<?php echo esc_url(rd_url('contact') . '#estimate'); ?>">
+                <strong>احسب المساحة</strong>
+                <span>أدخل المقاسات لمعرفة المساحة التقديرية.</span>
+            </a>
+            <a href="<?php echo esc_url(rd_url('material-compare')); ?>">
+                <strong>قارن الخامات</strong>
+                <span>راجع الاستخدام والعناية قبل اختيار العينة.</span>
+            </a>
+            <a href="<?php echo esc_url(rd_url('contact') . '#project-planner'); ?>">
+                <strong>جهّز ملف المشروع</strong>
+                <span>اجمع المقاسات والكميات والتصاميم في مكان واحد.</span>
+            </a>
+        </div>
+    </section>
+
+    <?php $featured_guides = rd_guides(3); ?>
+    <?php if ($featured_guides->have_posts()): ?>
+        <section class="rd-shell rd-section rd-home-discovery" id="latest-guides">
+            <?php rd_heading('أحدث الأدلة', '', rd_url('guides'), 'جميع الأدلة'); ?>
+            <div class="rd-cards"><?php rd_guide_cards($featured_guides); ?></div>
+        </section>
+    <?php endif; ?>
 
     <section class="rd-shell rd-section rd-home-steps" id="steps">
         <?php rd_heading('مراحل تنفيذ المشروع', '', rd_url('project-planning'), 'دليل تجهيز المشروع'); ?>

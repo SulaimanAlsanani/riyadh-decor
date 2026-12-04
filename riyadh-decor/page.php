@@ -122,7 +122,7 @@ while (have_posts()) :
         <section id="all-services"><?php rd_service_cards($services); ?></section>
         <section class="rd-prose" id="service-contexts"><details><summary>اختر الخدمة حسب المساحة أو نوع المشروع</summary>
         <?php $contexts = rd_space_content() + rd_library_content(); foreach (rd_legacy_routes() as $old => $destination): $key=trim($old,'/'); if ($destination !== '/services/' || !isset($contexts[$key])) continue; $context=$contexts[$key]; ?>
-        <details class="rd-merged-context" data-merged-context="<?php echo esc_attr($key); ?>"><summary><?php echo esc_html($context['title']); ?></summary>
+        <details class="rd-merged-context" id="<?php echo esc_attr('space-' . $key); ?>" data-merged-context="<?php echo esc_attr($key); ?>"><summary><?php echo esc_html($context['title']); ?></summary>
             <?php rd_image($context['image'], ['alt'=>'','loading'=>'lazy']); ?>
             <p><?php echo esc_html($context['intro']); ?></p><ul><?php foreach($context['points'] as $point): ?><li><?php echo esc_html($point); ?></li><?php endforeach; ?></ul>
             <div class="rd-related"><?php foreach($context['services'] as $slug): if(!isset($services[$slug])) continue; ?><a href="<?php echo esc_url(rd_url('services/'.$slug)); ?>"><?php echo esc_html($services[$slug]['short']); ?></a><?php endforeach; ?></div>

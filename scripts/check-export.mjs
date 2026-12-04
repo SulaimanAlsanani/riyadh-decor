@@ -125,6 +125,11 @@ const home = load(await readFile(join(output, 'index.html'), 'utf8'));
 for (const selector of ['.rd-home-intro', '#design-gallery', '#request', '.rd-mega']) {
     if (!home(selector).length) errors.push('Homepage missing ' + selector);
 }
+const discoveryLinks = home('#choose-by-space .rd-space-card,#project-tools a,#latest-guides .rd-article-card h3 a')
+    .toArray().map(link => home(link).attr('href'));
+if (discoveryLinks.length !== 9 || new Set(discoveryLinks).size !== 9) {
+    errors.push('Homepage discovery requires three unique space, tool and guide links');
+}
 if(home('.rd-home-v31').length!==1||home('.rd-home-tools-v31,.rd-style-grid-v31,.rd-explore-nav,.rd-knowledge-nav').length)errors.push('RC10 homepage not simplified');
 if(home('#services [data-service-card]').length!==17) errors.push('Homepage must contain all seventeen services');
 if(home('.rd-home-banner,#request .rd-faq,#services .rd-card-body>p').length)errors.push('Redundant homepage content must not return');

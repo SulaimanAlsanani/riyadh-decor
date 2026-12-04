@@ -203,7 +203,7 @@ function rd_guide_cards($query) {
             <div class="rd-card-body">
                 <?php rd_service_card_badge($slug); ?>
                 <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
-                <?php rd_card_description(get_the_excerpt()); ?>
+                <?php rd_card_description(wp_trim_words(get_the_excerpt(), 22)); ?>
                 <div class="rd-icon-actions" role="group" aria-label="إجراءات المقال"><a href="<?php the_permalink(); ?>" title="عرض المقال" aria-label="<?php echo esc_attr('عرض المقال: ' . get_the_title()); ?>">قراءة المقال</a></div>
             </div>
         </article>

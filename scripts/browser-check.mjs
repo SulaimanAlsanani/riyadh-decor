@@ -355,9 +355,19 @@ try {
  report.typography=[];
  for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});for(const path of ['', 'services/','services/suspended-ceilings/','gallery/mirrors/','contact/','contact/#project-planner','knowledge-majlis-focal-wall/']){await page.goto(base+path);await page.evaluate(()=>document.fonts.ready);const layout=await page.evaluate(()=>{const nodes=[...document.querySelectorAll('#content h1,#content h2,#content h3,.rd-card-body p,.rd-mobile-nav-v35 a')].filter(e=>e.getClientRects().length&&e.clientWidth>0);return {overflow:document.documentElement.scrollWidth>innerWidth+2,clipped:nodes.filter(e=>e.scrollWidth>e.clientWidth+3).map(e=>({text:e.textContent.trim().slice(0,90),width:e.clientWidth,scroll:e.scrollWidth})),h1:getComputedStyle(document.querySelector('h1')).fontSize};});assert.equal(layout.overflow,false,'Typography viewport overflow '+width+' '+path);assert.deepEqual(layout.clipped,[],'Typography element overflow '+width+' '+path);report.typography.push({width,path,...layout});await page.screenshot({path:'qa-report/type-'+width+'-'+(path.replace(/[^a-z0-9]/g,'-')||'home')+'.png'});}}
  report.interactions.push('RC5 responsive typography at five viewport sizes');
+ await page.goto(base);
+ const spaceLinks = await page.locator('#choose-by-space .rd-space-card').evaluateAll(links=>links.map(link=>link.href));
+ assert.equal(new Set(spaceLinks).size,3);
+ for (const url of spaceLinks) {
+   await page.goto(url);
+   const guide=page.locator(new URL(url).hash);
+   await guide.waitFor();
+   assert.equal(await guide.evaluate(node=>node.open && node.parentElement.open),true);
+ }
+ report.interactions.push('Homepage space links open the matching service guide');
  report.homeFlow=[];
  for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);await page.evaluate(async()=>{for(const img of document.images)if(img.getAttribute('src'))img.loading='eager';await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));});const imageState=await page.evaluate(()=>({total:[...document.images].filter(i=>i.getAttribute('src')).length,missing:[...document.images].filter(i=>i.getAttribute('src')&&(!i.complete||!i.naturalWidth)).map(i=>i.currentSrc||i.src)}));assert.deepEqual(imageState.missing,[],'Undecoded homepage images '+width);const actions=await page.evaluate(()=>[...document.querySelectorAll('#services .rd-card-actions>a')].filter(e=>e.getClientRects().length).map(e=>({text:e.textContent.trim(),width:e.clientWidth,height:e.clientHeight,scrollWidth:e.scrollWidth})));assert.ok(actions.length>0&&actions.every(x=>x.width>=44&&x.height<=54&&x.scrollWidth<=x.width+3),'Narrow or wrapped card actions '+width+' '+JSON.stringify(actions));const flow=await page.evaluate(()=>{const sections=[...document.querySelectorAll('.rd-home-v32-flow>section:not(.rd-hero)')];return sections.slice(1).map((e,i)=>({previous:sections[i].id||sections[i].className,next:e.id||e.className,gap:Math.round(e.getBoundingClientRect().top-sections[i].getBoundingClientRect().bottom)}));});assert.ok(flow.every(x=>x.gap>=24),'Homepage chapter spacing '+width+' '+JSON.stringify(flow));report.homeFlow.push({width,flow,imageState,actions});await page.screenshot({path:'qa-report/home-flow-'+width+'.png',fullPage:true});}
- for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);const compact=page.locator('.rd-quote-compact-rc107');assert.equal(await compact.count(),1);assert.equal(await compact.locator('.rd-quote-optional-rc107[open]').count(),0);assert.equal(await compact.locator('[name=customer]').isVisible(),true);assert.equal(await compact.locator('[name=details]').isVisible(),true);const dimensions=await page.evaluate(()=>({height:document.documentElement.scrollHeight,gridHeight:document.querySelector('#services').getBoundingClientRect().height,grids:[...document.querySelectorAll('#services .rd-service-card-grid')].map(g=>({height:g.getBoundingClientRect().height,columns:getComputedStyle(g).gridTemplateColumns.split(' ').length,count:g.querySelectorAll('[data-service-card]').length}))}));assert.equal(dimensions.grids.length,4,'Four category grids '+width);assert.ok(dimensions.grids.every(g=>g.columns>=2),'compact service grids '+width);assert.ok(dimensions.height-dimensions.gridHeight<({320:10134,390:8578,768:8510,1024:6748,1440:7141})[width],'Non-catalog homepage layout budget '+width+' '+dimensions.height);assert.ok(dimensions.grids.every(g=>g.height/Math.ceil(g.count/g.columns)<=610),'Reference card row budget '+width+' '+JSON.stringify(dimensions.grids));report.homeFlow.push({width,compactHeight:dimensions.height,grids:dimensions.grids});await compact.locator('.rd-quote-optional-rc107>summary').first().click();assert.equal(await compact.locator('[name=contact_time]').isVisible(),true);await compact.locator('.rd-quote-optional-rc107>summary').last().click();assert.equal(await compact.locator('[data-quote-save]').isVisible(),true);}
+ for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto(base);const compact=page.locator('.rd-quote-compact-rc107');assert.equal(await compact.count(),1);assert.equal(await compact.locator('.rd-quote-optional-rc107[open]').count(),0);assert.equal(await compact.locator('[name=customer]').isVisible(),true);assert.equal(await compact.locator('[name=details]').isVisible(),true);const dimensions=await page.evaluate(()=>({height:document.documentElement.scrollHeight,discoveryHeight:[...document.querySelectorAll('.rd-home-discovery')].reduce((sum,section)=>{const css=getComputedStyle(section);return sum+section.offsetHeight+parseFloat(css.marginTop)+parseFloat(css.marginBottom)},0),gridHeight:document.querySelector('#services').getBoundingClientRect().height,grids:[...document.querySelectorAll('#services .rd-service-card-grid')].map(g=>({height:g.getBoundingClientRect().height,columns:getComputedStyle(g).gridTemplateColumns.split(' ').length,count:g.querySelectorAll('[data-service-card]').length}))}));assert.equal(dimensions.grids.length,4,'Four category grids '+width);assert.ok(dimensions.grids.every(g=>g.columns>=2),'compact service grids '+width);assert.ok(dimensions.height-dimensions.gridHeight-dimensions.discoveryHeight<({320:10134,390:8578,768:8510,1024:6748,1440:7141})[width],'Non-catalog homepage layout budget '+width+' '+dimensions.height);assert.ok(dimensions.grids.every(g=>g.height/Math.ceil(g.count/g.columns)<=610),'Reference card row budget '+width+' '+JSON.stringify(dimensions.grids));report.homeFlow.push({width,compactHeight:dimensions.height,grids:dimensions.grids});await compact.locator('.rd-quote-optional-rc107>summary').first().click();assert.equal(await compact.locator('[name=contact_time]').isVisible(),true);await compact.locator('.rd-quote-optional-rc107>summary').last().click();assert.equal(await compact.locator('[data-quote-save]').isVisible(),true);}
  report.interactions.push('RC7 homepage section spacing and editorial flow');
  report.interactions.push('RC10.7 compact homepage layout and expandable optional quote fields');
  // RC10.7.1 diagnostic reproduction, preserving baseline behavior until evidence is collected.
@@ -823,6 +833,7 @@ try {
  }
  report.interactions.push('Unified responsive typography and touch target sizing across 45 page-width combinations');
  // Shared spacing regression: every card family, seven requested viewports.
+ await page.mouse.move(0, 0);
  report.cardSpacing=[];
  for(const width of [320,390,640,768,1024,1440,1920]){
    await page.setViewportSize({width,height:900});
@@ -834,21 +845,25 @@ try {
        const title=e.querySelector(':scope > h2,:scope > h3,:scope > strong,:scope > .rd-photo-caption'),desc=e.querySelector(':scope > .rd-card-description'),actions=e.querySelector(':scope > .rd-icon-actions,:scope > .rd-card-eye');
        const card=e.matches('.rd-knowledge-grid>a,.rd-search-card')?e:e.parentElement;
        const media=card.querySelector(':scope > img,:scope > a > img');
-       const frame=card.getBoundingClientRect(),picture=media?.getBoundingClientRect();
+       const frame=card.getBoundingClientRect();
+       const picture=(media?.closest('.rd-card-media,[data-gallery-image]')||media)?.getBoundingClientRect();
        const style=getComputedStyle(card);
-       const descriptionFits=e.matches('.rd-photo-v33 figcaption') ? !desc : desc && desc.scrollHeight<=desc.clientHeight+2;
+       const descriptionFits=e.matches('.rd-photo-v33 figcaption') ? !desc : title && desc &&
+         desc.scrollHeight<=desc.clientHeight+2 && parseFloat(getComputedStyle(title).fontSize)>parseFloat(getComputedStyle(desc).fontSize);
+       const previous=desc||title;
+       const actionGap=previous&&actions?actions.getBoundingClientRect().top-previous.getBoundingClientRect().bottom:Infinity;
        const mediaFits=!media || (
          Math.abs(picture.width/picture.height-1.6)<0.03 &&
          picture.left-frame.left>=7 && frame.right-picture.right>=7 &&
          parseFloat(getComputedStyle(media).borderTopLeftRadius)>=9
        );
-       return {title:title?.textContent.trim().slice(0,60),descriptionFits,mediaFits,
+       return {title:title?.textContent.trim().slice(0,60),descriptionFits,mediaFits,actionGap,
          framed:style.backgroundColor==='rgb(255, 255, 255)'&&style.borderTopLeftRadius==='16px',
          separated:actions&&parseFloat(getComputedStyle(actions).borderTopWidth)>0,
          overflow:e.scrollWidth>e.clientWidth+3};
      }));
      assert.ok(cards.length>0,'Missing cards '+route);
-     const failed=cards.filter(c=>!c.title||!c.descriptionFits||!c.mediaFits||!c.framed||!c.separated||c.overflow);
+     const failed=cards.filter(c=>!c.title||!c.descriptionFits||!c.mediaFits||!c.framed||!c.separated||c.overflow||c.actionGap<0||c.actionGap>18);
      assert.deepEqual(failed,[],'Card spacing '+width+' '+route);
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'Card page overflow '+width+' '+route);
      report.cardSpacing.push({width,route,count:cards.length});
