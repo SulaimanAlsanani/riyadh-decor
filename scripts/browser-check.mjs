@@ -263,7 +263,7 @@ try {
  assert.equal(await page.locator('.rd-photo-actions [data-share-design]').count(),0);
  await page.locator('[data-gallery-search]').fill('zzzznotfound');
  assert.equal(await page.locator('.rd-photo:visible').count(),0);
- assert.ok(await page.locator('[data-gallery-empty]').isVisible());
+ assert.equal(await page.locator('[data-gallery-results]').textContent(), 'لا توجد صور مطابقة.');
  await page.locator('[data-gallery-clear]').click();
  assert.ok(await page.locator('.rd-photo:visible').count()>0);
  const designId=await page.locator('.rd-photo').first().getAttribute('id');
@@ -431,8 +431,8 @@ try {
      const heading=intro.querySelector('h2');
      return {padding:parseFloat(getComputedStyle(intro).paddingBlockStart),gap:heading.getBoundingClientRect().top-jump.getBoundingClientRect().bottom};
    });
-   assert.ok(introSpacing.padding>=47.9&&introSpacing.padding<=96.1,'Responsive intro top padding '+JSON.stringify(introSpacing));
-   assert.ok(introSpacing.gap>=47&&introSpacing.gap<=128,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
+   assert.ok(introSpacing.padding>=17.9&&introSpacing.padding<=36.1,'Responsive intro top padding '+JSON.stringify(introSpacing));
+   assert.ok(introSpacing.gap>=17&&introSpacing.gap<=64,'Homepage jump to work areas spacing '+JSON.stringify(introSpacing));
    assert.equal(await page.locator('.rd-navigation a[aria-current=page]').count(),1);
    assert.equal(await page.locator('.rd-home-banner,.rd-banner-actions,#request .rd-faq,#services .rd-card-body>p').count(),0,'No duplicate homepage banners or long card paragraphs');
    assert.equal(await page.locator('#services .rd-card-description').count(),17,'Every homepage service has a compact description');
@@ -836,7 +836,7 @@ try {
        const media=card.querySelector(':scope > img,:scope > a > img');
        const frame=card.getBoundingClientRect(),picture=media?.getBoundingClientRect();
        const style=getComputedStyle(card);
-       const descriptionFits=desc && desc.scrollHeight<=desc.clientHeight+2;
+       const descriptionFits=e.matches('.rd-photo-v33 figcaption') ? !desc : desc && desc.scrollHeight<=desc.clientHeight+2;
        const mediaFits=!media || (
          Math.abs(picture.width/picture.height-1.6)<0.03 &&
          picture.left-frame.left>=7 && frame.right-picture.right>=7 &&

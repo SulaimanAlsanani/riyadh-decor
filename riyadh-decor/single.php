@@ -14,7 +14,6 @@
             <div class="rd-article-body-v34"><?php echo $content; // WordPress-filtered post content. ?></div>
             <?php if($service && isset(rd_service_commercial_v32()[$service])): $review=rd_service_commercial_v32()[$service]; ?><aside id="article-next" class="rd-article-next-v34"><h2>خطوتك التالية</h2><p><?php echo esc_html($review[1]); ?>.</p><h3><?php echo esc_html($review[3]); ?></h3><p><?php echo esc_html($review[4]); ?></p><a href="<?php echo esc_url(add_query_arg('service',$service,rd_url('estimate'))); ?>">جهّز المقاسات ←</a></aside><?php else: ?><div id="article-next"></div><?php endif; ?>
             <?php $guide=get_post_meta(get_the_ID(),'_rd_knowledge_guide',true); if($guide && isset(rd_sections()[$guide])): ?><aside class="rd-article-guide"><h2>دليل مرتبط بهذا الموضوع</h2><a href="<?php echo esc_url(rd_url($guide)); ?>"><?php echo esc_html(rd_sections()[$guide]); ?> ←</a></aside><?php endif; ?>
-            <?php if ($service): ?><aside class="rd-blog-feature"><div><h2>حوّل الفكرة إلى طلب واضح</h2><p>تصفح التصاميم ثم شارك المقاسات والخامة التي تناسب مشروعك.</p><a class="rd-button rd-button-green" href="<?php echo esc_url(rd_url('gallery/'.$service)); ?>">استكشف المعرض</a></div></aside><?php endif; ?>
             <?php if ($service): ?>
                 <div class="rd-related">
                     <a href="<?php echo esc_url(rd_url('services/' . $service)); ?>">تفاصيل الخدمة</a>

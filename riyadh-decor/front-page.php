@@ -1,12 +1,17 @@
 <?php
 get_header();
 $services = rd_services();
+$category_summaries = [
+    'decor' => 'مرايا وديكورات جدران وغرف نوم.',
+    'wood-glass' => 'فواصل وخزائن وأعمال خشب وزجاج.',
+    'finishing' => 'أسقف وأرضيات ودهانات وأعمال ترميم.',
+    'outdoor' => 'ملاحق أسطح وسواتر ومظلات.',
+];
 ?>
 <main id="content" class="rd-luxury-home rd-home-v13 rd-home-v14 rd-home-v17 rd-home-v20 rd-home-v23 rd-home-v31 rd-home-v32-flow">
     <section class="rd-hero" aria-labelledby="rd-hero-title">
         <?php rd_image('majlis', ['alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'class' => 'rd-hero-image']); ?>
         <div class="rd-shell rd-hero-content"><div class="rd-hero-copy">
-            <p class="rd-kicker">ديكورات الرياض · تصميم وتشطيب</p>
             <h1 id="rd-hero-title"><?php echo esc_html(get_theme_mod('rd_hero_title', 'الديكور والتشطيبات في الرياض')); ?></h1>
             <p><?php echo esc_html(get_theme_mod('rd_hero_text', 'تنفيذ أعمال الديكور الداخلي والتشطيبات والأعمال الخارجية وفق متطلبات المشروع.')); ?></p>
             <div class="rd-actions">
@@ -15,7 +20,6 @@ $services = rd_services();
             </div>
         </div>
         </div>
-        <div class="rd-hero-proof"><strong><?php echo esc_html(number_format_i18n(count($services))); ?></strong><span>خدمة للديكور والتشطيب</span></div>
         <div class="rd-hero-caption">صورة توضيحية لتصميم مجلس بلمسات خشبية</div>
     </section>
 
@@ -33,7 +37,7 @@ $services = rd_services();
                 <?php $cover = ['decor'=>'bedrooms','wood-glass'=>'wood-partitions','finishing'=>'flooring','outdoor'=>'shades-and-screens'][$group] ?? $slugs[0]; ?>
                 <a href="<?php echo esc_url(add_query_arg('group', $group, rd_url('services'))); ?>">
                     <?php rd_image($group === 'finishing' ? 'finishing-renovation-cover' : $services[$cover]['image'], ['alt'=>'', 'sizes'=>'(max-width: 780px) 45vw, 25vw']); ?>
-                    <span class="rd-category-copy"><strong><?php echo esc_html($label); ?></strong><?php rd_card_description(implode('، ', array_map(static fn($slug) => $services[$slug]['short'], array_values(array_intersect($slugs, array_keys($services)))))); ?><span class="rd-card-eye">عرض الخدمات</span></span>
+                    <span class="rd-category-copy"><strong><?php echo esc_html($label); ?></strong><?php rd_card_description($category_summaries[$group] ?? ''); ?><span class="rd-card-eye">عرض الخدمات</span></span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -58,7 +62,7 @@ $services = rd_services();
     </section>
 
     <section id="quick-quote" class="rd-shell rd-quick-quote" aria-labelledby="rd-quick-title">
-<div><h2 id="rd-quick-title">طلب عرض سعر</h2><p>حدد الخدمة المطلوبة للمتابعة.</p></div>
+<div><h2 id="rd-quick-title">طلب عرض سعر</h2></div>
 <form action="<?php echo esc_url(rd_url('contact')); ?>" method="get" class="rd-quick-form" data-quick-quote>
 <label for="rd-quick-service">نوع الخدمة</label><select id="rd-quick-service" name="service" required><option value="">اختر من الخدمات</option><?php foreach ($services as $slug => $service): ?><option value="<?php echo esc_attr($slug); ?>"><?php echo esc_html($service['short']); ?></option><?php endforeach; ?></select><button type="submit" class="rd-button rd-button-solid">متابعة طلب السعر</button>
 </form></section>
@@ -66,7 +70,7 @@ $services = rd_services();
     <section class="rd-ideas rd-section" id="design-gallery" aria-labelledby="rd-gallery-title">
         <div class="rd-shell">
             <div class="rd-section-head">
-                <div><h2 id="rd-gallery-title">معرض التصاميم</h2><p>نماذج مختارة من أعمال الديكور والتشطيبات.</p></div>
+                <div><h2 id="rd-gallery-title">معرض التصاميم</h2></div>
                 <a class="rd-button rd-button-line" href="<?php echo esc_url(rd_url('gallery')); ?>">جميع التصاميم</a>
             </div>
             <div class="rd-featured-gallery rd-editorial-gallery">
@@ -98,7 +102,7 @@ $services = rd_services();
     <section class="rd-shell rd-section rd-request-section rd-home-request" id="request">
         <div>
             <h2>تفاصيل طلب المشروع</h2>
-            <p>حدد متطلبات المشروع، وأرفق صور الموقع عند التواصل عبر واتساب.</p>
+            <p>يمكنك إرفاق صور الموقع في واتساب.</p>
         </div>
         <?php rd_request_form('', true); ?>
     </section>

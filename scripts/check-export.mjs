@@ -24,12 +24,20 @@ async function visit(path) {
 async function validate(filename) {
     const document = await readFile(filename, 'utf8');
     const $ = load(document);
-    // Every exported card must have exactly one nonempty summary between its title and actions.
+    // A design caption already describes its image. Other cards retain a summary.
     for(const el of $('.rd-card-body,.rd-photo-v33 figcaption,.rd-category-copy,.rd-gallery-tile>span,.rd-related-copy,.rd-space-card>div,.rd-space-services article>div,.rd-finder-grid article>div,.rd-knowledge-grid>a').toArray()){
         const body=$(el),title=body.children('h3,strong,.rd-photo-caption').first(),description=body.children('.rd-card-description'),actions=body.children('.rd-icon-actions,.rd-card-eye').first();
-        if(!title.length||description.length!==1||!description.text().trim()||!actions.length||title.index()>=description.index()||description.index()>=actions.index())errors.push('Card contract violation: '+filename+' '+title.text().trim());
+        const designCard = body.is('.rd-photo-v33 figcaption');
+        const summaryValid = designCard ? description.length === 0 :
+            description.length === 1 && description.text().trim() && title.index() < description.index() && description.index() < actions.index();
+        if (!title.length || !actions.length || title.index() >= actions.index() || !summaryValid) {
+            errors.push('Card contract violation: ' + filename + ' ' + title.text().trim());
+        }
     }
     for(const row of $('.rd-icon-actions').toArray()){const actions=$(row).children('a,button');if(actions.length<1||actions.length>2||actions.toArray().some(e=>!$(e).text().trim()||$(e).find('svg').length))errors.push('Text action contract: '+filename);}
+    if ($('[data-gallery]').length !== $('[data-gallery-results]').length || $('[data-gallery-empty],.rd-hero-proof').length) {
+        errors.push('Repeated gallery or homepage copy: ' + filename);
+    }
     security.pages++;
     imageAudit.pages++;
     for(const el of $('img').toArray()){
@@ -189,7 +197,7 @@ const topicCounts=new Map();for(const entry of indexedArticles){const html=load(
 console.log('EDITORIAL_RELEASE '+JSON.stringify({pages:audit.editorialPages,articles:audit.articleCount,topics:Object.fromEntries(topicCounts),technicalRoutes:audit.technicalRoutes}));
 const favorites=load(await readFile(join(output,'favorites','index.html'),'utf8'));const contactTarget=favorites('[data-favorites-list]').attr('data-contact');if(!contactTarget||new URL(contactTarget,origin+mount+'/favorites/').pathname!==mount+'/contact/'||new URL(contactTarget,origin+mount+'/favorites/').origin!==origin)errors.push('Favorites quote target escaped static site');
 for(const slug of ['mirrors','bedrooms','tv-walls','foam-trim','wood-partitions','suspended-ceilings','building-finishing','carved-wood','soundproofing','tempered-glass','flooring','chipboard-decor','rooftop-annexes','shades-and-screens','wallpaper','wardrobes','painting']){const html=load(await readFile(join(output,'services',slug,'index.html'),'utf8'));if(html('.rd-service-hero-v32 h1').length!==1||html('.rd-service-brief-v32').length!==1||html('#service-request [data-request]').length!==1||!html('#service-request option[selected][data-service-key="'+slug+'"]').length)errors.push('V3.2 service template incomplete: '+slug);if(html('.rd-detail-actions,.rd-project-references,.rd-service-more[open]').length||html('.rd-detail-jump a').length!==3||html('.rd-service-more').length!==1)errors.push('Focused service layout invalid: '+slug);if(html('#service-designs').index()>=html('#service-request').index()||html('#service-request').index()>=html('.rd-service-more').index())errors.push('Service content order invalid: '+slug);}
-for(const slug of ['mirrors','bedrooms','tv-walls','foam-trim','wood-partitions','suspended-ceilings','building-finishing','carved-wood','soundproofing','tempered-glass','flooring','chipboard-decor','rooftop-annexes','shades-and-screens','wallpaper','wardrobes','painting']){const html=load(await readFile(join(output,'gallery',slug,'index.html'),'utf8'));if(html('.rd-gallery-hero-v33 h1').length!==1||html('[data-gallery-filter]').length!==4||!html('.rd-photo[data-design-tags]').length||html('.rd-photo .rd-card-description').length!==html('.rd-photo[data-design-tags]').length)errors.push('V3.3 gallery incomplete: '+slug);}
+for(const slug of ['mirrors','bedrooms','tv-walls','foam-trim','wood-partitions','suspended-ceilings','building-finishing','carved-wood','soundproofing','tempered-glass','flooring','chipboard-decor','rooftop-annexes','shades-and-screens','wallpaper','wardrobes','painting']){const html=load(await readFile(join(output,'gallery',slug,'index.html'),'utf8'));if(html('.rd-gallery-hero-v33 h1').length!==1||html('[data-gallery-filter]').length!==4||!html('.rd-photo[data-design-tags]').length||html('.rd-photo .rd-card-description').length!==0)errors.push('V3.3 gallery incomplete: '+slug);}
 const editorialAudit=JSON.parse(await readFile(join(output,'content-audit.json'),'utf8'));const titleMap=new Map(),bodyMap=new Map(),editorialWarnings=[];
 for(const path of editorialAudit.editorialPaths){const html=load(await readFile(join(output,path.replace(/^\//,''),'index.html'),'utf8'));const title=html('title').text().trim();const h1=html('h1').text().trim();if(!title||!h1)errors.push('Missing editorial title '+path);if(titleMap.has(title))editorialWarnings.push({type:'duplicate-title',paths:[titleMap.get(title),path]});else titleMap.set(title,path);const content=html('.rd-article-body-v34').text().replace(/\s+/g,' ').trim();if(content){if(bodyMap.has(content))errors.push('Duplicate article body: '+path);bodyMap.set(content,path);if(!html('.rd-article-toc-v34 a').length)errors.push('Article index missing: '+path);}}
 if(bodyMap.size!==64)errors.push('Expected 64 distinct article bodies');

@@ -1,12 +1,11 @@
 <footer class="rd-footer rd-polished-footer rd-footer-v17">
-    <div class="rd-shell rd-footer-lead rd-footer-v13"><div class="rd-footer-copy"><h2>الاستفسار وطلب عرض سعر</h2><p>تواصل معنا لتحديد متطلبات مشروعك.</p></div><div class="rd-actions rd-footer-actions" role="group" aria-label="إجراءات التواصل والمعرض"><a class="rd-button rd-button-solid" href="<?php echo esc_url(rd_url('contact')); ?>">اطلب عرض سعر</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery')); ?>">معرض الأعمال</a></div></div>
+    <div class="rd-shell rd-footer-lead rd-footer-v13"><div class="rd-footer-copy"><h2>طلب عرض سعر</h2></div><div class="rd-actions rd-footer-actions" role="group" aria-label="إجراءات التواصل والمعرض"><a class="rd-button rd-button-solid" href="<?php echo esc_url(rd_url('contact')); ?>">اطلب عرض سعر</a><a class="rd-button rd-button-light" href="<?php echo esc_url(rd_url('gallery')); ?>">معرض الأعمال</a></div></div>
     <div class="rd-shell rd-footer-grid">
         <div>
             <a class="rd-footer-brand" href="<?php echo esc_url(rd_url()); ?>"><img src="<?php echo esc_url(rd_logo_url()); ?>" alt="" width="68" height="68" loading="lazy" decoding="async"><strong>ديكورات الرياض</strong></a>
-            <p>ديكور وتشطيبات داخلية وخارجية للمنازل والفلل في الرياض.</p>
         </div>
         <div>
-            <h2>روابط مهمة</h2><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات</a><a href="<?php echo esc_url(rd_url('gallery')); ?>">معرض الأعمال</a><a href="<?php echo esc_url(rd_url('about')); ?>">من نحن</a><a href="<?php echo esc_url(rd_url('contact')); ?>">طلب عرض سعر</a>
+            <h2>روابط الموقع</h2><a href="<?php echo esc_url(rd_url('services')); ?>">جميع الخدمات</a><a href="<?php echo esc_url(rd_url('gallery')); ?>">معرض الأعمال</a><a href="<?php echo esc_url(rd_url('about')); ?>">من نحن</a><a href="<?php echo esc_url(rd_url('contact')); ?>">طلب عرض سعر</a>
         </div>
         <div>
             <h2>خدمات مختارة</h2>
