@@ -504,8 +504,7 @@ for (const tools of document.querySelectorAll('[data-gallery-tools]')) {
     if (!gallery) continue;
     const input=tools.querySelector('[data-gallery-search]');
     const filters=[...tools.querySelectorAll('[data-gallery-filter]')];
-    const status=tools.querySelector('[data-gallery-results]');
-    const empty=tools.parentElement.querySelector('[data-gallery-empty]');
+    const status=tools.parentElement.querySelector('[data-gallery-results]');
     const items=[...gallery.querySelectorAll('.rd-photo')].map(item=>({
         item, tags:rdCleanTags(item.dataset.designTags),
         hay:normalizeServiceSearch(item.querySelector('.rd-photo-caption').textContent+' '+item.querySelector('.rd-design-reference').textContent)
@@ -519,8 +518,7 @@ for (const tools of document.querySelectorAll('[data-gallery-tools]')) {
             if(item.hidden!==hidden)item.hidden=hidden;
             if(!hidden)count++;
         }
-        status.textContent='الصور المطابقة: '+count;
-        if(empty)empty.hidden=count!==0;
+        status.textContent=count ? count.toLocaleString('ar-SA')+' صورة' : 'لا توجد صور مطابقة.';
     };
     input.addEventListener('input',update);
     filters.forEach(f=>f.addEventListener('change',update));

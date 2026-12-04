@@ -960,9 +960,9 @@
       "description": "أدلة ديكورات الرياض لاختيار الخامات والألوان وتجهيز المقاسات ومراجعة جودة التشطيب.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/guides/",
       "h1": "الأدلة والمقالات",
-      "images": 7,
+      "images": 6,
       "missingAlt": 0,
-      "decorativeAlt": 7,
+      "decorativeAlt": 6,
       "types": [
         "BreadcrumbList"
       ]
@@ -985,7 +985,7 @@
       "title": "تواصل معنا – ديكورات الرياض",
       "description": "اتصل بديكورات الرياض أو جهّز طلب عرض سعر وأرسله عبر واتساب.",
       "canonical": "https://sulaimanalsanani.github.io/riyadh-decor/contact/",
-      "h1": "تواصل مع ديكورات الرياض",
+      "h1": "تواصل معنا",
       "images": 14,
       "missingAlt": 0,
       "decorativeAlt": 14,
