@@ -355,6 +355,12 @@ try {
  report.typography=[];
  for(const width of [320,390,768,1024,1440]){await page.setViewportSize({width,height:900});for(const path of ['', 'services/','services/suspended-ceilings/','gallery/mirrors/','contact/','contact/#project-planner','knowledge-majlis-focal-wall/']){await page.goto(base+path);await page.evaluate(()=>document.fonts.ready);const layout=await page.evaluate(()=>{const nodes=[...document.querySelectorAll('#content h1,#content h2,#content h3,.rd-card-body p,.rd-mobile-nav-v35 a')].filter(e=>e.getClientRects().length&&e.clientWidth>0);return {overflow:document.documentElement.scrollWidth>innerWidth+2,clipped:nodes.filter(e=>e.scrollWidth>e.clientWidth+3).map(e=>({text:e.textContent.trim().slice(0,90),width:e.clientWidth,scroll:e.scrollWidth})),h1:getComputedStyle(document.querySelector('h1')).fontSize};});assert.equal(layout.overflow,false,'Typography viewport overflow '+width+' '+path);assert.deepEqual(layout.clipped,[],'Typography element overflow '+width+' '+path);report.typography.push({width,path,...layout});await page.screenshot({path:'qa-report/type-'+width+'-'+(path.replace(/[^a-z0-9]/g,'-')||'home')+'.png'});}}
  report.interactions.push('RC5 responsive typography at five viewport sizes');
+ await page.setViewportSize({width:1734,height:900});
+ for (const [route, selector] of [['','#services'],['services/','#all-services'],['gallery/','#gallery-catalog']]) {
+   await page.goto(base+route);
+   const layout = await page.locator(selector).boundingBox();
+   assert.ok(layout && layout.width>=1500 && layout.x>=32,'Desktop catalog gutters '+route);
+ }
  await page.goto(base);
  const spaceLinks = await page.locator('#choose-by-space .rd-space-card').evaluateAll(links=>links.map(link=>link.href));
  assert.equal(new Set(spaceLinks).size,3);
