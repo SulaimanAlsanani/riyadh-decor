@@ -61,6 +61,7 @@
             <form class="rd-search rd-nav-search-v23" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>"><label class="rd-visually-hidden" for="rd-nav-search-input">بحث في الموقع</label><input id="rd-nav-search-input" type="search" name="s" placeholder="بحث" required><button type="submit" aria-label="بحث"><?php rd_icon('zoom'); ?></button></form>
             <a class="rd-mobile-contact" href="<?php echo esc_url(rd_url('contact')); ?>">تواصل معنا</a>
         </nav>
+        <a class="rd-header-favorite" href="<?php echo esc_url(rd_url('favorites')); ?>" aria-label="المفضلة" title="المفضلة"<?php if (is_page('favorites')) echo ' aria-current="page"'; ?>><?php rd_icon('heart'); ?></a>
         <a class="rd-button rd-button-solid rd-header-cta" href="<?php echo esc_url(rd_url('contact')); ?>">اطلب عرض سعر</a>
     </div>
 </header>

@@ -186,9 +186,24 @@ while (have_posts()) :
         <p class="screen-reader-text" data-guide-status aria-live="polite"></p>
     </div>
 <?php elseif ($section === 'material-compare' || $section === 'favorites'): ?>
-    <?php rd_page_top(get_the_title(),$section==='favorites'?'احفظ التصاميم في هذا المتصفح واختر ما تريد إرساله مع طلبك.':'قارن الخامات بحسب الاستخدام والتجهيز والعناية؛ لا تغني المقارنة عن مواصفات المنتج الفعلي.'); ?>
-    <div class="rd-shell rd-section rd-tool-panel">
-    <?php if($section==='favorites'): ?><div data-favorites-list data-contact="<?php echo esc_url(rd_url('contact')); ?>"><p role="status" data-favorites-status>التصاميم المحفوظة تظهر هنا عند تفعيل JavaScript.</p><div class="rd-collection-tools-v33"><label>اسم المجموعة<input maxlength="60" data-collection-name placeholder="مثلاً: تجديد المجلس"></label><button type="button" data-collection-save>حفظ التصاميم المحددة كمجموعة</button><label>المجموعات<select data-collection-select><option value="">كل المفضلة</option></select></label><button type="button" data-collection-share>نسخ مراجع المجموعة</button><button type="button" data-collection-delete>حذف المجموعة</button></div><div data-favorites-items></div><button type="button" class="rd-button rd-button-solid" data-favorites-quote hidden>اطلب سعر التصاميم المختارة</button></div><a href="<?php echo esc_url(rd_url('gallery')); ?>">تصفح المعرض</a>
+    <?php rd_page_top(get_the_title(),$section==='favorites'?'تصاميمك المحفوظة، اختر التصميم الذي ترغب في طلب سعره.':'قارن الخامات بحسب الاستخدام والتجهيز والعناية؛ لا تغني المقارنة عن مواصفات المنتج الفعلي.'); ?>
+    <div class="rd-shell rd-section<?php echo $section==='favorites'?' rd-favorites-panel':' rd-tool-panel'; ?>">
+    <?php if($section==='favorites'): ?>
+    <div data-favorites-list data-contact="<?php echo esc_url(rd_url('contact')); ?>">
+        <p role="status" data-favorites-status>التصاميم المحفوظة تظهر هنا عند تفعيل JavaScript.</p>
+        <div class="rd-photo-grid rd-favorites-grid" data-favorites-items data-gallery></div>
+        <div hidden data-favorite-catalog>
+        <?php $favorite_media=rd_media()+array_map(static fn($photo)=>$photo[0],rd_gallery_media()); foreach(rd_services() as $slug=>$service): foreach(array_unique($service['portfolio']??[]) as $key): if(!isset($favorite_media[$key]))continue; $caption=$favorite_media[$key]; $id=$slug.':'.$key; ?>
+            <template data-favorite-template="<?php echo esc_attr($id); ?>">
+                <figure class="rd-photo rd-photo-v33 rd-favorite-card" id="<?php echo esc_attr('favorite-'.sanitize_title($slug.'-'.$key)); ?>" data-design-tags="<?php echo esc_attr(wp_json_encode(rd_design_tags_v33($caption),JSON_UNESCAPED_UNICODE)); ?>">
+                    <a href="<?php echo esc_url(rd_asset(rd_media_filename($key))); ?>" data-gallery-image aria-label="<?php echo esc_attr('تكبير الصورة: '.$caption); ?>" data-caption="<?php echo esc_attr($caption); ?>" data-inquiry="<?php echo esc_url(rd_wa('السلام عليكم، عندي استفسار عن تصميم: '.$caption.' ('.$key.')')); ?>"><?php rd_image($key); ?><span class="rd-photo-zoom" aria-hidden="true">تكبير</span></a>
+                    <figcaption><div class="rd-photo-caption"><?php echo esc_html($caption); ?></div><div class="rd-photo-actions rd-icon-actions"><a class="rd-card-quote" data-favorites-quote href="<?php echo esc_url(add_query_arg(['service'=>$slug,'designs'=>$id],rd_url('contact'))); ?>" aria-label="<?php echo esc_attr('طلب سعر '.$caption); ?>">طلب سعر</a></div></figcaption>
+                </figure>
+            </template>
+        <?php endforeach; endforeach; ?>
+        </div>
+    </div>
+    <a class="rd-favorites-browse" href="<?php echo esc_url(rd_url('gallery')); ?>">تصفح المعرض</a>
     <?php else: ?><div data-compare-tool><div class="rd-form-row"><?php foreach(['a'=>'الخامة الأولى','b'=>'الخامة الثانية'] as $side=>$label): ?><label><?php echo esc_html($label); ?><select data-compare="<?php echo esc_attr($side); ?>"><?php foreach(rd_material_catalog() as $key=>$item): ?><option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($item['title']); ?></option><?php endforeach; ?></select></label><?php endforeach; ?></div><div class="rd-compare-grid" data-compare-output aria-live="polite"></div><div hidden><?php foreach(rd_material_catalog() as $key=>$item): ?><template data-material="<?php echo esc_attr($key); ?>"><article><h2><?php echo esc_html($item['title']); ?></h2><p><?php echo esc_html($item['intro']); ?></p><ul><?php foreach($item['points'] as $point): ?><li><?php echo esc_html($point); ?></li><?php endforeach; ?></ul><a href="<?php echo esc_url(rd_url($key)); ?>">الدليل الكامل</a></article></template><?php endforeach; ?></div></div><a href="<?php echo esc_url(rd_url('services')); ?>#all-services">المقارنات التفصيلية</a><?php endif; ?>
     </div>
 <?php elseif ($section === 'service-finder' || $section === 'estimate'): ?>
