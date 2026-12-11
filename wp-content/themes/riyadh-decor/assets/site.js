@@ -688,63 +688,78 @@ rdOpenUnifiedTool();window.addEventListener('hashchange',rdOpenUnifiedTool);
 // Keep the primary call to action stable while the banner photos rotate.
 const heroBanners = document.querySelector('[data-hero-banners]');
 if (heroBanners) {
-    const images = [...heroBanners.querySelectorAll('.rd-hero-image, .rd-hero-slide')];
+    let visibleImage = heroBanners.querySelector('.rd-hero-image');
+    const photos = [
+        visibleImage.cloneNode(),
+        ...[...heroBanners.querySelectorAll('[data-hero-photo]')].map(template => template.content.querySelector('img')),
+    ].filter(Boolean);
     const controls = heroBanners.querySelector('[data-hero-controls]');
-    const slideButtons = [...controls.querySelectorAll('[data-hero-slide]')];
+    const counter = controls.querySelector('[data-hero-count]');
     const toggle = controls.querySelector('[data-hero-toggle]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const formatNumber = new Intl.NumberFormat('ar-SA');
     let current = 0;
-    let request = 0;
+    let revision = 0;
     let timer;
     let playing = !reducedMotion.matches;
 
-    async function showSlide(index) {
-        const revision = ++request;
-        const image = images[index];
-        try {
-            await image.decode();
-        } catch {
+    function updateCounter() {
+        counter.textContent = formatNumber.format(current + 1) + ' من ' + formatNumber.format(photos.length);
+    }
+
+    async function move(direction) {
+        const request = ++revision;
+        for (let offset = 1; offset < photos.length; offset++) {
+            const index = (current + direction * offset + photos.length) % photos.length;
+            const image = document.importNode(photos[index], false);
+            image.loading = 'eager';
+            image.fetchPriority = 'low';
+            try {
+                await image.decode();
+            } catch {
+                if (request !== revision) return;
+                continue;
+            }
+            if (request !== revision) return;
+
+            image.classList.add('rd-hero-enter');
+            visibleImage.replaceWith(image);
+            visibleImage = image;
+            current = index;
+            updateCounter();
             return;
         }
-        if (revision !== request) return;
-
-        current = index;
-        images.forEach((item, position) => item.classList.toggle('is-visible', position === current));
-        slideButtons.forEach((button, position) => {
-            button.setAttribute('aria-pressed', String(position === current));
-        });
     }
 
     function scheduleRotation() {
         clearTimeout(timer);
         toggle.textContent = playing ? 'إيقاف العرض' : 'تشغيل العرض';
         if (!playing || document.hidden || heroBanners.matches(':hover, :focus-within')) return;
-        timer = setTimeout(async () => {
-            await showSlide((current + 1) % images.length);
-            scheduleRotation();
-        }, 7000);
+        timer = setTimeout(() => move(1).finally(scheduleRotation), 7000);
     }
 
-    images[0].classList.add('is-visible');
-    controls.hidden = false;
-    slideButtons.forEach((button, index) => button.addEventListener('click', () => {
-        showSlide(index);
-        scheduleRotation();
-    }));
+    updateCounter();
+    controls.hidden = photos.length < 2;
+    controls.querySelectorAll('[data-hero-direction]').forEach(button => {
+        button.addEventListener('click', () => {
+            clearTimeout(timer);
+            move(Number(button.dataset.heroDirection)).finally(scheduleRotation);
+        });
+    });
     toggle.addEventListener('click', () => {
         playing = !playing;
-        if (playing) showSlide((current + 1) % images.length);
-        else request++;
+        if (playing) move(1);
+        else revision++;
         scheduleRotation();
     });
     reducedMotion.addEventListener('change', () => {
         playing = !reducedMotion.matches;
-        if (!playing) request++;
+        if (!playing) revision++;
         scheduleRotation();
     });
     ['mouseenter', 'mouseleave', 'focusin', 'focusout'].forEach(event => {
         heroBanners.addEventListener(event, () => queueMicrotask(scheduleRotation));
     });
     document.addEventListener('visibilitychange', scheduleRotation);
-    scheduleRotation();
+    if (photos.length > 1) scheduleRotation();
 }
