@@ -1,6 +1,19 @@
 <?php
 get_header();
 $services = rd_services();
+$hero_photos = [
+    'laser-wood-04.jpg',
+    'bedroom-cream-upholstery.jpg',
+    'tv-wall-stone-panels.jpg',
+    'wood-partitions-06.jpg',
+    'shades-and-screens-04.jpg',
+    'carved-wood-02.jpg',
+    'bedroom-wood-panels.jpg',
+    'flooring-04.jpg',
+    'tv-wall-stone-fireplace.jpg',
+    'foam-trim-04.jpg',
+    'shades-and-screens-13.jpg',
+];
 $category_summaries = [
     'decor' => 'مرايا وديكورات جدران وغرف نوم.',
     'wood-glass' => 'فواصل وخزائن وأعمال خشب وزجاج.',
@@ -11,8 +24,8 @@ $category_summaries = [
 <main id="content" class="rd-luxury-home rd-home-v13 rd-home-v14 rd-home-v17 rd-home-v20 rd-home-v23 rd-home-v31 rd-home-v32-flow">
     <section class="rd-hero" aria-labelledby="rd-hero-title" data-hero-banners>
         <?php rd_image('majlis', ['alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'class' => 'rd-hero-image']); ?>
-        <?php foreach (['wood-partitions-01.jpg', 'shades-and-screens-03.jpg'] as $image): ?>
-            <?php rd_image($image, ['alt' => '', 'sizes' => '100vw', 'class' => 'rd-hero-slide']); ?>
+        <?php foreach ($hero_photos as $photo): ?>
+            <template data-hero-photo><?php rd_image($photo, ['alt' => '', 'sizes' => '100vw', 'class' => 'rd-hero-slide']); ?></template>
         <?php endforeach; ?>
         <div class="rd-shell rd-hero-content"><div class="rd-hero-copy">
             <h1 id="rd-hero-title"><?php echo esc_html(get_theme_mod('rd_hero_title', 'الديكور والتشطيبات في الرياض')); ?></h1>
@@ -24,9 +37,9 @@ $category_summaries = [
         </div>
         </div>
         <div class="rd-hero-controls" data-hero-controls hidden role="group" aria-label="صور البنر">
-            <button type="button" data-hero-slide="0" aria-label="تصميم مجلس" aria-pressed="true">١</button>
-            <button type="button" data-hero-slide="1" aria-label="فواصل خشبية" aria-pressed="false">٢</button>
-            <button type="button" data-hero-slide="2" aria-label="مظلات وسواتر" aria-pressed="false">٣</button>
+            <button type="button" data-hero-direction="-1">السابق</button>
+            <span class="rd-hero-count" data-hero-count aria-live="off"></span>
+            <button type="button" data-hero-direction="1">التالي</button>
             <button type="button" data-hero-toggle>إيقاف العرض</button>
         </div>
     </section>
@@ -104,6 +117,22 @@ $category_summaries = [
                     </a>
                 <?php endforeach; ?>
             </div>
+        </div>
+    </section>
+
+    <section class="rd-shell rd-section rd-home-discovery rd-home-feature-banners" aria-labelledby="rd-feature-banners-title">
+        <div class="rd-section-head"><h2 id="rd-feature-banners-title">تصاميم حسب احتياجك</h2></div>
+        <div class="rd-feature-banner-grid">
+            <?php foreach ([
+                ['tv-walls', 'tv-wall-backlit-wood.jpg', 'جدران التلفزيون', 'استكشف التصاميم'],
+                ['wood-partitions', 'wood-partitions-01.jpg', 'الفواصل الخشبية', 'شاهد خيارات الفواصل'],
+                ['shades-and-screens', 'shades-and-screens-01.jpg', 'المظلات والسواتر', 'تصفّح التصاميم الخارجية'],
+            ] as [$service, $image, $title, $action]): ?>
+                <a class="rd-feature-banner" href="<?php echo esc_url(rd_url('gallery/' . $service)); ?>">
+                    <?php rd_image($image, ['alt' => '', 'sizes' => '(max-width: 640px) 92vw, 31vw']); ?>
+                    <span><strong><?php echo esc_html($title); ?></strong><small><?php echo esc_html($action); ?></small></span>
+                </a>
+            <?php endforeach; ?>
         </div>
     </section>
 

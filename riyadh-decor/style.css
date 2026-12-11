@@ -1716,11 +1716,10 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 
 /* Homepage banner with manual controls and motion preferences. */
 .rd-hero[data-hero-banners] { overflow:hidden; }
-.rd-hero .rd-hero-slide {
- opacity:0;
- transition:opacity .65s ease;
+@media (prefers-reduced-motion:no-preference) {
+ .rd-hero .rd-hero-enter { animation:rd-hero-appear .5s ease-out; }
 }
-.rd-hero .rd-hero-slide.is-visible { opacity:1; }
+@keyframes rd-hero-appear { from { opacity:.55; } to { opacity:1; } }
 .rd-hero-controls:not([hidden]) {
  position:absolute;
  inset-inline-end:clamp(12px,4vw,48px);
@@ -1743,10 +1742,54 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  font-size:.8125rem;
  cursor:pointer;
 }
-.rd-hero-controls button:is(:hover,[aria-pressed=true]) { background:#fff;color:var(--deep); }
+.rd-hero-controls button:hover { background:#fff;color:var(--deep); }
 .rd-hero-controls button:focus-visible { outline:2px solid #fff;outline-offset:2px; }
-@media (prefers-reduced-motion:reduce) {
- .rd-hero .rd-hero-slide { transition:none; }
+.rd-hero-count {
+ align-self:center;
+
+ min-inline-size:3.4em;
+ padding:6px;
+ border-radius:6px;
+ background:#092b27ed;
+ color:#fff;
+ text-align:center;
+ font-size:.8125rem;
+}
+.rd-feature-banner-grid {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:var(--rd-fluid-grid-gap,16px);
+}
+.rd-feature-banner {
+ position:relative;
+ display:grid;
+ align-items:end;
+ min-block-size:clamp(170px,20vw,280px);
+ isolation:isolate;
+ overflow:hidden;
+ border-radius:var(--rd-shared-card-radius,16px);
+ background:#123a34;
+ color:#fff;
+ text-decoration:none;
+}
+.rd-feature-banner img,.rd-feature-banner::after {
+ position:absolute;
+ inset:0;
+ inline-size:100%;
+ block-size:100%;
+}
+.rd-feature-banner img { z-index:-2;object-fit:cover; }
+.rd-feature-banner::after {
+ z-index:-1;
+ content:"";
+ background:linear-gradient(0deg,#071c17f5,transparent 88%);
+}
+.rd-feature-banner span { display:grid;gap:4px;padding:18px; }
+.rd-feature-banner strong { font-size:clamp(1.1rem,1.5vw,1.4rem); }
+.rd-feature-banner small { color:#fff;font-size:.875rem; }
+.rd-feature-banner:hover small { text-decoration:underline; }
+@media screen and (max-width:640px) {
+ .rd-feature-banner-grid { grid-template-columns:1fr; }
 }
 
 /* One quote form layout across the homepage, service pages and contact. */
