@@ -672,7 +672,7 @@ rdOpenUnifiedTool();window.addEventListener('hashchange',rdOpenUnifiedTool);
 // Keep the primary call to action stable while the banner photos rotate.
 const heroBanners = document.querySelector('[data-hero-banners]');
 if (heroBanners) {
-    const images = [...heroBanners.querySelectorAll('.rd-hero-image')];
+    const images = [...heroBanners.querySelectorAll('.rd-hero-image, .rd-hero-slide')];
     const controls = heroBanners.querySelector('[data-hero-controls]');
     const slideButtons = [...controls.querySelectorAll('[data-hero-slide]')];
     const toggle = controls.querySelector('[data-hero-toggle]');

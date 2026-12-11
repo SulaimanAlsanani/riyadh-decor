@@ -62,7 +62,7 @@ summary { cursor:pointer; }
 .rd-button-line:hover { background:#e4eee8; }
 .rd-mobile-contact { display:none; }
 .rd-hero { position:relative; isolation:isolate; display:grid; align-items:center; min-height:clamp(560px,69vh,720px); overflow:hidden; color:var(--white); background:var(--dark); }
-.rd-hero-image { width:100%; height:100%; object-fit:cover; object-position:center 55%; position:absolute; inset:0; z-index:-2; }
+.rd-hero-image,.rd-hero-slide { width:100%; height:100%; object-fit:cover; object-position:center 55%; position:absolute; inset:0; z-index:-2; }
 .rd-hero::after { position:absolute; inset:0; z-index:-1; content:""; background:linear-gradient(270deg,#0b302bfa 0%,#0b302be0 30%,#0b302b91 56%,#0b302b0f 91%),linear-gradient(0deg,#072d2ab0,transparent 32%); }
 .rd-hero-content { padding-block:75px 95px; }
 .rd-hero-content h1 { max-width:670px; font-size:clamp(3rem,5.7vw,5.45rem); line-height:1.13; margin:.78rem 0 1rem; text-wrap:balance; }
@@ -208,7 +208,7 @@ summary { cursor:pointer; }
 @media(max-width:510px) {
     .rd-shell { width:calc(100% - 32px); }
     .rd-hero { min-height:555px; align-items:end; }
-    .rd-hero-image { object-position:42% center; }
+    :is(.rd-hero-image,.rd-hero-slide) { object-position:42% center; }
     .rd-hero::after { background:linear-gradient(0deg,#072d28ff 1%,#0b302bdd 31%,#0b302b5e 80%,#092b273b 100%); }
     .rd-hero-content { padding-block:125px 64px; }
     .rd-hero-content h1 { font-size:clamp(2.6rem,12vw,4.25rem); }
@@ -438,7 +438,7 @@ h2 { font-size:clamp(1.65rem,3vw,2.4rem); line-height:1.4; }
 .rd-polished-header .rd-brand img { width:60px; height:60px; }
 .rd-polished-header .rd-topbar .rd-shell { min-height:32px; }
 .rd-hero { min-height:clamp(460px,64vh,670px); }
-.rd-hero-image { object-position:center 52%; }
+:is(.rd-hero-image,.rd-hero-slide) { object-position:center 52%; }
 .rd-hero::after { background:linear-gradient(270deg,#092b27f5 0%,#092b27c9 30%,#092b2759 52%,#092b2700 83%),linear-gradient(0deg,#092b2740,transparent 28%); }
 .rd-hero-copy { max-width:620px; padding-inline-end:20px; }
 .rd-hero-copy h1 { max-width:620px; }

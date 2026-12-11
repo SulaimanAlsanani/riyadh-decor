@@ -12,7 +12,7 @@ $category_summaries = [
     <section class="rd-hero" aria-labelledby="rd-hero-title" data-hero-banners>
         <?php rd_image('majlis', ['alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'class' => 'rd-hero-image']); ?>
         <?php foreach (['wood-partitions-01.jpg', 'shades-and-screens-03.jpg'] as $image): ?>
-            <?php rd_image($image, ['alt' => '', 'sizes' => '100vw', 'class' => 'rd-hero-image rd-hero-slide']); ?>
+            <?php rd_image($image, ['alt' => '', 'sizes' => '100vw', 'class' => 'rd-hero-slide']); ?>
         <?php endforeach; ?>
         <div class="rd-shell rd-hero-content"><div class="rd-hero-copy">
             <h1 id="rd-hero-title"><?php echo esc_html(get_theme_mod('rd_hero_title', 'الديكور والتشطيبات في الرياض')); ?></h1>
