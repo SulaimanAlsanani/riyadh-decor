@@ -245,12 +245,16 @@ function rd_request_form($selected = '', $compact = false) {
                 <?php endforeach; ?>
             </select>
         </label>
+        <label>ميزانية المشروع بالريال السعودي
+            <input name="budget" type="number" inputmode="numeric" min="1000" step="1" required>
+            <small>الحد الأدنى لقيمة المشروع ١٬٠٠٠ ريال سعودي. إدخال الميزانية اختياري عند طلب موعد معاينة.</small>
+        </label>
         <label>تفاصيل المشروع والمقاسات
             <textarea name="details" required rows="4" maxlength="1000" placeholder="اذكر المساحة، المقاسات التقريبية، وحالة السطح أو الخامة المطلوبة"></textarea><small class="rd-details-count" data-details-count aria-live="off">0 / 1000</small>
         </label>
         <details class="rd-extra-services"><summary>إضافة خدمات أخرى (اختياري)</summary><div class="rd-extra-options"><?php foreach($services as $key=>$item): ?><label><input type="checkbox" name="extra_service" value="<?php echo esc_attr($item['name']); ?>"><?php echo esc_html($item['short']); ?></label><?php endforeach; ?></div></details><div data-quote-designs hidden><h3>التصاميم المختارة</h3><div data-quote-design-list></div></div>
-                <details class="rd-quote-optional-rc107"><summary>حالة الموقع والمرحلة والميزانية (اختياري)</summary><div class="rd-form-row"><label>حالة الموقع (اختياري)<select name="site_state"><option value="">اختر الحالة</option><option>موقع جديد</option><option>تجديد موقع قائم</option><option>ترميم أو إصلاح</option></select></label><label>مرحلة المشروع (اختياري)<select name="stage"><option value="">اختر المرحلة</option><option>أقارن التصاميم</option><option>أجهز المقاسات</option><option>جاهز لمناقشة التنفيذ</option></select></label></div>
-        <label>نطاق الميزانية الاختياري<select name="budget"><option value="">أفضل عدم التحديد</option><option>أقل من 5,000 ريال</option><option>5,000 – 15,000 ريال</option><option>15,000 – 30,000 ريال</option><option>أكثر من 30,000 ريال</option><option>بحاجة إلى تقدير</option></select></label></details>
+                <details class="rd-quote-optional-rc107"><summary>حالة الموقع ومرحلة المشروع (اختياري)</summary><div class="rd-form-row"><label>حالة الموقع (اختياري)<select name="site_state"><option value="">اختر الحالة</option><option>موقع جديد</option><option>تجديد موقع قائم</option><option>ترميم أو إصلاح</option></select></label><label>مرحلة المشروع (اختياري)<select name="stage"><option value="">اختر المرحلة</option><option>أقارن التصاميم</option><option>أجهز المقاسات</option><option>جاهز لمناقشة التنفيذ</option></select></label></div>
+</details>
 
         </section></fieldset><details class="rd-quote-optional-rc107 rd-quote-draft-wrap-rc107"><summary>حفظ واستعادة مسودة الطلب (اختياري)</summary><div class="rd-quote-draft-v37"><label><input type="checkbox" data-quote-consent> أوافق على حفظ بيانات نطاق المشروع غير الشخصية في هذا المتصفح فقط.</label><p>لا يُحفظ الاسم أو الحي أو النص الحر أو موعد المعاينة؛ تبقى هذه المعلومات في النموذج حتى ترسلها بنفسك.</p><button type="button" data-quote-save>حفظ المسودة</button><button type="button" data-quote-restore>استعادة المسودة</button><button type="button" data-quote-clear>حذف المسودة</button><p role="status" data-quote-status></p></div></details>
         <p role="status" data-request-error hidden></p>
