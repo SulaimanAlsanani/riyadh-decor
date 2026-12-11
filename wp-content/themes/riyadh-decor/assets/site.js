@@ -117,6 +117,15 @@ for (const form of document.querySelectorAll('[data-request]')) {
     const errorStatus = form.querySelector('[data-request-error]');
     const messageNode = form.querySelector('[data-request-message]');
     const copyStatus = form.querySelector('[data-request-copy-status]');
+    const budgetField = form.elements.budget;
+    const updateBudgetRequirement = () => {
+        budgetField.required = form.elements.request_type.value === 'quote';
+    };
+    form.addEventListener('input', updateBudgetRequirement);
+    form.addEventListener('change', updateBudgetRequirement);
+    form.addEventListener('reset', () => queueMicrotask(updateBudgetRequirement));
+    window.addEventListener('pageshow', updateBudgetRequirement);
+    updateBudgetRequirement();
     let reviewedSnapshot=null;
     let reviewRevision = 0;
     const snapshot=()=>JSON.stringify([...new FormData(form)].filter(([key])=>key!=='quote_consent'));
@@ -181,8 +190,15 @@ for (const form of document.querySelectorAll('[data-request]')) {
         const data = new FormData(form);
         const allowedServices=new Set([...form.elements.service.options].map(o=>o.value).filter(Boolean));
         if(!allowedServices.has(data.get('service'))||data.getAll('extra_service').some(x=>!allowedServices.has(x))){showError('اختر خدمة صالحة من القائمة.');return;}
-        for(const name of ['request_type','property_type','budget','contact_time','site_state','stage']){
+        for(const name of ['request_type','property_type','contact_time','site_state','stage']){
             if(![...form.elements[name].options].some(o=>o.value===data.get(name))){showError('راجع خيارات نطاق الطلب.');return;}
+        }
+        const budget = data.get('budget');
+        if ((budget || data.get('request_type') === 'quote') &&
+            (!Number.isSafeInteger(Number(budget)) || Number(budget) < Number(budgetField.min))) {
+            showError('أدخل ميزانية لا تقل عن ١٬٠٠٠ ريال سعودي.');
+            budgetField.focus();
+            return;
         }
         const availableDesigns=new Set(rdReadFavorites().map(rdFavoriteId));
         const selectedDesigns=[...new Set(data.getAll('selected_design'))];
@@ -206,7 +222,7 @@ for (const form of document.querySelectorAll('[data-request]')) {
             'الحي أو المنطقة: ' + data.get('area').trim(),
             'الخدمة: ' + data.get('service'),
             ...(data.get('property_type')?['نوع العقار: '+data.get('property_type')]:[]),
-            ...(data.get('budget')?['نطاق الميزانية: '+data.get('budget')]:[]),
+            ...(budget ? ['ميزانية المشروع: ' + Number(budget).toLocaleString('ar-SA') + ' ريال سعودي'] : []),
             ...(data.get('contact_time')?['وقت التواصل المفضل: '+data.get('contact_time')]:[]),
             ...(data.get('request_type')==='visit'&&data.get('visit_date')?['تاريخ المعاينة المقترح: '+data.get('visit_date')]:[]),
             ...([...new Set(data.getAll('extra_service'))].filter(x=>x!==data.get('service')).length?['خدمات إضافية: '+[...new Set(data.getAll('extra_service'))].filter(x=>x!==data.get('service')).join('، ')]:[]),
@@ -577,29 +593,25 @@ for(const button of document.querySelectorAll('[data-favorite]')){
  const sync=()=>{const saved=rdReadFavorites().some(x=>rdFavoriteId(x)===rdFavoriteId(item));button.setAttribute('aria-pressed',String(saved));const label=saved?'إزالة من المفضلة':'حفظ التصميم';button.setAttribute('aria-label',label);button.title=label;button.textContent=saved?'تم الحفظ':'حفظ';};
  button.hidden=false;sync();window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===null)sync();});window.addEventListener('rd-favorites-change',sync);button.addEventListener('click',()=>{let list=rdReadFavorites();const exists=list.some(x=>rdFavoriteId(x)===rdFavoriteId(item));if(!exists&&list.length>=50){button.closest('.rd-photo').querySelector('.rd-share-status').textContent='الحد الأقصى 50 تصميمًا.';return;}list=exists?list.filter(x=>rdFavoriteId(x)!==rdFavoriteId(item)):[...list,item];if(rdWriteFavorites(list))sync();else button.closest('.rd-photo').querySelector('.rd-share-status').textContent='تعذر الحفظ في هذا المتصفح.';});
 }
+/* Favorite cards use the current trusted catalog, never URLs or HTML from storage. */
 for(const panel of document.querySelectorAll('[data-favorites-list]')){
- const items=panel.querySelector('[data-favorites-items]'),status=panel.querySelector('[data-favorites-status]'),quote=panel.querySelector('[data-favorites-quote]');
- const collectionKey='rd-design-collections-v1',collectionSelect=panel.querySelector('[data-collection-select]');
- function cleanCollections(raw){
-   if(!Array.isArray(raw))return [];
-   const seen=new Set(),result=[];
-   for(const x of raw){
-     if(!x||typeof x.name!=='string'||x.name.length>60||!Array.isArray(x.ids))continue;
-     const name=x.name.trim();if(!name||seen.has(name))continue;
-     const ids=[...new Set(x.ids.filter(rdValidDesignId))].slice(0,50);
-     if(!ids.length)continue;
-     seen.add(name);result.push({name,ids});if(result.length===20)break;
+ const items=panel.querySelector('[data-favorites-items]'),status=panel.querySelector('[data-favorites-status]');
+ const catalog=new Map([...panel.querySelectorAll('template[data-favorite-template]')].map(t=>[t.dataset.favoriteTemplate,t]));
+ function render(){
+   const saved=rdReadFavorites(),cards=[];
+   for(const entry of saved){
+     const template=catalog.get(rdFavoriteId(entry));if(!template)continue;
+     const card=template.content.cloneNode(true);
+     const quote=card.querySelector('[data-favorites-quote]');
+     const url=rdLocalURL(panel.dataset.contact);if(!url)continue;
+     url.searchParams.set('service',entry.service);url.searchParams.append('designs',rdFavoriteId(entry));
+     quote.href=url.href;cards.push(card);
    }
-   return result;
+   items.replaceChildren(...cards);
+   status.textContent=cards.length?'التصاميم المحفوظة: '+cards.length:'لم تحفظ أي تصميم بعد.';
  }
- function readCollections(){try{return cleanCollections(rdReadStoredJSON(localStorage,collectionKey));}catch{return [];}}
- function writeCollections(value){try{localStorage.setItem(collectionKey,JSON.stringify(cleanCollections(value)));return true;}catch{return false;}}
- function refreshCollections(){const previous=collectionSelect.value;collectionSelect.replaceChildren(new Option('كل المفضلة',''));for(const c of readCollections())collectionSelect.add(new Option(c.name,c.name));if([...collectionSelect.options].some(x=>x.value===previous))collectionSelect.value=previous;}
- const checkedIds=()=>[...items.querySelectorAll('input:checked')].map(x=>x.value);
- if(collectionSelect){refreshCollections();collectionSelect.addEventListener('change',render);panel.querySelector('[data-collection-save]').addEventListener('click',()=>{const name=panel.querySelector('[data-collection-name]').value.trim().slice(0,60),ids=checkedIds();if(!name||!ids.length){status.textContent='اكتب اسم المجموعة وحدد التصاميم.';return;}const next=readCollections().filter(x=>x.name!==name);if(next.length>=20){status.textContent='الحد الأقصى 20 مجموعة.';return;}if(writeCollections([...next,{name,ids}])){refreshCollections();collectionSelect.value=name;render();}else status.textContent='تعذر حفظ المجموعة.';});panel.querySelector('[data-collection-delete]').addEventListener('click',()=>{if(collectionSelect.value&&writeCollections(readCollections().filter(x=>x.name!==collectionSelect.value))){refreshCollections();render();}});panel.querySelector('[data-collection-share]').addEventListener('click',async()=>{const ids=checkedIds();if(!ids.length){status.textContent='حدد التصاميم أولًا.';return;}const message='ديكورات الرياض — مراجع التصاميم\n'+ids.join('\n');try{await navigator.clipboard.writeText(message);status.textContent='تم نسخ مراجع التصاميم.';}catch{window.prompt('انسخ المراجع',message);}});}
- function render(){const selected=collectionSelect?.value;const group=readCollections().find(x=>x.name===selected);const saved=rdReadFavorites().filter(x=>!group||group.ids.includes(rdFavoriteId(x)));items.replaceChildren();status.textContent=saved.length?'التصاميم المحفوظة: '+saved.length:'لم تحفظ أي تصميم بعد.';quote.hidden=!saved.length;for(const entry of saved){const row=document.createElement('div');row.className='rd-favorite-row';const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.value=rdFavoriteId(entry);label.append(input,document.createTextNode(entry.caption+' — '+entry.design));const remove=document.createElement('button');remove.type='button';remove.textContent='إزالة';remove.addEventListener('click',()=>{if(!rdWriteFavorites(rdReadFavorites().filter(x=>rdFavoriteId(x)!==rdFavoriteId(entry))))status.textContent='تعذر تحديث المفضلة.';});row.append(label,remove);items.append(row);}}
- quote.addEventListener('click',()=>{const selected=[...items.querySelectorAll('input:checked')].map(x=>x.value);if(!selected.length){status.textContent='اختر تصميمًا واحدًا على الأقل.';return;}const url=rdLocalURL(panel.dataset.contact);if(!url){status.textContent='تعذر فتح صفحة الطلب داخل الموقع.';return;}url.searchParams.set('service',selected[0].split(':')[0]);selected.slice(0,10).forEach(x=>url.searchParams.append('designs',x));if(selected.length>10){status.textContent='اختر عشرة تصاميم أو أقل لكل طلب.';return;}location.assign(url.href);});render();
- window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===collectionKey||e.key===null){if(collectionSelect)refreshCollections();render();}});
+ render();
+ window.addEventListener('storage',e=>{if(e.key===rdFavoriteKey||e.key===null)render();});
  window.addEventListener('rd-favorites-change',render);
 }
 for(const form of document.querySelectorAll('[data-request]')){
@@ -663,7 +675,7 @@ for(const form of document.querySelectorAll('.rd-quote-v37')){
  const key='rd-quote-scope-v1',consent=form.querySelector('[data-quote-consent]'),status=form.querySelector('[data-quote-status]'),names=['request_type','property_type','service','budget','contact_time','site_state','stage'];
  const setStatus=text=>{status.textContent=text;};
  form.querySelector('[data-quote-save]').addEventListener('click',()=>{if(!consent.checked){setStatus('وافق على الحفظ المحلي أولًا.');return;}try{const data={};for(const name of names)data[name]=form.elements[name].value;data.extra=[...form.querySelectorAll('[name=extra_service]:checked')].map(x=>x.value);localStorage.setItem(key,JSON.stringify(data));setStatus('تم حفظ نطاق المشروع دون البيانات الشخصية.');}catch{setStatus('تعذر حفظ المسودة.');}});
- form.querySelector('[data-quote-restore]').addEventListener('click',()=>{try{const raw=rdReadStoredJSON(localStorage,key,16000);if(!raw||typeof raw!=='object'||Array.isArray(raw)){setStatus('لا توجد مسودة صالحة.');return;}for(const name of names){const select=form.elements[name];if([...select.options].some(o=>o.value===raw[name]))select.value=raw[name];}for(const item of form.querySelectorAll('[name=extra_service]'))item.checked=Array.isArray(raw.extra)&&raw.extra.includes(item.value)&&item.value!==form.elements.service.value;form.dispatchEvent(new Event('input',{bubbles:true}));setStatus('تمت استعادة نطاق المشروع.');}catch{setStatus('تعذر قراءة المسودة.');}});
+ form.querySelector('[data-quote-restore]').addEventListener('click',()=>{try{const raw=rdReadStoredJSON(localStorage,key,16000);if(!raw||typeof raw!=='object'||Array.isArray(raw)){setStatus('لا توجد مسودة صالحة.');return;}for(const name of names){const field=form.elements[name];if(name==='budget'){field.value=typeof raw.budget==='string'&&/^\d+$/.test(raw.budget)&&Number.isSafeInteger(Number(raw.budget))&&Number(raw.budget)>=Number(field.min)?raw.budget:'';}else if([...field.options].some(o=>o.value===raw[name]))field.value=raw[name];}for(const item of form.querySelectorAll('[name=extra_service]'))item.checked=Array.isArray(raw.extra)&&raw.extra.includes(item.value)&&item.value!==form.elements.service.value;form.dispatchEvent(new Event('input',{bubbles:true}));setStatus('تمت استعادة نطاق المشروع.');}catch{setStatus('تعذر قراءة المسودة.');}});
  form.querySelector('[data-quote-clear]').addEventListener('click',()=>{try{localStorage.removeItem(key);consent.checked=false;setStatus('تم حذف المسودة.');}catch{setStatus('تعذر حذف المسودة.');}});
  form.querySelector('[data-request-send]').addEventListener('click',e=>{if(e.currentTarget.hasAttribute('href'))rdConversionCountV37('whatsapp_open');});
  form.addEventListener('focusin',e=>{const step=e.target.closest('[data-quote-step]');if(step){form.querySelectorAll('[data-quote-progress]').forEach(x=>x.removeAttribute('aria-current'));form.querySelector('[data-quote-progress="'+step.dataset.quoteStep+'"]').setAttribute('aria-current','step');}});
@@ -672,3 +684,67 @@ for(const form of document.querySelectorAll('.rd-quote-v37')){
 /* RC10.4: open optional tools on deep links without changing local draft storage. */
 function rdOpenUnifiedTool(){const id=location.hash.slice(1);if(!id)return;const target=document.getElementById(id);if(!target)return;for(let el=target;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;if(target.closest('.rd-unified-tool,.rd-merged-context'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}
 rdOpenUnifiedTool();window.addEventListener('hashchange',rdOpenUnifiedTool);
+
+// Keep the primary call to action stable while the banner photos rotate.
+const heroBanners = document.querySelector('[data-hero-banners]');
+if (heroBanners) {
+    const images = [...heroBanners.querySelectorAll('.rd-hero-image, .rd-hero-slide')];
+    const controls = heroBanners.querySelector('[data-hero-controls]');
+    const slideButtons = [...controls.querySelectorAll('[data-hero-slide]')];
+    const toggle = controls.querySelector('[data-hero-toggle]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let request = 0;
+    let timer;
+    let playing = !reducedMotion.matches;
+
+    async function showSlide(index) {
+        const revision = ++request;
+        const image = images[index];
+        try {
+            await image.decode();
+        } catch {
+            return;
+        }
+        if (revision !== request) return;
+
+        current = index;
+        images.forEach((item, position) => item.classList.toggle('is-visible', position === current));
+        slideButtons.forEach((button, position) => {
+            button.setAttribute('aria-pressed', String(position === current));
+        });
+    }
+
+    function scheduleRotation() {
+        clearTimeout(timer);
+        toggle.textContent = playing ? 'إيقاف العرض' : 'تشغيل العرض';
+        if (!playing || document.hidden || heroBanners.matches(':hover, :focus-within')) return;
+        timer = setTimeout(async () => {
+            await showSlide((current + 1) % images.length);
+            scheduleRotation();
+        }, 7000);
+    }
+
+    images[0].classList.add('is-visible');
+    controls.hidden = false;
+    slideButtons.forEach((button, index) => button.addEventListener('click', () => {
+        showSlide(index);
+        scheduleRotation();
+    }));
+    toggle.addEventListener('click', () => {
+        playing = !playing;
+        if (playing) showSlide((current + 1) % images.length);
+        else request++;
+        scheduleRotation();
+    });
+    reducedMotion.addEventListener('change', () => {
+        playing = !reducedMotion.matches;
+        if (!playing) request++;
+        scheduleRotation();
+    });
+    ['mouseenter', 'mouseleave', 'focusin', 'focusout'].forEach(event => {
+        heroBanners.addEventListener(event, () => queueMicrotask(scheduleRotation));
+    });
+    document.addEventListener('visibilitychange', scheduleRotation);
+    scheduleRotation();
+}
