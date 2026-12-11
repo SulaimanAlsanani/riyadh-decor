@@ -668,3 +668,67 @@ for(const form of document.querySelectorAll('.rd-quote-v37')){
 /* RC10.4: open optional tools on deep links without changing local draft storage. */
 function rdOpenUnifiedTool(){const id=location.hash.slice(1);if(!id)return;const target=document.getElementById(id);if(!target)return;for(let el=target;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;if(target.closest('.rd-unified-tool,.rd-merged-context'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}
 rdOpenUnifiedTool();window.addEventListener('hashchange',rdOpenUnifiedTool);
+
+// Keep the primary call to action stable while the banner photos rotate.
+const heroBanners = document.querySelector('[data-hero-banners]');
+if (heroBanners) {
+    const images = [...heroBanners.querySelectorAll('.rd-hero-image')];
+    const controls = heroBanners.querySelector('[data-hero-controls]');
+    const slideButtons = [...controls.querySelectorAll('[data-hero-slide]')];
+    const toggle = controls.querySelector('[data-hero-toggle]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let request = 0;
+    let timer;
+    let playing = !reducedMotion.matches;
+
+    async function showSlide(index) {
+        const revision = ++request;
+        const image = images[index];
+        try {
+            await image.decode();
+        } catch {
+            return;
+        }
+        if (revision !== request) return;
+
+        current = index;
+        images.forEach((item, position) => item.classList.toggle('is-visible', position === current));
+        slideButtons.forEach((button, position) => {
+            button.setAttribute('aria-pressed', String(position === current));
+        });
+    }
+
+    function scheduleRotation() {
+        clearTimeout(timer);
+        toggle.textContent = playing ? 'إيقاف العرض' : 'تشغيل العرض';
+        if (!playing || document.hidden || heroBanners.matches(':hover, :focus-within')) return;
+        timer = setTimeout(async () => {
+            await showSlide((current + 1) % images.length);
+            scheduleRotation();
+        }, 7000);
+    }
+
+    images[0].classList.add('is-visible');
+    controls.hidden = false;
+    slideButtons.forEach((button, index) => button.addEventListener('click', () => {
+        showSlide(index);
+        scheduleRotation();
+    }));
+    toggle.addEventListener('click', () => {
+        playing = !playing;
+        if (playing) showSlide((current + 1) % images.length);
+        else request++;
+        scheduleRotation();
+    });
+    reducedMotion.addEventListener('change', () => {
+        playing = !reducedMotion.matches;
+        if (!playing) request++;
+        scheduleRotation();
+    });
+    ['mouseenter', 'mouseleave', 'focusin', 'focusout'].forEach(event => {
+        heroBanners.addEventListener(event, () => queueMicrotask(scheduleRotation));
+    });
+    document.addEventListener('visibilitychange', scheduleRotation);
+    scheduleRotation();
+}

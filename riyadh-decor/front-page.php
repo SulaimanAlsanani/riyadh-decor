@@ -9,8 +9,11 @@ $category_summaries = [
 ];
 ?>
 <main id="content" class="rd-luxury-home rd-home-v13 rd-home-v14 rd-home-v17 rd-home-v20 rd-home-v23 rd-home-v31 rd-home-v32-flow">
-    <section class="rd-hero" aria-labelledby="rd-hero-title">
+    <section class="rd-hero" aria-labelledby="rd-hero-title" data-hero-banners>
         <?php rd_image('majlis', ['alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'class' => 'rd-hero-image']); ?>
+        <?php foreach (['wood-partitions-01.jpg', 'shades-and-screens-03.jpg'] as $image): ?>
+            <?php rd_image($image, ['alt' => '', 'sizes' => '100vw', 'class' => 'rd-hero-image rd-hero-slide']); ?>
+        <?php endforeach; ?>
         <div class="rd-shell rd-hero-content"><div class="rd-hero-copy">
             <h1 id="rd-hero-title"><?php echo esc_html(get_theme_mod('rd_hero_title', 'الديكور والتشطيبات في الرياض')); ?></h1>
             <p><?php echo esc_html(get_theme_mod('rd_hero_text', 'تنفيذ أعمال الديكور الداخلي والتشطيبات والأعمال الخارجية وفق متطلبات المشروع.')); ?></p>
@@ -20,7 +23,12 @@ $category_summaries = [
             </div>
         </div>
         </div>
-        <div class="rd-hero-caption">صورة توضيحية لتصميم مجلس بلمسات خشبية</div>
+        <div class="rd-hero-controls" data-hero-controls hidden role="group" aria-label="صور البنر">
+            <button type="button" data-hero-slide="0" aria-label="تصميم مجلس" aria-pressed="true">١</button>
+            <button type="button" data-hero-slide="1" aria-label="فواصل خشبية" aria-pressed="false">٢</button>
+            <button type="button" data-hero-slide="2" aria-label="مظلات وسواتر" aria-pressed="false">٣</button>
+            <button type="button" data-hero-toggle>إيقاف العرض</button>
+        </div>
     </section>
 
     <nav class="rd-jump" aria-label="أقسام الصفحة الرئيسية"><div class="rd-shell">

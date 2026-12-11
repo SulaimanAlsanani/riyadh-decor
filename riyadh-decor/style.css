@@ -1579,9 +1579,14 @@ body{font-size:var(--rd-type-body);line-height:1.75}
 
 /* Reference card frame and image crop, shared across catalogs and internal pages. */
 @media screen {
- #content {--rd-card-frame:10px;--rd-card-image-radius:12px}
- #content :is(.rd-card,.rd-photo-v33,.rd-visual-categories>a,.rd-gallery-tile,.rd-related-tile,.rd-space-card,.rd-space-services article,.rd-finder-grid article,.rd-knowledge-grid>a,.rd-search-card,.rd-compare-grid article,.rd-favorite-row) {
-  background:#fff;border:1px solid #dddcd4;border-radius:16px;box-shadow:none;min-inline-size:0;
+ #content {
+  --rd-card-frame:10px;
+  --rd-card-image-radius:12px;
+  --rd-shared-card-radius:16px;
+  --rd-shared-card-border:#dddcd4;
+ }
+ #content :is(.rd-card,.rd-photo-v33,.rd-visual-categories>a,.rd-gallery-tile,.rd-related-tile,.rd-space-card,.rd-space-services article,.rd-finder-grid article,.rd-knowledge-grid>a,.rd-search-card,.rd-compare-grid article,.rd-favorite-row,.rd-home-tool-grid>a,.rd-quote-v37,.rd-quote-step-v37,.rd-quote-v37 .rd-review) {
+  background:#fff;border:1px solid var(--rd-shared-card-border);border-radius:var(--rd-shared-card-radius);box-shadow:none;min-inline-size:0;
  }
  #content :is(.rd-card-media,.rd-photo-v33>[data-gallery-image]) {
   position:relative;display:block;margin:var(--rd-card-frame) var(--rd-card-frame) 0;
@@ -1669,8 +1674,8 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content .rd-card-eye {font-size:var(--rd-card-action-size);line-height:1.35}
  #content .rd-home-tool-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rd-fluid-grid-gap)}
  #content .rd-home-tool-grid>a {
-  display:grid;align-content:start;gap:6px;min-width:0;padding:14px;border-radius:16px;
-  background:#fff;border:1px solid #dddcd4;border-inline-start:3px solid var(--green);
+  display:grid;align-content:start;gap:6px;min-width:0;padding:14px;
+  border-inline-start:3px solid var(--green);
   color:var(--deep);text-decoration:none;overflow-wrap:break-word;
  }
  #content .rd-home-tool-grid strong {font-size:var(--rd-card-title-size)}
@@ -1708,3 +1713,64 @@ body{font-size:var(--rd-type-body);line-height:1.75}
  #content .rd-favorites-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media screen and (max-width:359px){.rd-header-categories .rd-brand span{font-size:.75rem}.rd-header-categories .rd-brand small{display:none}.rd-header-categories .rd-brand{gap:4px}}
+
+/* Homepage banner with manual controls and motion preferences. */
+.rd-hero[data-hero-banners] { overflow:hidden; }
+.rd-hero .rd-hero-slide {
+ opacity:0;
+ transition:opacity .65s ease;
+}
+.rd-hero .rd-hero-slide.is-visible { opacity:1; }
+.rd-hero-controls:not([hidden]) {
+ position:absolute;
+ inset-inline-end:clamp(12px,4vw,48px);
+ inset-block-end:14px;
+ display:flex;
+ gap:6px;
+}
+.rd-hero[data-hero-banners] .rd-hero-content {
+ padding-block-end:clamp(68px,7vw,95px);
+}
+.rd-hero-controls button {
+ min-inline-size:44px;
+ min-block-size:44px;
+ padding-inline:9px;
+ border:1px solid #ffffff99;
+ border-radius:8px;
+ background:#092b27ed;
+ color:#fff;
+ font:inherit;
+ font-size:.8125rem;
+ cursor:pointer;
+}
+.rd-hero-controls button:is(:hover,[aria-pressed=true]) { background:#fff;color:var(--deep); }
+.rd-hero-controls button:focus-visible { outline:2px solid #fff;outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) {
+ .rd-hero .rd-hero-slide { transition:none; }
+}
+
+/* One quote form layout across the homepage, service pages and contact. */
+#content .rd-quote-v37 {
+ padding:clamp(12px,2vw,24px);
+ background:var(--soft);
+}
+#content .rd-quote-v37 .rd-form-intro { margin:0;padding:0;border:0; }
+#content .rd-quote-v37 .rd-form-intro p { margin-block-end:0; }
+#content .rd-quote-v37 :is(.rd-quote-step-v37,.rd-review) {
+ padding:clamp(12px,1.7vw,20px);
+ margin-block:12px;
+}
+#content .rd-quote-v37 :is(.rd-quote-optional-rc107,.rd-extra-services) {
+ margin-block:10px;
+ padding:0 12px;
+ border:1px solid var(--rd-shared-card-border);
+ border-radius:10px;
+ background:#fff;
+}
+#content .rd-quote-v37 :is(.rd-quote-optional-rc107,.rd-extra-services)>summary {
+ padding-block:10px;
+ color:var(--deep);
+ font-weight:700;
+ cursor:pointer;
+}
+#content .rd-quote-v37 .rd-form-actions { gap:12px; }
