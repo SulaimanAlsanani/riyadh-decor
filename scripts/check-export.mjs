@@ -35,7 +35,8 @@ async function validate(filename) {
         }
     }
     for(const row of $('.rd-icon-actions').toArray()){const actions=$(row).children('a,button');if(actions.length<1||actions.length>2||actions.toArray().some(e=>!$(e).text().trim()||$(e).find('svg').length))errors.push('Text action contract: '+filename);}
-    if ($('[data-gallery]').length !== $('[data-gallery-results]').length || $('[data-gallery-empty],.rd-hero-proof').length) {
+    // Favorites reuse the gallery dialog without a separate filter results container.
+    if ($('[data-gallery]:not([data-favorites-items])').length !== $('[data-gallery-results]').length || $('[data-gallery-empty],.rd-hero-proof').length) {
         errors.push('Repeated gallery or homepage copy: ' + filename);
     }
     security.pages++;

@@ -226,13 +226,17 @@ function rd_request_form($selected = '', $compact = false) {
     ?>
     <?php $services = rd_services(); ?>
     <form class="rd-form rd-quote-v13 rd-quote-v37<?php echo $compact ? ' rd-quote-compact-rc107' : ''; ?>" method="post" data-request data-whatsapp="<?php echo esc_url(rd_wa()); ?>">
-        <div class="rd-form-intro"><h3>تفاصيل طلب عرض السعر</h3><p>١. أدخل التفاصيل · ٢. راجع الرسالة · ٣. أرسلها عبر واتساب</p></div>
-        <div class="rd-quote-progress-v37" aria-label="مراحل الطلب"><span data-quote-progress="1" aria-current="step">1 · بيانات المشروع</span><span data-quote-progress="2">2 · نطاق العمل</span><span data-quote-progress="3">3 · مراجعة الطلب</span></div><fieldset data-request-fields disabled><section class="rd-quote-step-v37" data-quote-step="1"><h4>بيانات المشروع والتواصل</h4><label>نوع الطلب<select name="request_type"><option value="quote">طلب عرض سعر</option><option value="visit">طلب موعد معاينة (غير مؤكد)</option></select></label>
+        <div class="rd-form-intro"><h3>تفاصيل طلب عرض السعر</h3><p>أدخل بيانات المشروع ثم راجع الرسالة وأرسلها عبر واتساب.</p></div>
+        <div class="rd-quote-progress-v37" aria-label="مراحل الطلب"><span data-quote-progress="1" aria-current="step">١ · بيانات المشروع</span><span data-quote-progress="2">٢ · نطاق العمل</span><span data-quote-progress="3">٣ · مراجعة الطلب</span></div>
+        <fieldset data-request-fields disabled>
+        <section class="rd-quote-step-v37" data-quote-step="1"><h4>بيانات المشروع والتواصل</h4><label>نوع الطلب<select name="request_type"><option value="quote">طلب عرض سعر</option><option value="visit">طلب موعد معاينة (غير مؤكد)</option></select></label>
         <div class="rd-form-row">
             <label>الاسم<input required name="customer" autocomplete="name" maxlength="90" placeholder="اسمك"></label>
             <label>الحي أو المنطقة<input required name="area" autocomplete="address-level3" maxlength="100" placeholder="مثلاً: حي الياسمين"></label>
         </div>
-        <?php if($compact): ?><details class="rd-quote-optional-rc107"><summary>نوع العقار وتفضيلات التواصل (اختياري)</summary><?php endif; ?><label>نوع العقار<select name="property_type"><option value="">غير محدد</option><?php foreach(rd_library_content() as $key=>$item):if($item['parent']!=='property-types')continue;?><option><?php echo esc_html($item['title']); ?></option><?php endforeach;?></select></label><div class="rd-form-row"><label>وقت التواصل المفضل<select name="contact_time"><option value="">أي وقت</option><option>صباحًا</option><option>ظهرًا</option><option>مساءً</option></select></label><label>تاريخ المعاينة المفضل (اختياري)<input type="date" name="visit_date"></label></div><p class="rd-quote-note-v37">موعد المعاينة المطلوب يخضع للتأكيد المباشر، ولا يمثل حجزًا مؤكدًا.</p><?php if($compact): ?></details><?php endif; ?></section><section class="rd-quote-step-v37" data-quote-step="2"><h4>الخدمات ونطاق العمل</h4>
+        <details class="rd-quote-optional-rc107"><summary>نوع العقار وتفضيلات التواصل (اختياري)</summary><label>نوع العقار<select name="property_type"><option value="">غير محدد</option><?php foreach(rd_library_content() as $key=>$item):if($item['parent']!=='property-types')continue;?><option><?php echo esc_html($item['title']); ?></option><?php endforeach;?></select></label><div class="rd-form-row"><label>وقت التواصل المفضل<select name="contact_time"><option value="">أي وقت</option><option>صباحًا</option><option>ظهرًا</option><option>مساءً</option></select></label><label>تاريخ المعاينة المفضل (اختياري)<input type="date" name="visit_date"></label></div><p class="rd-quote-note-v37">موعد المعاينة المطلوب يخضع للتأكيد المباشر، ولا يمثل حجزًا مؤكدًا.</p></details>
+        </section>
+        <section class="rd-quote-step-v37" data-quote-step="2"><h4>الخدمات ونطاق العمل</h4>
         <label>نوع الخدمة
             <select required name="service">
                 <?php if (count($services) > 1): ?><option value="">اختر الخدمة</option><?php endif; ?>
@@ -241,12 +245,18 @@ function rd_request_form($selected = '', $compact = false) {
                 <?php endforeach; ?>
             </select>
         </label>
-        <details class="rd-extra-services"><summary>إضافة خدمات أخرى (اختياري)</summary><div class="rd-extra-options"><?php foreach($services as $key=>$item): ?><label><input type="checkbox" name="extra_service" value="<?php echo esc_attr($item['name']); ?>"><?php echo esc_html($item['short']); ?></label><?php endforeach; ?></div></details><div data-quote-designs hidden><h3>التصاميم المختارة</h3><div data-quote-design-list></div></div>
-        <?php if($compact): ?><details class="rd-quote-optional-rc107"><summary>حالة الموقع والمرحلة والميزانية (اختياري)</summary><?php endif; ?><div class="rd-form-row"><label>حالة الموقع (اختياري)<select name="site_state"><option value="">اختر الحالة</option><option>موقع جديد</option><option>تجديد موقع قائم</option><option>ترميم أو إصلاح</option></select></label><label>مرحلة المشروع (اختياري)<select name="stage"><option value="">اختر المرحلة</option><option>أقارن التصاميم</option><option>أجهز المقاسات</option><option>جاهز لمناقشة التنفيذ</option></select></label></div>
-        <label>نطاق الميزانية الاختياري<select name="budget"><option value="">أفضل عدم التحديد</option><option>أقل من 5,000 ريال</option><option>5,000 – 15,000 ريال</option><option>15,000 – 30,000 ريال</option><option>أكثر من 30,000 ريال</option><option>بحاجة إلى تقدير</option></select></label><?php if($compact): ?></details><?php endif; ?><label>تفاصيل المشروع والمقاسات
+        <label>ميزانية المشروع بالريال السعودي
+            <input name="budget" type="number" inputmode="numeric" min="1000" step="1" required>
+            <small>الحد الأدنى لقيمة المشروع ١٬٠٠٠ ريال سعودي. إدخال الميزانية اختياري عند طلب موعد معاينة.</small>
+        </label>
+        <label>تفاصيل المشروع والمقاسات
             <textarea name="details" required rows="4" maxlength="1000" placeholder="اذكر المساحة، المقاسات التقريبية، وحالة السطح أو الخامة المطلوبة"></textarea><small class="rd-details-count" data-details-count aria-live="off">0 / 1000</small>
         </label>
-        </section></fieldset><?php if($compact): ?><details class="rd-quote-optional-rc107 rd-quote-draft-wrap-rc107"><summary>حفظ واستعادة مسودة الطلب (اختياري)</summary><?php endif; ?><div class="rd-quote-draft-v37"><label><input type="checkbox" data-quote-consent> أوافق على حفظ بيانات نطاق المشروع غير الشخصية في هذا المتصفح فقط.</label><p>لا يُحفظ الاسم أو الحي أو النص الحر أو موعد المعاينة؛ تبقى هذه المعلومات في النموذج حتى ترسلها بنفسك.</p><button type="button" data-quote-save>حفظ المسودة</button><button type="button" data-quote-restore>استعادة المسودة</button><button type="button" data-quote-clear>حذف المسودة</button><p role="status" data-quote-status></p></div><?php if($compact): ?></details><?php endif; ?>
+        <details class="rd-extra-services"><summary>إضافة خدمات أخرى (اختياري)</summary><div class="rd-extra-options"><?php foreach($services as $key=>$item): ?><label><input type="checkbox" name="extra_service" value="<?php echo esc_attr($item['name']); ?>"><?php echo esc_html($item['short']); ?></label><?php endforeach; ?></div></details><div data-quote-designs hidden><h3>التصاميم المختارة</h3><div data-quote-design-list></div></div>
+                <details class="rd-quote-optional-rc107"><summary>حالة الموقع ومرحلة المشروع (اختياري)</summary><div class="rd-form-row"><label>حالة الموقع (اختياري)<select name="site_state"><option value="">اختر الحالة</option><option>موقع جديد</option><option>تجديد موقع قائم</option><option>ترميم أو إصلاح</option></select></label><label>مرحلة المشروع (اختياري)<select name="stage"><option value="">اختر المرحلة</option><option>أقارن التصاميم</option><option>أجهز المقاسات</option><option>جاهز لمناقشة التنفيذ</option></select></label></div>
+</details>
+
+        </section></fieldset><details class="rd-quote-optional-rc107 rd-quote-draft-wrap-rc107"><summary>حفظ واستعادة مسودة الطلب (اختياري)</summary><div class="rd-quote-draft-v37"><label><input type="checkbox" data-quote-consent> أوافق على حفظ بيانات نطاق المشروع غير الشخصية في هذا المتصفح فقط.</label><p>لا يُحفظ الاسم أو الحي أو النص الحر أو موعد المعاينة؛ تبقى هذه المعلومات في النموذج حتى ترسلها بنفسك.</p><button type="button" data-quote-save>حفظ المسودة</button><button type="button" data-quote-restore>استعادة المسودة</button><button type="button" data-quote-clear>حذف المسودة</button><p role="status" data-quote-status></p></div></details>
         <p role="status" data-request-error hidden></p>
         <div class="rd-form-actions">
             <button class="rd-button rd-button-solid" type="submit" hidden>جهّز رسالة واتساب</button>
