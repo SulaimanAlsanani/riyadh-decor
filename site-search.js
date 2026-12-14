@@ -54,7 +54,7 @@ const types=[['all','الكل'],['service','الخدمات'],['guide','الأد�
             const link = document.createElement('a');
             const result = new URL(entry.path.replace(/^\//, ''), scriptBase);
             if(result.origin!==scriptBase.origin||!result.pathname.startsWith(scriptBase.pathname)||!/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/i.test(entry.path))continue;
-            if (location.pathname.endsWith('/index.html')) result.pathname += 'index.html';
+            if (location.pathname.endsWith('/')) result.pathname += 'index.html';
             link.href = result.href;
             link.textContent = 'عرض التفاصيل';link.setAttribute('aria-label','عرض التفاصيل: '+entry.title);
             item.dataset.kind=types.some(x=>x[0]===entry.kind&&x[0]!=='all')?entry.kind:'guide';const category=document.createElement('small');category.textContent=types.find(x=>x[0]===item.dataset.kind)?.[1]||'الأدلة';const heading=document.createElement('h2');heading.textContent=entry.title;item.append(category,heading);

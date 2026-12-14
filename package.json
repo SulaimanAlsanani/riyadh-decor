@@ -1,0 +1,9 @@
+{
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node check.cjs"
+  }
+}
